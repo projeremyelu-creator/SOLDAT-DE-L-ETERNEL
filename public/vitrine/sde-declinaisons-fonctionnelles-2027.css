@@ -318,3 +318,22 @@ html body.sde-campus-public #contenu .oblig{
 html body:not(.sde-espace-prive)>.hub-main .hub-form .sde-privacy-note a{
  color:#f3d18a!important;-webkit-text-fill-color:currentColor!important;
 }
+
+/* Contrôle visuel des éléments que les tests automatiques ne mesurent pas
+   sur les dégradés, ainsi que du pictogramme de recherche. */
+html body.sde23-native>.hub-main.sde-policy section[aria-labelledby] :is(h2,h3){
+ color:#faf4e8!important;-webkit-text-fill-color:currentColor!important;
+}
+html[data-sde-citadel-integral] body.sde-pixel-temple.sde-subpage main#contenu .sde-intro a.sde-pixel-prayer-cta{
+ color:#251b2b!important;-webkit-text-fill-color:currentColor!important;
+}
+html[data-sde-citadel-integral] body.sde-pixel-temple.sde-subpage header.site-header a.sde-shell-search{
+ color:#3b234f!important;-webkit-text-fill-color:currentColor!important;border-color:#86708e!important;
+}
+html[data-sde-citadel-integral] body.sde-pixel-temple.sde-subpage header.site-header a.sde-shell-search svg{
+ color:#3b234f!important;stroke:currentColor;
+}
+html body.sde-ivoire[data-sde-page="programmes"] #agenda .agenda-filtres button.actif{
+ color:#132139!important;-webkit-text-fill-color:currentColor!important;
+ background:#c9a24a!important;border-color:#936a22!important;
+}
