@@ -223,3 +223,98 @@ html body.sdu-tv-page main#contenu nav.sdu-tv-subnav a{
   white-space:nowrap!important;
  }
 }
+
+/* Contraste des surfaces publiques. Les formulaires, la charte et leurs
+   couleurs d'accent restent intacts ; la couleur du texte suit son fond réel. */
+html body.sde23-native.sde-public-document-dark:not(.sde-espace-prive):not(.sde-direct){
+ background:#08172d!important;color:#faf6eb!important;-webkit-text-fill-color:currentColor!important;
+ color-scheme:dark;
+}
+html[data-sde-citadel-integral] body.sde-2027-reference .sde-premium-pillar .sde-2027-pillar-copy :is(strong,span){
+ color:#17263a!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.sde-campus-public #contenu .niveau-carte .niveau-num{
+ color:#6c4a15!important;-webkit-text-fill-color:currentColor!important;opacity:1;
+}
+html body:is(.sde-campus-public,[data-sde-page="formulaire"]) .retour,
+html body.sde-campus-public :is(#inscription-cours,#zoneFormulaire)>h2,
+html body[data-sde-page="formulaire"] .etape.act .etape-label{
+ color:#674814!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.sde-campus-public #inscription-cours>p,
+html body[data-sde-page="formulaire"] :is(.photo-input-wrap .aide,.etape:not(.act) .etape-label){
+ color:#405168!important;-webkit-text-fill-color:currentColor!important;
+}
+
+/* Les pages autonomes ont des cartes claires sous les bandeaux foncés. */
+html body:not(.sde-espace-prive)>.hub-main{
+ --sde-public-copy:#253249;--sde-public-link:#674814;
+ color:var(--sde-public-copy);
+}
+html body:not(.sde-espace-prive)>.hub-main :is(.hub-breadcrumb,.hub-section>.hub-hint,.hub-section>h2){
+ color:var(--sde-public-copy)!important;-webkit-text-fill-color:currentColor!important;
+}
+html body:not(.sde-espace-prive)>.hub-main>a:first-child,
+html body:not(.sde-espace-prive)>.hub-main :is(.hub-breadcrumb a,.hub-section>a:not([class]),.hub-section>p>a:not([class])){
+ color:var(--sde-public-link)!important;-webkit-text-fill-color:currentColor!important;
+}
+html body:not(.sde-espace-prive)>.hub-main :is(.hub-card,.hub-results article,.hub-form){
+ background-color:#fffdf8!important;color:var(--sde-public-copy)!important;
+}
+html body:not(.sde-espace-prive)>.hub-main :is(.hub-card,.hub-results article) :is(h2,h3,p,small),
+html body:not(.sde-espace-prive)>.hub-main .hub-form :is(label,small){
+ color:var(--sde-public-copy)!important;-webkit-text-fill-color:currentColor!important;
+}
+html body:not(.sde-espace-prive)>.hub-main :is(.hub-card,.hub-results article,.hub-form) a:not(.hub-btn):not(.pg-btn):not(.sde-privacy-note a){
+ color:var(--sde-public-link)!important;-webkit-text-fill-color:currentColor!important;
+}
+html body:not(.sde-espace-prive)>.hub-main .hub-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+ background:#fffdf8!important;color:#17263a!important;-webkit-text-fill-color:currentColor!important;
+ border-color:#777583!important;color-scheme:light;
+}
+html body:not(.sde-espace-prive)>.hub-main .hub-form :is(input,textarea)::placeholder{
+ color:#49566c!important;-webkit-text-fill-color:currentColor!important;opacity:1;
+}
+html body:not(.sde-espace-prive)>.hub-main .hub-form .hub-message{
+ color:#225c41!important;-webkit-text-fill-color:currentColor!important;
+}
+html body:not(.sde-espace-prive)>.hub-main .hub-form .hub-message[data-error="true"]{
+ color:#8d2332!important;-webkit-text-fill-color:currentColor!important;
+}
+html body>.hub-main.sde-policy section :is(p,li):not(.hub-lead){
+ color:#faf4e8!important;-webkit-text-fill-color:currentColor!important;
+}
+html body>.hub-main .hub-calendar .dow{
+ color:#674814!important;-webkit-text-fill-color:currentColor!important;
+}
+html body>.hub-main .hub-calendar .day>strong{
+ color:#faf4e8!important;-webkit-text-fill-color:currentColor!important;
+}
+html body>.hub-main .hub-calendar .day.outside{opacity:1}
+html body>.hub-main .hub-calendar .day.outside>strong{
+ color:#c5cddb!important;-webkit-text-fill-color:currentColor!important;
+}
+html body>.hub-main>section:not([class])>h2{
+ color:#17263a!important;-webkit-text-fill-color:currentColor!important;
+}
+
+html[data-sde-citadel-integral] body.sde-pixel-temple.sde-subpage .site-header .sde-shell-brand-title b,
+html[data-sde-citadel-integral] body.sde-pixel-temple.sde-subpage .site-header .sde-shell-mega>.sde-citadel-top-link{
+ color:#3b234f!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.sdu-quest-page main #missions .sdu-heading :is(h2,p),
+html body.sdu-quest-page main #missions .sdu-filterbar .sdu-mini{
+ color:#253249!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.sdu-quest-page main #missions .sdu-eyebrow{
+ color:#674814!important;-webkit-text-fill-color:currentColor!important;
+}
+html body[data-sde-page="mediatheque"]>.skip{
+ background:#08172d!important;color:#fff4df!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.sde-campus-public #contenu .oblig{
+ color:#8d2332!important;-webkit-text-fill-color:currentColor!important;
+}
+html body:not(.sde-espace-prive)>.hub-main .hub-form .sde-privacy-note a{
+ color:#f3d18a!important;-webkit-text-fill-color:currentColor!important;
+}
