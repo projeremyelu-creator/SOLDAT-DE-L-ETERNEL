@@ -91,6 +91,12 @@ html body.sde-pixel-citadel .sde-pixel-showcase :is(.sde-pixel-prayer-panel :is(
  .sde-pixel-showcase :where(.sde-pixel-poles strong){font-size:.68rem}
  .sde-pixel-showcase :where(.sde-pixel-poles img){width:28px;height:28px}
 }
+.sde-pixel-showcase .sde-featured-dates{display:grid;align-content:start;gap:14px;min-width:0}
+.sde-pixel-showcase .sde-featured-aleph{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;min-height:0}
+.sde-pixel-showcase .sde-featured-aleph img{max-width:100%;height:auto;border-radius:8px}
+.sde-pixel-showcase .sde-featured-aleph h2{margin:0 0 .3rem!important}
+.sde-pixel-showcase .sde-featured-aleph a{display:inline-flex;align-items:center;min-height:44px}
+.sde-pixel-showcase .sde-featured-aleph[hidden]{display:none!important}
 </style>
 </head>
 <body class="sde23-native sde-unifie sde-accueil-maquette sde-ivoire sde-premium-home sde-v5-home sde-2027-reference sde-citadelle-live sde-pixel-citadel">
@@ -166,7 +172,15 @@ html body.sde-pixel-citadel .sde-pixel-showcase :is(.sde-pixel-prayer-panel :is(
 <section class="sde-pixel-showcase" aria-label="Vision, programmes, missions et pôles du mouvement">
  <div class="sde-pixel-features">
   <article class="sde-pixel-feature"><h2>◎ &nbsp;NOTRE VISION</h2><p>Former un peuple de disciples alignés, équipés et déployés pour impacter les nations au service du Royaume de Dieu.</p><a href="/mouvement">Découvrir notre vision →</a></article>
-  <article class="sde-pixel-feature sde-pixel-feature-event"><div><span class="sde-pixel-eyebrow">▣ &nbsp;PROCHAIN ÉVÉNEMENT</span><h2>TPA 2026</h2><p>Traversée Prophétique Annuelle</p><p>Vendredi 18 décembre 2026 · 20h00 GMT<br>En ligne · Google Meet</p><a class="sde-pixel-green-cta" href="/programmes#tpa-2026">Découvrir le programme ›</a></div></article>
+  <div class="sde-featured-dates">
+   <article class="sde-pixel-feature sde-pixel-feature-event"><div><span class="sde-pixel-eyebrow">▣ &nbsp;PROCHAIN ÉVÉNEMENT</span><h2>TPA 2026</h2><p>Traversée Prophétique Annuelle</p><p>Vendredi 18 décembre 2026 · 20h00 GMT<br>En ligne · Google Meet</p><a class="sde-pixel-green-cta" href="/programmes#tpa-2026">Découvrir le programme ›</a></div></article>
+   <article class="sde-pixel-feature sde-featured-aleph" id="aleph-12-accueil" aria-labelledby="aleph-12-accueil-titre">
+    <img src="/vitrine/photos/aleph-12-logo.webp" alt="" width="64" height="64" loading="lazy" decoding="async">
+    <div><h2 id="aleph-12-accueil-titre">ALEPH 12</h2><p>La Présence de Dieu</p>
+    <p>Du <time datetime="2027-01-04">4</time> au <time datetime="2027-01-15">15 janvier 2027</time> · Jeûne et prière</p>
+    <a href="/aleph-12">Voir la fiche ALEPH 12 →</a></div>
+   </article>
+  </div>
   <article class="sde-pixel-feature"><h2>⚑ &nbsp;NOS MISSIONS</h2><ul><li>Former et équiper des disciples.</li><li>Édifier et envoyer des ouvriers.</li><li>Impacter Abidjan, la Côte d’Ivoire et les nations.</li></ul><a href="/missions">Découvrir nos missions →</a></article>
  </div>
  <h2 class="sde-pixel-poles-title">NOS 5 PÔLES D’ACTION</h2>

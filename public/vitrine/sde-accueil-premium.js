@@ -73,8 +73,13 @@
   }
 
   function agenda(phare, publics) {
+    var aleph = $("aleph-12-accueil");
+    var finAleph = aleph?.querySelector("time:last-of-type")?.dateTime;
+    var jour = new Date().toISOString().slice(0, 10);
+    if (finAleph && finAleph < jour) aleph.hidden = true;
     var liste = publics.filter(function (e) {
       /* Une seule fiche par programme : l’événement public qui reprend le programme phare est écarté. */
+      if (aleph && !aleph.hidden && /\bALEPH\s*12\b/i.test(e.titre)) return false;
       return !(phare && phare.titreCourt && e.titre.toLowerCase().indexOf(phare.titreCourt.toLowerCase()) !== -1);
     });
     if (phare && Date.parse(phare.debut) > Date.now()) {
@@ -98,7 +103,14 @@
     var suite = (estPhare(prochain) ? autres : autres.slice(1)).slice(0, 3), ul = $("ap-upcoming-list");
     if (!ul) return;
     ul.textContent = "";
-    if (!suite.length) { var empty=document.createElement("li");empty.className="ap-muted";empty.textContent="Aucun autre rendez-vous daté n’est annoncé. Consultez le calendrier pour les nouveautés.";ul.append(empty);return; }
+    if (!suite.length) {
+      $("ap-upcoming-title").textContent = "Agenda public";
+      var empty = document.createElement("li");
+      empty.className = "ap-muted";
+      empty.textContent = "Retrouvez les dates et les modalités de participation dans l’agenda.";
+      ul.append(empty);
+      return;
+    }
     suite.forEach(function (e) {
       var li = document.createElement("li"), dt = document.createElement("span"), b = document.createElement("b"), sm = document.createElement("small"), txt = document.createElement("span"), a = document.createElement("a"), meta = document.createElement("small");
       dt.className = "ap-date"; b.textContent = fmtJour.format(jourIso(e.date)); sm.textContent = fmtMois.format(jourIso(e.date)).toUpperCase(); dt.append(b, sm);

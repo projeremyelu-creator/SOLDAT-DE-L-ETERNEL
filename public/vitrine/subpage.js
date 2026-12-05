@@ -128,7 +128,6 @@
   }
   function setupProgrammes(){
     const events=new Map();
-    events.set("infire",{id:"infire-2026",titre:"IN FIRE 2026",date:"2026-10-31",heure:"08:30",fin:"18:00",lieu:"Église MADEG, Cocody Deux-Plateaux Agban, Abidjan",description:"Conférence internationale pour le réveil spirituel des nations."});
     const toDate=(d,h)=>(d||"").replace(/-/g,"")+"T"+(h||"08:00").replace(":","")+"00Z";
     document.addEventListener("click",e=>{
       const button=e.target.closest("[data-ics]");
@@ -148,13 +147,14 @@
       setTimeout(()=>URL.revokeObjectURL(url),5000);
     });
     const list=$("#agenda-liste");
-    // Dans les prochains rendez-vous, retirer avant tout filtre les événements terminés.
-    // La fiche IN FIRE et ses archives restent accessibles dans la section dédiée.
-    const dateAbidjan=new Date().toISOString().slice(0,10);
-    list?.querySelectorAll("[data-sde-archive-pending]").forEach(card=>{
-      const date=card.dataset.sdeArchivePending||"";
-      if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&date<dateAbidjan)card.remove();
-    });
+    const jourAbidjan=new Date().toISOString().slice(0,10);
+    const tpaOfficielle=$("#tpa-2026");
+    const alephOfficiel=$("#aleph-12-agenda");
+    const finAleph=alephOfficiel?.querySelector("time:last-of-type")?.dateTime;
+    // Les fiches officielles font partie de l'agenda initial et restent en place
+    // même si la liste d'événements fournie par l'API est vide.
+    if(jourAbidjan>"2026-12-18")tpaOfficielle?.remove();
+    if(finAleph&&jourAbidjan>finAleph)alephOfficiel?.remove();
     const buttons=$("#agenda-filtres");
     // Les types réels de l'agenda (Culte, Conférence, Évangélisation, « Prière et intercession »…)
     // sont regroupés sous les trois filtres affichés.
@@ -180,23 +180,27 @@
       }
       // Ne jamais réinjecter des événements déjà passés dans les « prochains rendez-vous ».
       // Conserver la carte éditoriale de la TPA, avec son affiche et ses détails.
-      const jourAbidjan=new Date().toISOString().slice(0,10);
-      const tpaOfficielle=document.getElementById("tpa-2026");
       const upcoming=all.filter(e=>e&&e.id!=="infire-2026"
         && !/Traversée Prophétique Annuelle|\bTPA\s*2026\b/i.test(String(e.titre||""))
+        && !(alephOfficiel?.isConnected && /\bALEPH\s*12\b/i.test(String(e.titre||"")))
         && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date||""))
         && e.date>=jourAbidjan)
         .sort((a,b)=>(a.date+String(a.heure||"")).localeCompare(b.date+String(b.heure||"")))
         .slice(0,8);
       if(!upcoming.length || !list)return;
       const frMonths=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-      list.innerHTML=upcoming.map(event=>{
+      const dated=[...list.children].filter(card=>card.querySelector("time[datetime]"));
+      const recurrent=[...list.children].filter(card=>!dated.includes(card));
+      const generated=document.createElement("template");
+      generated.innerHTML=upcoming.map(event=>{
         const d=new Date(event.date+"T12:00:00Z");
         if(Number.isNaN(d.getTime()))return "";
         events.set(String(event.id),event);
-        return '<article class="programme rdv" data-type="'+escape(event.type||"")+'"><div class="quand"><span class="jour"><b>'+d.getUTCDate()+'</b><small>'+frMonths[d.getUTCMonth()]+'</small></span><span><span class="rythme">'+escape(event.type||"Rencontre")+'</span><br>'+escape(event.heure||"")+'</span></div><h3>'+escape(event.titre||"Rassemblement")+'</h3><p class="lieu">'+escape(event.lieu||"")+'</p><div class="rdv-actions"><a href="/contact#rejoindre">Je viens</a><button type="button" data-ics="'+escape(event.id)+'">Ajouter à mon agenda</button></div></article>';
+        return '<article class="programme rdv" data-type="'+escape(event.type||"")+'" data-date="'+escape(event.date)+'"><div class="quand"><span class="jour"><b>'+d.getUTCDate()+'</b><small>'+frMonths[d.getUTCMonth()]+'</small></span><span><span class="rythme">'+escape(event.type||"Rencontre")+'</span><br>'+escape(event.heure||"")+'</span></div><h3>'+escape(event.titre||"Rassemblement")+'</h3><p class="lieu">'+escape(event.lieu||"")+'</p><div class="rdv-actions"><a href="/contact#rejoindre">Je viens</a><button type="button" data-ics="'+escape(event.id)+'">Ajouter à mon agenda</button></div></article>';
       }).join("");
-      if(tpaOfficielle&&jourAbidjan<="2026-12-18")list.prepend(tpaOfficielle);
+      const ordre=card=>(card.dataset.date||card.querySelector("time")?.dateTime||"").slice(0,10);
+      const chronologiques=[...dated,...generated.content.children].sort((a,b)=>ordre(a).localeCompare(ordre(b)));
+      list.replaceChildren(...chronologiques,...recurrent);
       filter();
     }).catch(()=>{});
     const form=$("#f-venue");

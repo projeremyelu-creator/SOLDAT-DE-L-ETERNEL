@@ -15,14 +15,16 @@ test('Agenda public : cartes, titres et filtres conservés',()=>{
   assert.equal(agenda.querySelectorAll('#agenda-filtres button[data-filtre]').length,4);
   const cards=[...agenda.querySelectorAll('#agenda-liste .programme.rdv')];
   assert.equal(cards.length,4);
-  assert.deepEqual(cards.map(c=>c.dataset.type),['Rencontre','Prière','Prière','Formation']);
-  assert.match(cards[0].textContent,/IN FIRE 2026/);
-  assert.equal(cards[0].hidden,true,"IN FIRE 2026 doit être retiré des prochains rendez-vous après octobre");
-  assert.match(cards[1].textContent,/Traversée Prophétique Annuelle/);
+  assert.deepEqual(cards.map(c=>c.dataset.type),['Prière','Prière','Prière','Formation']);
+  assert.equal(cards[0].id,'tpa-2026');
+  assert.equal(cards[1].id,'aleph-12-agenda');
   assert.match(cards[2].textContent,/Traversée Prophétique Mensuelle/);
   assert.match(cards[3].textContent,/Soldiers Academy/);
-  assert.equal(cards[0].querySelector('[data-ics]')?.dataset.ics,'infire');
-  assert.equal(cards[0].querySelector('.rdv-actions a')?.getAttribute('href'),'#infire');
+  assert.doesNotMatch(agenda.querySelector('#agenda-liste').textContent,/IN FIRE/);
+  assert.ok(agenda.querySelector('a[href="#infire"]'));
+  assert.ok(doc.querySelector('#infire a[href="/album-infire"]'));
+  assert.deepEqual([...cards[1].querySelectorAll('time')].map(t=>t.dateTime),['2027-01-04','2027-01-15']);
+  assert.equal(cards[1].querySelector('a').getAttribute('href'),'/aleph-12');
 });
 
 test('Agenda public : mêmes classes sur toutes les cartes, styles locaux',()=>{
@@ -41,9 +43,9 @@ test('Agenda public : filtres, bouton calendrier et dates non altérés',()=>{
   assert.match(js,/buttons\?\.addEventListener\("click"/);
   assert.match(js,/list\?\.querySelectorAll\("\.rdv"\)/);
   assert.match(js,/button\.dataset\.ics/);
-  assert.match(html,/Samedi · 8h30/);
+  assert.match(doc.querySelector("#infire time").textContent,/31 octobre 2026/);
   assert.match(html,/Église MADEG/);
-  assert.match(html,/data-ics="infire"/);
+  assert.doesNotMatch(html,/data-ics="infire"/);
 });
 
 test('Agenda public : navigation accessible et animations désactivables',()=>{
@@ -65,4 +67,30 @@ test('Arrière-plan agenda : vert treillis, relief discret et titres clairs',()=
   assert.match(section,/\.tete-section h2\{[\s\S]*?color:#fdf6e5!important/);
   assert.match(section,/\.tete-section \.chapo\{[\s\S]*?color:#e0e9de!important/);
   assert.match(section,/\.programme\.rdv\{[\s\S]*?background:#fffdf8!important/);
+});
+
+test('Agenda : la liste dynamique garde les dates officielles, les filtres et les archives',async()=>{
+  const dom=new JSDOM(html,{url:'https://mouvement-sde.org/programmes',runScripts:'outside-only'});
+  const w=dom.window;
+  const DateNative=w.Date;
+  w.Date=class extends DateNative{
+    constructor(...args){super(...(args.length?args:['2026-12-05T12:00:00Z']));}
+    static now(){return DateNative.parse('2026-12-05T12:00:00Z');}
+  };
+  w.fetch=async()=>({ok:true,json:async()=>({evenements:[
+    {id:'a',titre:'Une rencontre',date:'2026-12-12',type:'Conférence'},
+    {id:'aleph-doublon',titre:'ALEPH 12',date:'2027-01-04',type:'Prière et intercession'},
+    {id:'infire-2026',titre:'IN FIRE 2026',date:'2026-10-31',type:'Conférence'}
+  ]})});
+  try{
+    w.eval(js);
+    await new Promise(r=>setTimeout(r,30));
+    const d=w.document, cards=[...d.querySelectorAll('#agenda-liste > article')];
+    assert.deepEqual(cards.slice(0,3).map(c=>c.id||c.querySelector('h3').textContent),['Une rencontre','tpa-2026','aleph-12-agenda']);
+    assert.equal(cards.length,5);
+    d.querySelector('button[data-filtre="Prière"]').click();
+    assert.equal(cards[0].hidden,true);
+    assert.equal(cards[2].hidden,false);
+    assert.ok(d.querySelector('#infire a[href="/album-infire"]'));
+  }finally{w.close();}
 });

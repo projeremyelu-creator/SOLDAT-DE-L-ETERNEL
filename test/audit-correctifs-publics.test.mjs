@@ -53,7 +53,7 @@ test("Le bilan public a une page, une route et des liens de compatibilité",()=>
 test("Le calendrier charge les événements futurs et conserve l'affiche TPA",()=>{
   const agenda=lire("public/vitrine/subpage.js");
   assert.match(agenda,/e\.date>=jourAbidjan/);
-  assert.match(agenda,/list\.prepend\(tpaOfficielle\)/);
+  assert.match(agenda,/list\.replaceChildren\(\.\.\.chronologiques,\.\.\.recurrent\)/);
   assert.doesNotMatch(agenda,/href="\/vitrine\/rejoindre#rejoindre"/);
   assert.match(lire("public/vitrine/portail.html"),/href="\/programmes#tpa-2026"/);
 });
