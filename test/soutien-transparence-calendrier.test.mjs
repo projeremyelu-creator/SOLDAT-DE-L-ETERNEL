@@ -6,15 +6,22 @@ import {JSDOM} from "jsdom";
 const read=path=>readFileSync(path,"utf8");
 const hub=read("public/vitrine/sde-hub.js");
 const settle=()=>new Promise(resolve=>setTimeout(resolve,0));
-const boot=(markup,url,payload)=>{
+const boot=(markup,url,payload,clock)=>{
  const dom=new JSDOM(markup,{url,runScripts:"outside-only",pretendToBeVisual:true});
  dom.window.fetch=async()=>({ok:true,json:async()=>payload});
+ if(clock){
+   const NaturalDate=dom.window.Date;
+   dom.window.Date=class extends NaturalDate{
+     constructor(...args){super(...(args.length?args:[clock]));}
+     static now(){return NaturalDate.parse(clock);}
+   };
+ }
  dom.window.eval(hub);
  return dom;
 };
 
 test("Calendrier : blocage des liens dangereux, échappement du HTML, HTTPS autorisé",async()=>{
- const today=new Date().toISOString().slice(0,10);
+ const today="2027-01-05";
  const events=[
   {date:today,titre:'Programme <img src=x onerror=alert(1)>',lien:'javascript:alert(1)'},
   {date:today,titre:'Balise sur lien',lien:'/programmes?search=" onmouseover="alert(1)'},
@@ -22,7 +29,7 @@ test("Calendrier : blocage des liens dangereux, échappement du HTML, HTTPS auto
   {date:today,titre:'Programme local',lien:'/programmes#tpa-2026'}
  ];
  const dom=boot('<div id="hub-calendar-title"></div><div id="hub-calendar"></div>',
-  "https://mouvement-sde.org/calendrier",{evenements:events});
+  "https://mouvement-sde.org/calendrier",{evenements:events},today+"T12:00:00Z");
  await settle();
  const doc=dom.window.document;
  const links=[...doc.querySelectorAll("#hub-calendar .event a")];

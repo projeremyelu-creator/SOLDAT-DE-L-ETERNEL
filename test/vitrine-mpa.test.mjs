@@ -68,6 +68,12 @@ test("MPA: les sections éditoriales existantes sont reprises sans altérer leur
         const extras=[...preserved.querySelectorAll('[data-sde-tpa-extra]')];
         assert.equal(extras.length,2,"Date et lien de l'affiche TPA attendus");
         extras.forEach(element=>element.remove());
+        const modalites=preserved.querySelector("#tpa-modalites");
+        const aleph=preserved.querySelector("#aleph-12-agenda");
+        assert.match(modalites?.textContent??"",/ne vaut pas confirmation/);
+        assert.ok(aleph?.querySelector('a[href="/aleph-12"]'));
+        modalites.remove();
+        aleph.remove();
         assert.equal(normalize(preserved.textContent),normalize(a.textContent),name+"/"+id);
       }else if(name==="ressources"&&id==="ressources"){
         // Les six publications héritées sont conservées à l'identique ;
@@ -99,6 +105,11 @@ test("MPA: les sections éditoriales existantes sont reprises sans altérer leur
         assert.ok(signup,"Le CTA TPA doit figurer sur la fiche du programme");
         assert.match(signup.getAttribute("href"),/^\/contact\?objet=/);
         signup.remove();
+        const aleph=preserved.querySelector('article:has(a[href="/aleph-12"])');
+        const ancienAleph=a.querySelector('article:has(img[src="/vitrine/illus/prog-aleph12.svg"])');
+        assert.match(aleph?.textContent??"",/4 au 15 janvier 2027/);
+        assert.ok(ancienAleph);
+        aleph.replaceWith(ancienAleph.cloneNode(true));
         assert.equal(normalize(preserved.textContent),normalize(a.textContent),name+"/"+id);
       }else if(name==="programmes"&&id==="infire"){
         // Après la date officielle, la fiche devient une archive : plus de
