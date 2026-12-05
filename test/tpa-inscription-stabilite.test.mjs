@@ -55,7 +55,16 @@ test("Le formulaire de contact sélectionne la TPA et enregistre une demande dan
   w.eval(read("public/vitrine/subpage.js"));
   w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
   const form=w.document.getElementById("form-rejoindre");
-  assert.equal(form.querySelector("#f-objet").value,objet);
+  const select=form.querySelector("#f-objet");
+  const aide=w.document.querySelector("#f-tpa-aide");
+  assert.equal(select.value,objet);
+  assert.equal(aide.hidden,false);
+  select.value="ALEPH 12";
+  select.dispatchEvent(new w.Event("change"));
+  assert.equal(aide.hidden,true);
+  select.value=objet;
+  select.dispatchEvent(new w.Event("change"));
+  assert.equal(aide.hidden,false);
   form.querySelector('[name="nom"]').value="Participant Démonstration";
   form.querySelector('[name="tel"]').value="+2250700112233";
   form.querySelector('[name="ville"]').value="Abidjan";
@@ -65,6 +74,7 @@ test("Le formulaire de contact sélectionne la TPA et enregistre une demande dan
   assert.equal(demande?.objet,objet);
   assert.equal(demande?.nom,"Participant Démonstration");
   assert.ok(w.document.getElementById("envoi-titre").textContent.includes("transmise"));
+  assert.match(w.document.getElementById("envoi-msg").textContent,/attendez la réponse du secrétariat/);
   dom.window.close();
 });
 
@@ -73,4 +83,30 @@ test("La bannière ne propose plus une ancienne conférence après décembre 202
   assert.match(jsx,/infire\.phase==='finished'&&tpa\.phase==='hidden'/);
   assert.match(jsx,/Retrouvez nos prochains rendez-vous et formations/);
   assert.match(jsx,/href="\/programmes#tpa-2026"/);
+});
+
+test("ALEPH 12 : fiche publique atteignable depuis l’accueil et l’agenda, sans horaire non confirmé",async()=>{
+  const accueil=new JSDOM(read("public/vitrine/portail.html")).window;
+  const agenda=new JSDOM(read("public/vitrine/programmes.html")).window;
+  assert.ok(accueil.document.querySelector('#programmes-accueil a[href="/aleph-12"]'));
+  assert.ok(agenda.document.querySelector('#agenda #aleph-12-agenda a[href="/aleph-12"]'));
+  const {default:worker}=await import("../src/worker.js");
+  const env={ASSETS:{fetch:async req=>{
+    assert.equal(new URL(req.url).pathname,"/vitrine/aleph-12.html");
+    return new Response(req.method==="HEAD"?null:read("public/vitrine/aleph-12.html"),{headers:{"content-type":"text/html"}});
+  }}};
+  for (const method of ["GET","HEAD"]){
+    const response=await worker.fetch(new Request("https://mouvement-sde.org/aleph-12",{method}),env,{waitUntil(){}});
+    assert.equal(response.status,200);
+    if(method==="HEAD"){assert.equal(await response.text(),"");continue;}
+    const fiche=new JSDOM(await response.text()).window;
+    const document=fiche.document;
+    assert.match(document.querySelector("h1").textContent,/ALEPH 12 : La Présence de Dieu/);
+    assert.deepEqual([...document.querySelectorAll("main time")].map(el=>el.dateTime),["2027-01-04","2027-01-15"]);
+    assert.doesNotMatch(document.querySelector("main").textContent,/\d{1,2}\s*[h:]\s*\d{2}|meet\.google\.com/i);
+    const contact=document.querySelector('main a[href^="/contact"]');
+    assert.equal(new URL(contact.href,"https://mouvement-sde.org").searchParams.get("objet"),"ALEPH 12");
+    fiche.close();
+  }
+  accueil.close();agenda.close();
 });

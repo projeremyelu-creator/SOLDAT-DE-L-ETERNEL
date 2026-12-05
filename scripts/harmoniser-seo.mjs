@@ -11,7 +11,7 @@ const poleTitles={
  '/pole-formation':'Formation, développement et entrepreneuriat | SDE'
 };
 const pages={
- '/':'public/vitrine/portail.html','/mouvement':'public/vitrine/mouvement.html','/programmes':'public/vitrine/programmes.html',
+ '/':'public/vitrine/portail.html','/mouvement':'public/vitrine/mouvement.html','/programmes':'public/vitrine/programmes.html','/aleph-12':'public/vitrine/aleph-12.html',
  '/academy':'public/vitrine/academy.html','/academy-programme-24':'public/vitrine/academy-programme-24.html','/enseignements':'public/vitrine/ressources.html',
  '/missions':'public/vitrine/projets.html','/priere':'public/vitrine/prieres.html','/contact':'public/vitrine/rejoindre.html',
  '/temoignages':'public/vitrine/temoignages.html','/soldiers-voice':'public/vitrine/soldiers-voice.html','/soldiers-award':'public/vitrine/soldiers-award.html',

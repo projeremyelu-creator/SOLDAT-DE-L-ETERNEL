@@ -286,7 +286,8 @@
     if(subject&&select){const found=[...select.options].find(x=>x.value===subject||x.textContent===subject);if(found)select.value=found.value;}
     const adhesion=$("#f-adhesion"),mail=$("#f-mail");
     const syncAdhesion=()=>{const active=select?.value==="Devenir membre";if(adhesion)adhesion.hidden=!active;if(mail){mail.required=active;mail.closest(".champ")?.querySelector(".facult")?.replaceChildren(active?"obligatoire":"facultatif");}for(const id of ["f-pole","f-programme","f-motivation"]){const input=$("#"+id);if(input)input.required=active;}};
-    select?.addEventListener("change",syncAdhesion);syncAdhesion();
+    const syncAide=()=>{const aide=$("#f-tpa-aide");if(aide)aide.hidden=select?.value!=="Traversée Prophétique Annuelle — TPA 2026";};
+    select?.addEventListener("change",()=>{syncAdhesion();syncAide();});syncAdhesion();syncAide();
     const error=$("#f-erreur"),box=$("#envoi");
     form.addEventListener("submit",async e=>{
       e.preventDefault();
@@ -313,7 +314,7 @@
         const data=await r.json();
         if(!r.ok||!data.ok)throw Error(data.message||"L'envoi a échoué");
         $("#envoi-titre").textContent="✓ Votre demande a été transmise au secrétariat.";
-        $("#envoi-msg").textContent="Elle est enregistrée. Un responsable vous recontactera.";if(data.reference&&$("#envoi-ref")){$("#envoi-ref").textContent=String(data.reference).slice(0,20);$("#envoi-ref-bloc").hidden=false;if($("#s-ref"))$("#s-ref").value=String(data.reference).slice(0,20);}
+        $("#envoi-msg").textContent=g("objet")==="Traversée Prophétique Annuelle — TPA 2026"?"Votre demande de participation est enregistrée. Pour le lien Google Meet, attendez la réponse du secrétariat.":"Elle est enregistrée. Un responsable vous recontactera.";if(data.reference&&$("#envoi-ref")){$("#envoi-ref").textContent=String(data.reference).slice(0,20);$("#envoi-ref-bloc").hidden=false;if($("#s-ref"))$("#s-ref").value=String(data.reference).slice(0,20);}
       }catch(err){
         $("#envoi-titre").textContent="⚠ Envoi indisponible.";
         $("#envoi-msg").textContent="Vous pouvez adresser votre demande par e-mail au secrétariat.";
