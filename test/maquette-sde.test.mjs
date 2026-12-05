@@ -177,7 +177,7 @@ test("fiche membre plein écran et cache mobile : accessibilité sans changement
  assert.ok(!home.includes('/vitrine/sde-maquette.css?v='),"ancienne charte publique désactivée");
  assert.ok(oldHome.includes('/vitrine/sde-maquette.css?v='),"style ancienne vitrine");
  assert.ok(builder.includes("versionnerHtml('public')"),"invalidation des assets gérée automatiquement");
- assert.ok(app.includes('Veille pastorale · visible par la direction seulement'),"accès pastoral inchangé");
+ assert.ok(app.includes('Suivi confidentiel · réservé au propriétaire du portail'),"libellé pastoral conforme aux droits existants");
  assert.ok(app.includes('sheet.hidden = true'),"fermeture du dialogue conservée");
 });
 test("logo officiel et verset fondateur Ézéchiel 37",()=>{
