@@ -1829,6 +1829,7 @@ async function traiter(req, env, ctx) {
         "/boutique": "/vitrine/boutique.html",
         "/mouvement": "/vitrine/mouvement.html",
         "/programmes": "/vitrine/programmes.html",
+        "/aleph-12": "/vitrine/aleph-12.html",
         "/academy": "/vitrine/academy.html",
         "/academy-programme-24": "/vitrine/academy-programme-24.html",
         "/verifier-attestation": "/vitrine/verifier-attestation.html",

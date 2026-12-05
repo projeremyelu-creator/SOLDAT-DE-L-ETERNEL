@@ -56,7 +56,7 @@
    strip.setAttribute("aria-label","Programmes et rendez-vous du SDE");
    strip.append(
      programLink("/album-infire","🔥","IN FIRE","Archives 2024–2026"),
-     programLink("/programmes","♨","ALEPH 12","12 jours de Jeûne et Prière · Bientôt"),
+     programLink("/aleph-12","♨","ALEPH 12","4 au 15 janvier 2027"),
      programLink("/programmes#agenda","♧","AG extraordinaire","4 décembre 2026 · 19h30 en ligne")
    );
    const existingTpa=hero.querySelector(".sde-tpa-hero-card");

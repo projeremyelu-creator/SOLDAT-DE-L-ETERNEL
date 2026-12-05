@@ -18,7 +18,7 @@
    ["/transparence","Transparence & engagements"]]},
   {title:"Programmes & Agenda",links:[
    ["/programmes#agenda","Calendrier général"],["/programmes#tpa-2026","Traversée Prophétique annuelle"],
-   ["/album-infire","IN FIRE — Conférence et albums"],["/programmes","ALEPH 12 et programmes"],
+   ["/album-infire","IN FIRE — Conférence et albums"],["/aleph-12","ALEPH 12 · Jeûne et prière"],
    ["/academy","Soldiers Academy"]]},
   {title:"Missions & Impact",links:[
    ["/missions-humanitaires","Actions humanitaires"],["/pole-reveil","REV — Réveil et Évangélisation"],
