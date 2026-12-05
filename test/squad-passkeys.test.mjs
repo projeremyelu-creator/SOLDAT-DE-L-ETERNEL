@@ -414,3 +414,13 @@ test('Comptes des membres : option « sans e-mail », connexion par matricule se
  assert.equal(moi.connecte,true);assert.equal(moi.email,'','aucune adresse fictive affichée');assert.equal(moi.mdpTemporaire,true);
  assert.equal((await creer(false,true)).json.crees.length,0,'rien à recréer');
 });
+
+test('Espaces privés : le fil d’Ariane et les champs gardent une encre adaptée à leur fond',()=>{
+ const css=readFileSync('public/vitrine/sde-espace-prive.css','utf8');
+ const patch=css.slice(css.indexOf('/* Hub connecté'));
+ assert.match(patch,/\.hub-breadcrumb,[\s\S]*?color:#253249/);
+ assert.match(patch,/\.hub-breadcrumb a,[\s\S]*?color:#674814/);
+ assert.match(patch,/\.sq-etat\[data-etat="erreur"\][\s\S]*?color:#8a1c1c/);
+ assert.match(patch,/\.hub-form\{\s*background:#152737!important;color:#f7f4ea/);
+ assert.match(patch,/select,textarea\)\{\s*background:#0d1a29!important;color:#f7f4ea/);
+});

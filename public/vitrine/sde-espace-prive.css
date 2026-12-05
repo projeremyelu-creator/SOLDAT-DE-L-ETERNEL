@@ -55,3 +55,32 @@ html[data-theme="dark"] .sde-espace-prive .sq-nonlus{color:#10131f}
 .sde-espace-prive .fo-champ label{display:grid;gap:4px}
 .sde-espace-prive .fo-ligne{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sde-espace-prive .fo-lien{word-break:break-all;font-size:.9rem}
+
+/* Hub connecté : les repères reposent sur l'ivoire, les formulaires sur
+   le bleu nuit. Lier chaque encre à sa surface, indépendamment du thème. */
+html body.sde23-native.sde-espace-prive>.hub-main .hub-breadcrumb,
+html body.sde23-native.sde-espace-prive>.hub-main .hub-section>:is(h2,h3,.sq-vide,.sq-regles,.sq-desc),
+html body.sde23-native.sde-espace-prive>.hub-main .sq-etat{
+ color:#253249!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.sde23-native.sde-espace-prive>.hub-main .hub-breadcrumb a,
+html body.sde23-native.sde-espace-prive>.hub-main .hub-section a[href="/mon-espace?module=carteqr"],
+html body.sde23-native.sde-espace-prive>.hub-main .hub-section .sq-lien{
+ color:#674814!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.sde23-native.sde-espace-prive>.hub-main .sq-etat[data-etat="erreur"]{
+ color:#8a1c1c!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.sde23-native.sde-espace-prive>.hub-main .hub-form{
+ background:#152737!important;color:#f7f4ea!important;color-scheme:dark;
+}
+html body.sde23-native.sde-espace-prive>.hub-main .hub-form :is(label,legend,.sq-regles,small){
+ color:#f7f4ea!important;-webkit-text-fill-color:currentColor!important;
+}
+html body.sde23-native.sde-espace-prive>.hub-main .hub-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+ background:#0d1a29!important;color:#f7f4ea!important;-webkit-text-fill-color:currentColor!important;
+ border-color:#8493a5!important;
+}
+html body.sde23-native.sde-espace-prive>.hub-main .hub-form :is(input,textarea)::placeholder{
+ color:#becbda!important;-webkit-text-fill-color:currentColor!important;opacity:1;
+}
