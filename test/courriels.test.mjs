@@ -107,7 +107,9 @@ test('Courriels : lettre hebdomadaire — activation, jour, rassemblements publi
  assert.equal((await lancerCourriels(w.env,{now:LUNDI+7*86400000,fetchImpl:f.f})).hebdo.reason,'rien à annoncer');
 });
 
-test('Courriels : nouveaux rassemblements (sans diffuser l’existant) et alertes J-3 / J-1',async()=>{
+test('Courriels : nouveaux rassemblements (sans diffuser l’existant) et alertes J-3 / J-1',async t=>{
+ // L’activation HTTP et le planificateur doivent partager la même date de test.
+ t.mock.timers.enable({apis:['Date'],now:LUNDI});
  const w=await pret(CONF),f=faux();
  abonne(w,'x@exemple.test');
  evt(w,'anc',{titre:'Déjà annoncé',date:'2026-11-20'});
