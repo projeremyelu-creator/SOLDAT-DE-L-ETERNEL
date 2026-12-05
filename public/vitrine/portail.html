@@ -51,6 +51,47 @@
 <link rel="stylesheet" href="/vitrine/sde-citadelle-celeste-2027.css?v=refonte-3-univers-20261115" media="all">
 <script defer src="/vitrine/sde-citadelle-celeste-2027.js?v=405b772b7a5d"></script>
 <script id="sde-webpage-jsonld" type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://mouvement-sde.org/#page","url":"https://mouvement-sde.org/","name":"SDE — Le Réveil Spirituel des Nations | Soldats de l'Éternel","description":"Mouvement Prophético-Apostolique Soldats de l’Éternel (SDE) : découvrir la vision 2027, Exode 33:14, les cinq pôles, les programmes, les missions et Soldiers Academy.","inLanguage":"fr-CI","isPartOf":{"@id":"https://mouvement-sde.org/#website"},"about":{"@id":"https://mouvement-sde.org/#organisation"},"publisher":{"@id":"https://mouvement-sde.org/#organisation"}}</script>
+<style id="sde-home-showcase-critical">
+/* Lisible dès le premier affichage, même sans le dernier calque Citadelle. */
+.sde-pixel-showcase{max-width:1320px;margin:0 auto;padding:16px clamp(12px,3vw,24px) 22px}
+.sde-pixel-showcase :where(.sde-pixel-features,.sde-pixel-panels,.sde-pixel-poles){display:grid;gap:14px}
+.sde-pixel-showcase :where(.sde-pixel-features){grid-template-columns:minmax(0,1fr) minmax(0,1.58fr) minmax(0,1fr)}
+.sde-pixel-showcase :where(.sde-pixel-panels){grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+.sde-pixel-showcase :where(.sde-pixel-poles){grid-template-columns:repeat(5,minmax(0,1fr))}
+.sde-pixel-showcase :where(.sde-pixel-feature,.sde-pixel-support-panel,.sde-pixel-poles>a){
+ color:#18212b;background-color:#fffaf1;border:1px solid #e9deca;border-radius:12px
+}
+.sde-pixel-showcase :where(.sde-pixel-feature,.sde-pixel-panels>section){min-width:0;padding:16px}
+.sde-pixel-showcase :where(.sde-pixel-poles>a){
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ gap:5px;min-height:88px;padding:8px 4px;overflow-wrap:anywhere
+}
+.sde-pixel-showcase :where(.sde-pixel-poles img){object-fit:contain}
+.sde-pixel-showcase :where(.sde-pixel-poles strong){font-size:.82rem}
+.sde-pixel-showcase :where(h2){margin:0 0 .7rem;font-size:clamp(1.2rem,3vw,1.65rem)}
+.sde-pixel-showcase :where(p,ul){margin:.4rem 0 .7rem}
+.sde-pixel-showcase :where(.sde-pixel-poles-title){margin:20px 0 14px;text-align:center}
+.sde-pixel-showcase :where(.sde-pixel-prayer-panel){background-color:#173329;border-radius:12px}
+.sde-pixel-showcase :is(.sde-pixel-feature,.sde-pixel-poles-title){background-color:#f8f3e9!important}
+html body.sde-pixel-citadel .sde-pixel-showcase :is(.sde-pixel-feature,.sde-pixel-support-panel,.sde-pixel-poles) :is(h2,p,li,strong,small,.sde-pixel-eyebrow),
+html body.sde-pixel-citadel .sde-pixel-showcase .sde-pixel-poles-title{
+ color:#18212b!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important
+}
+html body.sde-pixel-citadel .sde-pixel-showcase :is(.sde-pixel-feature,.sde-pixel-support-panel) a:not(.sde-pixel-green-cta){
+ color:#59421b!important;-webkit-text-fill-color:currentColor!important
+}
+html body.sde-pixel-citadel .sde-pixel-showcase :is(.sde-pixel-prayer-panel :is(h2,p,a),.sde-pixel-green-cta){
+ color:#fff!important;-webkit-text-fill-color:currentColor!important
+}
+.sde-pixel-showcase .sde-pixel-green-cta{display:inline-block;padding:9px 12px;background-color:#365932;border-radius:7px}
+@media(max-width:980px){.sde-pixel-showcase :where(.sde-pixel-features){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+ .sde-pixel-showcase :where(.sde-pixel-features,.sde-pixel-panels){grid-template-columns:minmax(0,1fr)}
+ .sde-pixel-showcase :where(.sde-pixel-poles){gap:5px}
+ .sde-pixel-showcase :where(.sde-pixel-poles strong){font-size:.68rem}
+ .sde-pixel-showcase :where(.sde-pixel-poles img){width:28px;height:28px}
+}
+</style>
 </head>
 <body class="sde23-native sde-unifie sde-accueil-maquette sde-ivoire sde-premium-home sde-v5-home sde-2027-reference sde-citadelle-live sde-pixel-citadel">
 <a class="skip" href="#contenu">Aller au contenu</a>
