@@ -1868,3 +1868,18 @@ body.sde-reference-admin .sde23-command-journey .ref-small-action{
  body.sde-reference :is(.sde23-member-journey,.sde23-command-journey) .sv-hello{border-radius:17px!important}
  body.sde-reference-admin .sde23-command-journey .sde-citadelle-command-launch{border-radius:14px!important}
 }
+
+/* Déconnexion de la session en cours : poste de commandement, espace
+   membre sur ordinateur et tiroir Plus sur téléphone. */
+body.sde-reference .ref-session-exit{padding:8px 10px}
+body.sde-reference .ref-session-exit button{
+ display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;
+ border:1px solid #a78858;border-radius:8px;background:#182941;color:#ffe3a6;
+ font-size:.88rem;font-weight:700;text-align:left;cursor:pointer
+}
+body.sde-reference .ref-session-exit button svg{width:19px;height:19px;flex:0 0 19px}
+body.sde-reference .ref-session-exit button:hover{background:#273b55}
+body.sde-reference .ref-session-exit button:focus-visible{outline:3px solid #ffe0a2;outline-offset:2px}
+body.sde-reference .ref-session-exit button:disabled{cursor:wait}
+body.sde-reference .ref-session-exit p{margin:6px 0 0;color:#ffd4ca;font-size:.82rem}
+body.sde-reference .ref-mobile-drawer .ref-session-exit{padding:4px 0}

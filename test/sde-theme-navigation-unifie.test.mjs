@@ -94,3 +94,12 @@ test("Capture Android : footer partagé en une colonne et newsletter lisible",()
  assert.match(fragment,/\.sde-shell-subfooter/);
  assert.match(fragment,/-webkit-text-fill-color:#f4d997!important/);
 });
+
+test('Déconnexion accessible depuis le menu privé et le tiroir membre',()=>{
+ const src=readFileSync('frontend/reference-shell.jsx','utf8');
+ assert.equal((src.match(/<SessionExit\/>/g)||[]).length,2);
+ assert.match(src,/fetch\('\/api\/deconnexion',\{method:'POST',credentials:'same-origin'/);
+ assert.match(src,/if\(!response\.ok\|\|\(await response\.json\(\)\)\.ok!==true\)/);
+ assert.match(src,/window\.location\.replace\('\/connexion'\)/);
+ assert.match(src,/Impossible de vous déconnecter\. Réessayez\./);
+});
