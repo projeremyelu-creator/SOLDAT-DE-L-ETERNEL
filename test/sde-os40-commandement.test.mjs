@@ -124,3 +124,58 @@ test('Chaque fiche individuelle du registre a le modèle accessible SDE 2027',()
  assert.ok(css.includes('color:#fff9ef!important'),'texte ivoire sur fond sombre');
  assert.equal((css.match(/\\{/g)||[]).length,(css.match(/\\}/g)||[]).length,'accolades CSS équilibrées');
 });
+
+test('Suivi des membres : la veille reste réservée au propriétaire et exclue du cache et du contexte IA',()=>{
+ const app=read('public/index.html'), worker=read('src/worker.js'), menu=read('frontend/reference-shell.jsx');
+ assert.match(worker,/path: "suivi", read: "owner", write: "owner"/);
+ assert.match(app,/const peutLireVeille = \(\) => S\.estProprio === true && !!S\.db && !S\.horsLigne/);
+ assert.match(app,/if \(peutLireVeille\(\)\) suivre\("suivi"/);
+ assert.match(menu,/account\.niveau>=3\?\[\['membres','Fiches et voyants'/);
+ assert.doesNotMatch(app.match(/const CHAMPS_CACHE = \[.*?\];/)[0],/"suivi"/);
+ assert.match(app,/delete d\.suivi;/);
+ const fiche=app.slice(app.indexOf('function ficheIA(m)'),app.indexOf('function financesIA()'));
+ assert.doesNotMatch(fiche,/v\.sante|v\.global|suiviDe|accompagnementPrevu|prochainSuivi/);
+});
+
+test('Voyant de santé : niveaux nommés, choix sans écriture, puis enregistrement explicite et ciblé',async()=>{
+ const app=read('public/index.html'), start=app.indexOf('function ouvrirVeilleRapide(mid, k)'),stop=app.indexOf('/* Réglages de la veille',start);
+ const code=app.slice(start,stop);
+ assert.ok(start>0&&stop>start);
+ assert.doesNotMatch(app,/"veille-choisir"/);
+ const saves=[];
+ let modal,editable=false;
+ const controls=Function('ctx',`with(ctx){${code};return {ouvrirVeilleRapide,enregistrerVeilleRapide}}`)({
+  peutModifierVeille:()=>editable, membre:id=>({id}),
+  dimsSante:()=>[['physique','Santé physique'],['moral','Moral et émotionnel']],
+  suiviDe:()=>({physique:{n:1,note:'Note fictive'},moral:{n:2}}),
+  niveauVeille:x=>[0,1,2,3,4].includes(Number(x))?Number(x):0,
+  $:()=>({hidden:true}),document:{querySelector:()=>null},
+  avatar:()=>'',esc:v=>String(v),nomUsuel:()=> 'Membre fictif',
+  ordreVeille:[0,1,2,3,4],NIV_CLS:['off','g','y','o','r'],
+  NIV_SANTE:['Non évalué','Stable','À suivre','Soutien prioritaire','Suivi urgent'],
+  led:()=>'',champ:(id,label,input)=>input,zone:(id,name,value)=>`<textarea name="${name}">${value}</textarea>`,
+  pied:x=>`<button type="submit">${x}</button>`,ouvrir:x=>{modal=x},
+  S:{me:{id:'fictif'}},aujourdhui:()=> '2026-12-05',
+  ecrire:async cb=>{await cb();return true},upsert:async(path,data)=>saves.push({path,data}),fermer:()=>{}
+ });
+ controls.ouvrirVeilleRapide('m1','physique');
+ assert.equal(modal,undefined,'pas de formulaire sans habilitation');
+ editable=true;
+ controls.ouvrirVeilleRapide('m1','physique');
+ const {window:w}=new JSDOM(modal.html);
+ try{
+  const form=w.document.querySelector('form');
+  assert.equal(form.querySelectorAll('input[name="niveau"]').length,5);
+  assert.equal(form.querySelector('input:checked').value,'1');
+  for(const label of ['Non évalué','Stable','À suivre','Soutien prioritaire','Suivi urgent'])
+   assert.ok(form.textContent.includes(label),label);
+  form.querySelector('input[value="3"]').click();
+  assert.equal(saves.length,0);
+  await modal.onSubmit(new w.FormData(form),form);
+  assert.equal(saves.length,1);
+  assert.equal(saves[0].path,'suivi/m1');
+  assert.deepEqual(saves[0].data.physique,{n:3,note:'Note fictive'});
+  assert.ok(!Object.hasOwn(saves[0].data,'moral'),'ne pas écraser un autre voyant');
+  assert.equal(Object.values(saves[0].data.historique)[0].niveaux.moral,2);
+ }finally{w.close();}
+});

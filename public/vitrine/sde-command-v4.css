@@ -443,3 +443,33 @@ html body.sde-direct-admin #sheet .sde-member-profile button:focus-visible{
   animation:none!important;scroll-behavior:auto!important;
  }
 }
+
+/* Volet confidentiel : la couleur double le libellé, sans alerte animée. */
+#sheet .vy-sante{
+ margin-block-start:14px;padding:14px;border:1px solid #c7b18a;border-radius:12px;
+ background:#faf7ef;color:#16243a
+}
+#sheet .vy-sante :is(h3,.vy-sep,.vy-l,.vy-v,.vy-sante-aide){color:#16243a!important;-webkit-text-fill-color:currentColor!important}
+#sheet .vy-sante .vy-sep{margin:0 0 6px}
+#sheet .vy-sante h3{margin:.25rem 0 .5rem}
+#sheet .vy-sante .vy-sante-aide{margin:0;font-size:.88rem}
+#sheet .vy-sante .vy-t{background:#fffdf7;border-color:#cab99c;min-height:50px}
+#sheet .vy-sante .vy-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+#sheet .vy-sante .vy-t:focus-visible,.vy-sante-choix input:focus-visible+span{outline:3px solid #765313;outline-offset:2px}
+.vy-sante-legende{
+ display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0;padding:0;list-style:none
+}
+.vy-sante-legende li{display:inline-flex;align-items:center;gap:7px;font-size:.83rem}
+:is(.vy-sante,.vy-sante-legende,.vy-sante-choix,.vy-table) .led{animation:none}
+.vy-suivi{
+ display:inline-flex;flex-wrap:wrap;gap:4px;padding:6px 9px;border-radius:8px;
+ background:#f5ead2;color:#51370f!important;-webkit-text-fill-color:currentColor!important;font-weight:750;font-size:.85rem
+}
+.vy-suivi.est-echu{background:#fae4df;color:#792422!important}
+.vy-table .vw-lib{display:block;min-width:80px;margin:3px auto 0;line-height:1.25;font-size:.74rem}
+.vy-table .vw-cell{min-height:44px}
+@media(max-width:500px){
+ #sheet .vy-sante .vy-grid{grid-template-columns:minmax(0,1fr)}
+ .vy-sante-choix .eval-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vy-sante-choix .eval-o span{width:100%;min-height:44px}
+}

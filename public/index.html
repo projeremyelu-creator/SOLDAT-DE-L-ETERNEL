@@ -617,6 +617,9 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
   const accesRegistre = () => S.peutEcrire !== false && S.etat !== "absent";
   const accesFinances = () => S.estAdmin || S.estProprio || (S.user === null && !!S.db);
   const accesDirection = () => accesFinances();
+  // Les fiches de veille utilisent la règle « owner » du serveur.
+  const peutLireVeille = () => S.estProprio === true && !!S.db && !S.horsLigne;
+  const peutModifierVeille = () => peutLireVeille() && S.pret.suivi && peutAdmin();
   const peutEcrire = () => !!S.db && S.peutEcrire !== false && S.etat === "pret";
   const peutAdmin = () => !!S.db && (S.estAdmin || S.estProprio) && S.etat === "pret";
   const ongletsVisibles = () => ONGLETS.filter((o) => (["membres", "secretariat", "garnisons", "chambre", "projets"].includes(o.id) ? accesRegistre() : o.id === "academie" ? accesRegistre() || S.user !== null : ["portevoix", "arsenal"].includes(o.id) ? accesRegistre() || S.user !== null : o.id === "assistant" ? !!S.sample : o.id === "finances" ? accesFinances() || (S.etat === "connexion" && S.vue === "finances") : true));
@@ -801,8 +804,10 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     } else { S.pret.garnisons = S.pret.formations = S.pret.diffusions = S.pret.prieres = S.pret.chaine = true; }
     if (accesFinances()) suivre("prieres_conf", "prieresConf", ["date", "desc", 300]);
     else S.pret.prieresConf = true;
-    if (accesFinances()) { suivre("suivi", "suivi", null); suivre("cotis_speciales", "speciales", null); suivre("offrandes", "offrandes", ["date", "desc", 3000]); }
-    else { S.pret.suivi = true; S.pret.speciales = true; S.pret.offrandes = true; }
+    if (peutLireVeille()) suivre("suivi", "suivi", null);
+    else { S.suivi = []; S.pret.suivi = true; }
+    if (accesFinances()) { suivre("cotis_speciales", "speciales", null); suivre("offrandes", "offrandes", ["date", "desc", 3000]); }
+    else { S.pret.speciales = true; S.pret.offrandes = true; }
     if (accesRegistre()) suivre("projets", "projets", null); else S.pret.projets = true;
     if (accesRegistre()) suivre("affiches", "affiches", ["creeLe", "desc", 200]); else S.pret.affiches = true;
     if (accesFinances()) suivre("projets_fin", "projetsFin", null); else S.pret.projetsFin = true;
@@ -1037,7 +1042,7 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     cartes.push(carteRassemblements());
     if (accesRegistre()) cartes.push(carteChambre());
     if (accesRegistre()) cartes.push(carteAssiduite());
-    if (accesDirection()) cartes.push(carteVeille());
+    if (peutLireVeille()) cartes.push(carteVeille());
     if (accesDirection()) cartes.push(carteCotis());
     if (accesRegistre()) cartes.push(carteLieux());
     if (accesRegistre()) cartes.push(carteProjets());
@@ -1132,11 +1137,11 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     const archives = S.membres.filter((m) => m.actif === false).sort(parNom);
     const sp = suiviPastoral();
     const ongM = [["tous", "Membres", actifs.length], ["anniv", "Anniversaires", null], ["suivi", "À suivre", sp.pret ? sp.liste.length : null]];
-    if (accesDirection()) ongM.push(["voyants", "Voyants", null]);
+    if (peutLireVeille()) ongM.push(["voyants", "Voyants", null]);
     if (accesDirection()) ongM.push(["discipline", "Discipline", S.pret.discipline ? S.discipline.filter(mesureEnCours).length : null]);
     ongM.push(["archives", "Archivés", archives.length]);
     out += sousOnglets("membres", ongM);
-    if ((S.sous.membres === "discipline" || S.sous.membres === "voyants") && !accesDirection()) S.sous.membres = "tous";
+    if ((S.sous.membres === "discipline" && !accesDirection()) || (S.sous.membres === "voyants" && !peutLireVeille())) S.sous.membres = "tous";
     const sous = S.sous.membres;
     if (sous === "discipline") return out + vueDiscipline();
     if (sous === "voyants") return out + vueVoyants();
@@ -4180,7 +4185,7 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
   /* ════════════════════════ Voyants du membre ════════════════════════ */
   /* Niveaux : 0 non évalué (gris), 1 vert, 2 jaune, 3 orange, 4 rouge. */
   const NIV_CLS = ["off", "g", "y", "o", "r"];
-  const NIV_SANTE = ["Non évalué", "Au vert", "Fragile", "Difficile", "Critique"];
+  const NIV_SANTE = ["Non évalué", "Stable", "À suivre", "Soutien prioritaire", "Suivi urgent"];
   /* Dimensions de la veille pastorale : modifiables par la direction (Réglages de la veille). */
   const COURT_VEILLE = { physique: "Physique", moral: "Moral", spirituel: "Spirituel", financier: "Finances", professionnel: "Travail", familial: "Famille", relationnel: "Relations" };
   const DIM_VEILLE_DEFAUT = [["physique", "Santé physique"], ["moral", "Moral et émotionnel"], ["spirituel", "Vie spirituelle"], ["financier", "Situation financière"], ["professionnel", "Vie professionnelle ou études"], ["familial", "Famille et couple"], ["relationnel", "Relations et intégration"]];
@@ -4263,17 +4268,17 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
       if (S.pret.cotisations) auto.push(["cotis", "Cotisations", voyantCotis(m)]);
       if (S.pret.discipline) auto.push(["discipline", "Discipline", voyantDiscipline(m)]);
     }
-    const s = accesDirection() && S.pret.suivi ? suiviDe(m.id) : null;
+    const s = peutLireVeille() && S.pret.suivi ? suiviDe(m.id) : null;
     for (const x of auto) {
       const f = forcage(s, x[0]);
       if (f) x[2] = { n: f.n, lib: LIB_AUTO[x[0]][f.n], detail: "Calcul automatique : " + x[2].lib + (f.note ? " · Motif de l’ajustement : " + f.note : ""), force: true, calcule: x[2] };
     }
     const sante = [];
-    if (s || (accesDirection() && S.pret.suivi)) {
+    if (peutLireVeille() && S.pret.suivi) {
       const sv = s || {};
       for (const [k, l] of dimsSante()) {
         const v = sv[k] || {};
-        const n = Math.max(0, Math.min(4, Number(v.n) || 0));
+        const n = niveauVeille(v.n);
         sante.push([k, l, { n, lib: NIV_SANTE[n], detail: v.note || "", tend: tendance(s, k, n), sante: true }]);
       }
     }
@@ -4283,35 +4288,47 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     const fg = forcage(s, "global");
     return { auto, sante, global: fg ? fg.n : calcule, globalCalcule: calcule, globalForce: fg };
   }
+  const niveauVeille = (x) => Number.isInteger(Number(x)) && Number(x) >= 0 && Number(x) <= 4 ? Number(x) : 0;
+  const ordreVeille = [0, 1, 2, 3, 4];
+  const legendeSante = () => `<ul class="vy-sante-legende" aria-label="Signification des couleurs">${ordreVeille.map((n) => `<li>${led(n)}<span>${esc(NIV_SANTE[n])}</span></li>`).join("")}</ul>`;
   const led = (n, grand) => `<span class="led ${NIV_CLS[n] || "off"}${grand ? " lg" : ""}" aria-hidden="true"></span>`;
   function tuileVoyant([k, l, v], mid) {
-    const corps = `${led(v.n)}<span class="vy-x"><span class="vy-l">${esc(l)}${v.force ? `<span class="vy-f">ajusté</span>` : ""}</span><b class="vy-v">${esc(v.lib)}${fleche(v.tend)}</b>${v.detail ? `<span class="vy-d">${esc(v.detail)}</span>` : ""}</span>`;
-    if (mid && peutAdmin() && S.pret.suivi) return `<button class="vy-t edit" type="button" data-act="${v.sante ? "veille-niveau" : "evaluer-membre"}" data-id="${esc(mid)}" data-k="${esc(k)}" aria-label="${esc(`Modifier le voyant ${l} : ${v.lib}`)}">${corps}${I("i-edit", "ico vy-e")}</button>`;
+    const corps = `${led(v.n)}<span class="vy-x"><span class="vy-l">${esc(l)}${v.force ? `<span class="vy-f">ajusté</span>` : ""}</span><b class="vy-v">${esc(v.lib)}${fleche(v.tend)}</b>${v.detail && !v.sante ? `<span class="vy-d">${esc(v.detail)}</span>` : ""}</span>`;
+    if (mid && peutModifierVeille()) return `<button class="vy-t edit" type="button" data-act="${v.sante ? "veille-niveau" : "evaluer-membre"}" data-id="${esc(mid)}" data-k="${esc(k)}" aria-label="${esc(`Modifier le voyant ${l} : ${v.lib}`)}">${corps}${I("i-edit", "ico vy-e")}</button>`;
     return `<div class="vy-t" data-k="${esc(k)}">${corps}</div>`;
   }
   function blocVoyants(m) {
     const v = voyantsDe(m);
-    const s = accesDirection() && S.pret.suivi ? suiviDe(m.id) : null;
-    const adm = peutAdmin() && S.pret.suivi;
-    const relance = s && s.prochainSuivi ? (s.prochainSuivi <= aujourdhui() ? `<span class="chip warn">Suivi prévu ${esc(relLong(s.prochainSuivi))}</span>` : `<span class="chip">Prochain suivi le ${esc(fmtJour(s.prochainSuivi))}</span>`) : "";
+    const s = peutLireVeille() && S.pret.suivi ? suiviDe(m.id) : null;
+    const adm = peutModifierVeille();
+    const dateSuivi = s && s.prochainSuivi;
+    const relance = dateSuivi ? `<span class="vy-suivi${dateSuivi <= aujourdhui() ? " est-echu" : ""}">${esc(dateSuivi < aujourdhui() ? "Suivi en retard" : dateSuivi === aujourdhui() ? "Suivi aujourd’hui" : "Suivi prévu")} · <time datetime="${esc(dateSuivi)}">${esc(fmtJour(dateSuivi))}</time></span>` : "";
     const gNote = v.globalForce ? `<p class="vy-d" style="margin:2px 0 0">Calcul automatique : ${esc(ETAT_GLOBAL[v.globalCalcule])}</p>` + (v.globalForce.note ? `<p class="vy-d" style="margin:2px 0 0">Motif de l’ajustement : ${esc(v.globalForce.note)}</p>` : "") : "";
     let out = `<section class="voyants" aria-label="Voyants du membre">
       <div class="vy-h">${led(v.global, true)}<div><p class="vy-k">État général${v.globalForce ? `<span class="vy-f">ajusté</span>` : ""}</p><p class="vy-g">${esc(ETAT_GLOBAL[v.global])}</p>${gNote}</div>${relance}${adm ? btn("evaluer-membre", "Modifier", { ico: "i-edit", sm: true, data: `data-id="${esc(m.id)}" data-k="global"` }) : ""}</div>
       <div class="vy-grid">${v.auto.map((x) => tuileVoyant(x, m.id)).join("")}</div>`;
-    if (accesDirection()) {
+    if (peutLireVeille()) {
       if (!S.pret.suivi) out += chargement("Lecture du suivi pastoral…");
       else {
-        out += `<p class="vy-sep">${I("i-lock")}Veille pastorale · visible par la direction seulement${adm ? " · touchez un voyant pour le changer" : ""}</p><div class="vy-grid">${v.sante.map((x) => tuileVoyant(x, m.id)).join("")}</div>`;
+        const complets = v.sante.filter(([, , voyant]) => voyant.n > 0).length;
+        out += `<section class="vy-sante" aria-label="Santé et accompagnement confidentiels">
+          <p class="vy-sep">${I("i-lock")}Suivi confidentiel · réservé au propriétaire du portail</p>
+          <h3 class="h3">Santé et accompagnement</h3>
+          <p class="vy-sante-aide">Observations de veille pastorale, sans diagnostic médical. ${nb(complets)} sur ${nb(v.sante.length)} dimensions évaluées.</p>
+          <div class="vy-grid">${v.sante.map((x) => tuileVoyant(x, m.id)).join("")}</div>
+          ${legendeSante()}`;
         if (s && s.besoin) out += `<p class="note" style="margin:10px 0 0"><b>Accompagnement :</b> ${esc(s.besoin)}</p>`;
         if (s && s.evalueLe) out += `<p class="hint" style="margin-top:8px">Mis à jour le ${esc(fmtStamp(s.evalueLe))}${s.evaluePar ? ` par ${esc(nomDe(s.evaluePar))}` : ""}.</p>`;
-        const hist = s && s.historique ? Object.entries(s.historique).sort((a, b) => Number(b[0]) - Number(a[0])).slice(1, 6) : [];
-        if (hist.length) out += `<details class="vy-hist"><summary>Évaluations précédentes (${nb(hist.length)})</summary><ul>${hist.map(([ts, h]) => `<li><span>${esc(fmtJour(h.date || isoJour(new Date(Number(ts)))))}</span><span class="vy-mini">${dimsSante().map(([k, l]) => `<span title="${esc(`${l} : ${NIV_SANTE[(h.niveaux || {})[k] || 0]}`)}">${led((h.niveaux || {})[k] || 0)}</span>`).join("")}</span></li>`).join("")}</ul></details>`;
-        if (adm) out += `<div class="btn-row" style="margin-top:12px">${btn("evaluer-membre", s ? "Mettre à jour les voyants" : "Évaluer l’état du soldat", { ico: "i-edit", sm: true, data: `data-id="${esc(m.id)}"` })}</div>`;
+        const hist = s && s.historique ? Object.entries(s.historique).filter(([, h]) => h && h.niveaux).sort((a, b) => Number(b[0]) - Number(a[0])).slice(1, 6) : [];
+        if (hist.length) out += `<details class="vy-hist"><summary>Évaluations précédentes (${nb(hist.length)})</summary><ul>${hist.map(([ts, h]) => `<li><span>${esc(fmtJour(h.date || isoJour(new Date(Number(ts)))))}</span><span class="vy-mini">${dimsSante().map(([k, l]) => { const n = niveauVeille(h.niveaux[k]); return `<span title="${esc(`${l} : ${NIV_SANTE[n]}`)}">${led(n)}<span class="sr">${esc(`${l} : ${NIV_SANTE[n]}`)}</span></span>`; }).join("")}</span></li>`).join("")}</ul></details>`;
+        if (adm) out += `<div class="btn-row" style="margin-top:12px">${btn("evaluer-membre", s ? "Mettre à jour les voyants" : "Renseigner les voyants", { ico: "i-edit", sm: true, data: `data-id="${esc(m.id)}"` })}</div>`;
+        out += "</section>";
       }
     }
     return out + `</section>`;
   }
   function ouvrirEvaluation(mid, focus) {
+    if (!peutModifierVeille()) return;
     const m = membre(mid);
     if (!m) return;
     const s = suiviDe(mid) || {};
@@ -4333,7 +4350,7 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     };
     const html = `<form method="post" class="form" id="f-eval" novalidate>
       <div class="ident">${avatar(m)}<div><h3>${esc(nomUsuel(m))}</h3><p>${esc([m.matricule, m.fonction].filter(Boolean).join(" · "))}</p></div></div>
-      <p class="note">${I("i-lock")} Visible uniquement par le propriétaire et les éditeurs. « Automatique » laisse l’application calculer le voyant ; choisissez un niveau pour l’ajuster selon votre connaissance du soldat.</p>
+      <p class="note">${I("i-lock")} Accès réservé au propriétaire du portail. « Automatique » laisse l’application calculer le voyant ; choisissez un niveau pour l’ajuster selon votre connaissance du soldat.</p>
       <fieldset class="fs eval" id="ev-global"><legend>État général</legend>${options("f_global", ETAT_GLOBAL, fg ? fg.n : 0, ETAT_GLOBAL[v.globalCalcule], v.globalCalcule)}
         ${inp("e-f-global", "f_globalNote", fg ? fg.note : "", 'autocomplete="off" placeholder="Motif de l’ajustement (facultatif)" aria-label="Motif : état général"')}</fieldset>
       <h3 class="h3">Voyants calculés</h3>
@@ -4359,9 +4376,10 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     });
   }
   async function enregistrerEvaluation(fd, form, mid) {
+    if (!peutModifierVeille()) return;
     const data = {};
     const niveaux = {};
-    const borne = (x) => Math.max(0, Math.min(4, Number(x) || 0));
+    const borne = niveauVeille;
     for (const [k] of dimsSante()) {
       const n = borne(fd.get(k));
       niveaux[k] = n;
@@ -4387,35 +4405,40 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     if (!ok) { form.querySelector("[type=submit]").disabled = false; return; }
     ouvrirMembre(mid);
   }
-  /* Évaluation rapide d’un voyant de veille : un toucher sur un niveau l’enregistre */
-  const VR = { retour: false };
+  /* La sélection d'un voyant ne modifie rien tant que le formulaire n'est pas enregistré. */
   function ouvrirVeilleRapide(mid, k) {
+    if (!peutModifierVeille()) return;
     const m = membre(mid);
     const d = dimsSante().find(([x]) => x === k);
     if (!m || !d) return;
     const s = suiviDe(mid) || {};
     const v = s[k] || {};
-    const cur = Number(v.n) || 0;
-    const hist = s.historique ? Object.entries(s.historique).sort((a, b) => Number(b[0]) - Number(a[0])).map(([ts, h]) => ({ ts: Number(ts), n: Number(((h || {}).niveaux || {})[k]) || 0, note: ((h || {}).notes || {})[k] || "" })).filter((x) => x.n > 0).slice(0, 8) : [];
-    const html = `<div class="ident">${avatar(m)}<div><h3>${esc(nomUsuel(m))}</h3><p>${esc(d[1])}</p></div></div>
-      <p class="hint">Touchez un niveau : il est enregistré aussitôt, avec l’observation ci-dessous.</p>
-      ${champ("vr-note", "Observation (facultatif)", zone("vr-note", "note", v.note || "", 'rows="2" maxlength="400" placeholder="Ce que vous avez constaté, ce qui est prévu…"'))}
-      <div class="vr-niveaux" role="group" aria-label="Niveau">${[1, 2, 3, 4, 0].map((n) => `<button class="vr-n ${NIV_CLS[n]}${n === cur ? " on" : ""}" type="button" data-act="veille-choisir" data-id="${esc(mid)}" data-k="${esc(k)}" data-n="${n}" aria-pressed="${n === cur}">${led(n, true)}<b>${esc(NIV_SANTE[n])}</b></button>`).join("")}</div>
-      ${hist.length ? `<details class="vy-hist" open><summary>Évolution (${nb(hist.length)})</summary><div class="vr-courbe">${hist.slice().reverse().map((x) => `<span title="${esc(`${fmtJour(isoJour(new Date(x.ts)))} : ${NIV_SANTE[x.n]}${x.note ? " · " + x.note : ""}`)}">${led(x.n)}<small>${esc(fmtCourt(isoJour(new Date(x.ts))))}</small></span>`).join("")}</div></details>` : ""}
-      <div class="btn-row" style="margin-top:12px">${btn("evaluer-membre", "Évaluation complète", { ico: "i-edit", sm: true, data: `data-id="${esc(mid)}" data-k="${esc(k)}"` })}</div>`;
-    VR.retour = !$("#sheet").hidden && !!document.querySelector("#sheet .voyants");
-    ouvrir({ titre: "Veille pastorale", html });
+    const cur = niveauVeille(v.n);
+    const hist = s.historique ? Object.entries(s.historique).sort((a, b) => Number(b[0]) - Number(a[0])).map(([ts, h]) => ({ ts: Number(ts), n: niveauVeille(((h || {}).niveaux || {})[k]) })).filter((x) => Number.isFinite(x.ts) && x.n > 0).slice(0, 8) : [];
+    const retourFiche = !$("#sheet").hidden && !!document.querySelector("#sheet .voyants");
+    const html = `<form method="post" class="form" id="f-veille-rapide">
+      <div class="ident">${avatar(m)}<div><h3>${esc(nomUsuel(m))}</h3><p>${esc(d[1])}</p></div></div>
+      <p class="hint">Suivi confidentiel, sans diagnostic médical. Seul « Enregistrer le voyant » valide la modification.</p>
+      <fieldset class="fs vy-sante-choix"><legend>Niveau de suivi</legend><div class="eval-c">${ordreVeille.map((n) => `<label class="eval-o ${NIV_CLS[n]}"><input type="radio" name="niveau" value="${n}"${n === cur ? " checked" : ""}><span>${led(n)}${esc(NIV_SANTE[n])}</span></label>`).join("")}</div></fieldset>
+      ${champ("vr-note", "Observation (facultatif)", zone("vr-note", "note", v.note || "", 'rows="2" maxlength="400" placeholder="Notez seulement ce qui est utile au suivi."'))}
+      ${hist.length ? `<details class="vy-hist"><summary>Évolution (${nb(hist.length)})</summary><ul>${hist.map((x) => `<li><span>${esc(fmtJour(isoJour(new Date(x.ts))))}</span><span>${led(x.n)} ${esc(NIV_SANTE[x.n])}</span></li>`).join("")}</ul></details>` : ""}
+      ${pied("Enregistrer le voyant")}
+    </form>`;
+    ouvrir({ titre: "Modifier un voyant de suivi", html, onSubmit: (fd, form) => enregistrerVeilleRapide(fd, form, mid, k, retourFiche) });
   }
-  async function enregistrerVeilleRapide(mid, k, n) {
+  async function enregistrerVeilleRapide(fd, form, mid, k, retourFiche) {
+    if (!peutModifierVeille() || !dimsSante().some(([x]) => x === k) || !/^[0-4]$/.test(String(fd.get("niveau")))) return;
     const s = suiviDe(mid) || {};
-    const note = String(($("#vr-note") || {}).value || "").trim();
+    const n = niveauVeille(fd.get("niveau"));
+    const note = String(fd.get("note") || "").trim();
     const niveaux = {};
-    for (const [x] of dimsSante()) niveaux[x] = x === k ? n : Number((s[x] || {}).n) || 0;
-    const ts = String(Date.now());
-    const data = { [k]: { n, note }, membreId: mid, evalueLe: Date.now(), evaluePar: S.me.id || null, historique: { [ts]: { date: aujourdhui(), niveaux, notes: { [k]: note }, par: S.me.id || null, rapide: k } } };
-    document.querySelectorAll(".vr-n").forEach((b) => { b.disabled = true; });
+    for (const [x] of dimsSante()) niveaux[x] = x === k ? n : niveauVeille((s[x] || {}).n);
+    const le = Date.now(), ts = String(le);
+    const data = { [k]: { n, note }, membreId: mid, evalueLe: le, evaluePar: S.me.id || null, historique: { [ts]: { date: aujourdhui(), niveaux, notes: { [k]: note }, par: S.me.id || null, rapide: k } } };
+    const bouton = form.querySelector("[type=submit]");
+    bouton.disabled = true;
     const ok = await ecrire(() => upsert("suivi/" + mid, data), `${(dimsSante().find(([x]) => x === k) || ["", "Voyant"])[1]} : ${NIV_SANTE[n]}`);
-    if (ok) { if (VR.retour) ouvrirMembre(mid); else fermer(); } else document.querySelectorAll(".vr-n").forEach((b) => { b.disabled = false; });
+    if (ok) { if (retourFiche) ouvrirMembre(mid); else fermer(); } else bouton.disabled = false;
   }
   /* Réglages de la veille : dimensions suivies (ajouter, renommer, masquer) */
   function ficheDimsVeille() {
@@ -4427,6 +4450,7 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
       <input type="hidden" name="n" value="${l.length}">${pied("Enregistrer les dimensions")}</form>`;
   }
   async function enregistrerDimsVeille(fd) {
+    if (!peutModifierVeille()) return;
     const n = Number(fd.get("n")) || 0;
     const l = [];
     for (let i = 0; i < n; i += 1) { const lib = String(fd.get("l_" + i) || "").trim(); if (lib) l.push({ k: String(fd.get("k_" + i)), l: lib.slice(0, 60), actif: fd.get("actif_" + i) === "on" }); }
@@ -4439,11 +4463,12 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
 
   /* Pastille d’état dans les listes (direction) */
   function pastilleEtat(m) {
-    if (!accesDirection() || !S.pret.suivi) return "";
+    if (!peutLireVeille() || !S.pret.suivi) return "";
     const n = voyantsDe(m).global;
     return n >= 2 ? `<span class="led-s ${NIV_CLS[n]}" title="${esc(ETAT_GLOBAL[n])}" role="img" aria-label="${esc(ETAT_GLOBAL[n])}"></span>` : "";
   }
   function carteVeille() {
+    if (!peutLireVeille()) return "";
     const pied = `<button class="link" type="button" data-act="aller-veille">Voir tous les membres</button>`;
     if (!S.pret.suivi || !S.pret.membres) return carte("Veille pastorale", chargement("Lecture des voyants…"));
     const actifs = membresActifs();
@@ -4461,9 +4486,10 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     return carte("Veille pastorale", corps, { pied });
   }
   function vueVoyants() {
+    if (!peutLireVeille()) return "";
     if (!S.pret.suivi) return chargement("Lecture des voyants…");
     const f = S.f.voyants;
-    const adm = peutAdmin();
+    const adm = peutModifierVeille();
     const dims = dimsSante();
     const actifs = membresActifs();
     const lignes = actifs.map((m) => ({ m, v: voyantsDe(m), s: suiviDe(m.id) }));
@@ -4475,19 +4501,19 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     const cols = [["implication", "Implic.", "Implication"], ["assiduite", "Assid.", "Assiduité"], ["cotis", "Cotis.", "Cotisations"], ["discipline", "Discip.", "Discipline"]].concat(dims.map(([k, l]) => [k, COURT_VEILLE[k] || (l.length > 10 ? l.slice(0, 9) + "." : l), l]));
     const alertes = dims.map(([k, l]) => ({ k, l, n: lignes.filter((x) => val(x, k) >= 3).length }));
     const cpt = [0, 0, 0, 0, 0]; lignes.forEach((x) => { cpt[x.v.global] += 1; });
-    let out = `<p class="note">${I("i-lock")} Veille pastorale réservée à la direction. Les quatre premiers voyants se calculent seuls (présences, engagements, cotisations, discipline) ; les autres viennent de l’observation pastorale.${adm ? " <b>Touchez un voyant pour le changer</b> : il est enregistré aussitôt." : ""}</p>
+    let out = `<p class="note">${I("i-lock")} Suivi confidentiel réservé au propriétaire. Les indicateurs d’activité sont calculés ; les voyants de santé et d’accompagnement reposent sur l’observation pastorale, pas sur un diagnostic médical.${adm ? " Choisissez un voyant, puis enregistrez la modification." : ""}</p>
       <div class="vw-resume">${[4, 3, 2, 1, 0].map((n) => `<div class="vw-c ${NIV_CLS[n]}">${led(n, true)}<b>${nb(cpt[n])}</b><span>${esc(ETAT_GLOBAL[n])}</span></div>`).join("")}</div>
       <div class="vw-dims" role="group" aria-label="Difficultés par dimension">${alertes.map((a) => `<button class="chip-btn${f.dim === a.k ? " on" : ""}${a.n ? " vw-a" : ""}" type="button" data-act="veille-dim" data-k="${esc(a.k)}" aria-pressed="${f.dim === a.k}">${esc(a.l)} <b>${nb(a.n)}</b></button>`).join("")}${f.dim ? `<button class="link" type="button" data-act="veille-dim" data-k="">Toutes les dimensions</button>` : ""}</div>
       <div class="filters"><div class="chips" role="group" aria-label="Filtrer">${[["tous", "Tous"], ["alerte", "À surveiller et plus"], ["nonevalue", "Non évalués"], ["echus", "Suivis à faire"]].map(([id, l]) => `<button class="chip-btn${f.filtre === id ? " on" : ""}" type="button" data-act="voyants-filtre" data-v="${id}" aria-pressed="${f.filtre === id}">${l}</button>`).join("")}</div><label class="sr" for="vw-q">Rechercher un membre</label><input class="inp vw-q" id="vw-q" type="search" placeholder="Rechercher un membre…" value="${esc(f.q || "")}" autocomplete="off">${adm ? btn("veille-dims", "Dimensions suivies", { ico: "i-sliders", sm: true }) : ""}</div>
-      <div class="legend" style="margin:-4px 0 10px">${[1, 2, 3, 4, 0].map((n) => `<span>${led(n)}${esc(n ? NIV_SANTE[n] : "Non évalué")}</span>`).join("")}<span><span class="vy-tend up">▲</span> en mieux</span><span><span class="vy-tend down">▼</span> en baisse</span></div>`;
+      ${legendeSante()}<p class="hint">▲ En amélioration · ▼ En baisse</p>`;
     if (!filt.length) return out + vide("i-check", "Aucun membre ne correspond.");
     out += `<div class="table-wrap"><table class="t vy-table"><thead><tr><th scope="col">Membre</th><th scope="col" title="État général">État</th>${cols.map(([k, c, l]) => `<th scope="col" title="${esc(l)}"${f.dim === k ? ' class="vw-on"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody>${filt.map(({ m, v }) => {
       const tous = Object.fromEntries(v.auto.concat(v.sante).map(([k, , x]) => [k, x]));
       return `<tr><th scope="row"><button class="link" type="button" data-act="voir-membre" data-id="${esc(m.id)}">${esc(nomComplet(m))}</button></th><td title="${esc(ETAT_GLOBAL[v.global])}">${led(v.global)}<span class="sr">${esc(ETAT_GLOBAL[v.global])}</span></td>${cols.map(([k, , l]) => {
         const x = tous[k];
         if (!x) return `<td class="na">–</td>`;
-        const t = esc(`${l} : ${x.lib}${x.detail ? " · " + x.detail : ""}`);
-        const contenu = `${led(x.n)}${fleche(x.tend)}<span class="sr">${t}</span>`;
+        const t = esc(`${l} : ${x.lib}`);
+        const contenu = `${led(x.n)}${fleche(x.tend)}<span class="vw-lib">${esc(x.lib)}</span>`;
         return adm ? `<td><button class="vw-cell" type="button" data-act="${x.sante ? "veille-niveau" : "evaluer-membre"}" data-id="${esc(m.id)}" data-k="${esc(k)}" title="${t}" aria-label="${t}">${contenu}</button></td>` : `<td title="${t}">${contenu}</td>`;
       }).join("")}</tr>`;
     }).join("")}</tbody></table></div>`;
@@ -6050,11 +6076,10 @@ Garde le titre existant s’il est déjà rempli. Si tu n’es pas certain du te
     const s3 = statsMembre(m, evtsPeriode("3m", ""));
     o.assiduite3Mois = s3.taux == null ? "aucun pointage" : `${pct(s3.taux)} (${s3.p + s3.r} présences sur ${s3.n - s3.x})`;
     const v = voyantsDe(m);
-    o.voyants = { etatGeneral: ETAT_GLOBAL[v.global], ...Object.fromEntries(v.auto.concat(v.sante).map(([, l, x]) => [l, x.lib + (x.detail ? ` (${x.detail})` : "")])) };
+    o.voyants = Object.fromEntries(v.auto.filter(([, , x]) => !x.force).map(([, l, x]) => [l, x.lib]));
     if (S.pret.formations) o.formations = formationsDe(m.id).map(({ f, p }) => `${f.titre} : ${p.statut}`);
     if (S.pret.projets) o.projets = (S.projets || []).filter((p) => p.responsableId === m.id || (p.equipe || []).includes(m.id)).map((p) => p.titre);
     if (accesDirection() && S.pret.discipline) o.discipline = S.discipline.filter((d) => d.membreId === m.id && mesureEnCours(d)).map((d) => `${d.mesure} (${d.motif})`);
-    if (accesDirection() && S.pret.suivi) { const sv = suiviDe(m.id); if (sv) { o.accompagnementPrevu = sv.besoin || ""; o.prochainSuivi = sv.prochainSuivi ? dateFr(sv.prochainSuivi) : ""; } }
     return o;
   }
   function financesIA() {
@@ -6085,7 +6110,7 @@ Garde le titre existant s’il est déjà rempli. Si tu n’es pas certain du te
         const l = membresActifs().filter((m) => (!q || q.split(" ").every((w) => norm(`${nomComplet(m)} ${m.matricule || ""} ${m.fonction || ""} ${m.eglise || ""} ${m.quartier || ""}`).includes(w))) && (!po || norm(m.pole).includes(po)) && (!st || norm(m.statut).includes(st)) && (!pt || (m.garnisonId && norm(cheminG(m.garnisonId)).includes(pt))));
         return { total: l.length, membres: l.slice(0, Math.min(60, Number(i.limite) || 30)).map(membreCourtIA) };
       } });
-      t.push({ name: "fiche_membre", description: "Fiche détaillée d’un membre (par nom, matricule ou identifiant) : coordonnées, point SDE, assiduité, voyants, formations, projets ; pour la direction aussi discipline et accompagnement.", inputSchema: { type: "object", properties: { membre: { type: "string" } }, required: ["membre"] }, execute: (i) => { act("Ouvre une fiche membre…"); const m = trouverMembre(i.membre); if (!m) throw new Error("Aucun membre ne correspond à « " + String(i.membre || "") + " »."); return ficheIA(m); } });
+      t.push({ name: "fiche_membre", description: "Fiche détaillée d’un membre (par nom, matricule ou identifiant) : coordonnées, point SDE, assiduité, voyants, formations, projets ; pour la direction aussi la discipline.", inputSchema: { type: "object", properties: { membre: { type: "string" } }, required: ["membre"] }, execute: (i) => { act("Ouvre une fiche membre…"); const m = trouverMembre(i.membre); if (!m) throw new Error("Aucun membre ne correspond à « " + String(i.membre || "") + " »."); return ficheIA(m); } });
       t.push({ name: "anniversaires", description: "Anniversaires des prochains jours (nom, date, âge s’il est connu, téléphone).", inputSchema: { type: "object", properties: { jours: { type: "number" } } }, execute: (i) => { act("Regarde les anniversaires…"); const j = Math.min(366, Number(i.jours) || 30); return membresActifs().map((m) => ({ m, a: prochainAnniv(m) })).filter((x) => x.a && x.a.dans <= j).sort((a, b) => a.a.dans - b.a.dans).map(({ m, a }) => ({ nom: nomUsuel(m), date: fmtJM(a.date), dansJours: a.dans, age: a.age || undefined, telephone: m.telephone ? telAffiche(m.telephone) : "" })); } });
       t.push({ name: "projets_et_prieres", description: "Projets (statut, avancement, étapes, tâches ouvertes avec responsable et échéance) et requêtes de prière en cours avec le sujet de la semaine de la chaîne.", execute: () => {
         act("Consulte les projets et la Chambre Haute…");
@@ -6410,7 +6435,7 @@ Aujourd’hui : ${dateFr(aujourdhui())}. Personne qui écrit : ${S.me.name || "u
     const nonPointes = S.evenements.filter((e) => e.date < auj && e.date >= ajoutJours(auj, -14) && !estPointe(e) && !e.garnisonId).slice(0, 2);
     nonPointes.forEach((e) => l.push({ ico: "i-ucheck", t: `Pointer « ${e.titre} »`, d: `${fmtCourt(e.date)} · présences non saisies`, act: "pointer-evt", data: `data-id="${esc(e.id)}"`, cls: "warn" }));
     membresActifs().filter((m) => { const a = prochainAnniv(m); return a && a.dans === 0; }).forEach((m) => l.push({ ico: "i-cake", t: `Souhaiter l’anniversaire de ${nomCourtM(m)}`, d: "C’est aujourd’hui", act: "voeux", data: `data-id="${esc(m.id)}"`, cls: "gold" }));
-    if (accesDirection() && S.pret.suivi) {
+    if (peutLireVeille() && S.pret.suivi) {
       const echus = (S.suivi || []).filter((s) => s.prochainSuivi && s.prochainSuivi <= auj && membre(s.membreId || s.id));
       if (echus.length) l.push({ ico: "i-users", t: `${pluriel(echus.length, "suivi pastoral", "suivis pastoraux")} à faire`, d: echus.map((s) => nomCourtM(membre(s.membreId || s.id))).slice(0, 3).join(", "), act: "aller-veille", data: "", cls: "warn" });
     }
@@ -6512,7 +6537,7 @@ Aujourd’hui : ${dateFr(aujourdhui())}. Personne qui écrit : ${S.me.name || "u
     if (accesRegistre()) { cartes.push(carteLieux()); }
     if (accesRegistre()) cartes.push(carteAssiduite());
     if (accesRegistre()) cartes.push(carteAcademie());
-    if (accesDirection()) cartes.push(carteVeille());
+    if (peutLireVeille()) cartes.push(carteVeille());
     if (accesRegistre()) { cartes.push(carteDecisions()); cartes.push(carteEffectif()); cartes.push(carteSuivi()); }
     out += `<h2 class="h3 acc-sec cmd-reveal">La vie du mouvement</h2><div class="grid g3 cmd-reveal">${cartes.join("")}</div>`;
     out += murTemoignages();
@@ -6806,7 +6831,7 @@ ${mbs.length ? `<h2>Annuaire des soldats (${mbs.length})</h2><input type="search
 
   /* ════════════════════════ Copie locale des données (ouverture instantanée, lecture hors ligne) ════════════════════════ */
   const CLE_CACHE = "sde-cache-v1";
-  const CHAMPS_CACHE = ["evenements", "annonces", "ressources", "garnisons", "formations", "diffusions", "prieres", "chaine", "projets", "affiches", "membres", "decisions", "rappels", "moisDocs", "cotisations", "discipline", "suivi", "speciales", "offrandes", "projetsFin", "prieresConf", "acces"];
+  const CHAMPS_CACHE = ["evenements", "annonces", "ressources", "garnisons", "formations", "diffusions", "prieres", "chaine", "projets", "affiches", "membres", "decisions", "rappels", "moisDocs", "cotisations", "discipline", "speciales", "offrandes", "projetsFin", "prieresConf", "acces"];
   let cacheT = 0;
   function planifierCache() {
     if (S.etat !== "pret" || !S.db || S.horsLigne || !S.pret.evenements || !S.pret.membres) return;
@@ -6827,8 +6852,13 @@ ${mbs.length ? `<h2>Annuaire des soldats (${mbs.length})</h2><input type="search
     let o = null;
     try { o = JSON.parse(localStorage.getItem(CLE_CACHE) || "null"); } catch (e) { o = null; }
     if (!o || !o.data) return false;
-    if (!horsLigne && (!uid || o.uid !== uid)) return false;
     const d = o.data;
+    // Retirer seulement l'ancienne copie des dossiers de veille, jamais les autres données locales.
+    if (Object.prototype.hasOwnProperty.call(d, "suivi")) {
+      delete d.suivi;
+      try { localStorage.setItem(CLE_CACHE, JSON.stringify(o)); } catch (e) { /* stockage indisponible */ }
+    }
+    if (!horsLigne && (!uid || o.uid !== uid)) return false;
     S.cfgDoc = d.cfgDoc || null; S.pret.config = true;
     for (const k of CHAMPS_CACHE) if (d[k] !== undefined) { S[k] = d[k]; S.pret[k] = true; }
     if (d.ops) for (const [k, v] of Object.entries(d.ops)) { S.ops[k] = v; S.opsPret[k] = true; }
@@ -7864,12 +7894,11 @@ ${mbs.length ? `<h2>Annuaire des soldats (${mbs.length})</h2><input type="search
     "pdf-cartes": () => lotCartes("pdf"),
     /* Voyants */
     "evaluer-membre": (t) => ouvrirEvaluation(t.dataset.id, t.dataset.k || ""),
-    "aller-veille": () => { S.sous.membres = "voyants"; allerA("membres"); },
+    "aller-veille": () => { if (peutLireVeille()) { S.sous.membres = "voyants"; allerA("membres"); } },
     "voyants-filtre": (t) => { S.f.voyants.filtre = t.dataset.v; render(); },
     "veille-niveau": (t) => ouvrirVeilleRapide(t.dataset.id, t.dataset.k),
-    "veille-choisir": (t) => enregistrerVeilleRapide(t.dataset.id, t.dataset.k, Number(t.dataset.n) || 0),
     "veille-dim": (t) => { S.f.voyants.dim = S.f.voyants.dim === t.dataset.k ? "" : t.dataset.k; render(); },
-    "veille-dims": () => ouvrir({ titre: "Dimensions de la veille", html: ficheDimsVeille(), onSubmit: enregistrerDimsVeille }),
+    "veille-dims": () => { if (peutModifierVeille()) ouvrir({ titre: "Dimensions de la veille", html: ficheDimsVeille(), onSubmit: enregistrerDimsVeille }); },
     /* Cartographie */
     "carte-point": (t) => {
       S.carteSel = t.dataset.id; render();
