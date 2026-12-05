@@ -74,7 +74,12 @@ test("MPA: les sections éditoriales existantes sont reprises sans altérer leur
         assert.ok(aleph?.querySelector('a[href="/aleph-12"]'));
         modalites.remove();
         aleph.remove();
-        assert.equal(normalize(preserved.textContent),normalize(a.textContent),name+"/"+id);
+        preserved.querySelector('p:has(a[href="#infire"])')?.remove();
+        const historique=a.cloneNode(true);
+        const archive=[...historique.querySelectorAll('#agenda-liste .rdv')].find(c=>/IN FIRE 2026/.test(c.querySelector("h3")?.textContent||""));
+        assert.ok(archive);
+        archive.remove();
+        assert.equal(normalize(preserved.textContent),normalize(historique.textContent),name+"/"+id);
       }else if(name==="ressources"&&id==="ressources"){
         // Les six publications héritées sont conservées à l'identique ;
         // seul le PDF officiel ajouté et le compteur sont nouveaux.

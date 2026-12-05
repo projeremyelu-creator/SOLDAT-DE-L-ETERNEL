@@ -119,3 +119,19 @@ test('Accueil : indicateurs indisponibles, panneau entièrement masqué',async()
   assert.equal(d.getElementById('ap-ind-note')?.hidden,true);
  }finally{dom.window.close()}
 });
+
+test('Accueil : ALEPH 12 est affiché près de la TPA, sans annoncer un agenda vide',async()=>{
+ const dom=await page([]);
+ try{
+  const d=dom.window.document, aleph=d.querySelector('.sde-featured-dates #aleph-12-accueil');
+  assert.ok(aleph?.previousElementSibling?.classList.contains('sde-pixel-feature-event'));
+  assert.ok(aleph.querySelector('a[href="/aleph-12"]'));
+  assert.ok(aleph.querySelector('img[src="/vitrine/photos/aleph-12-logo.webp"]'));
+  const programmes=new JSDOM(readFileSync('public/vitrine/programmes.html','utf8'));
+  try{
+   const dates=selector=>[...selector.querySelectorAll('time')].map(t=>t.dateTime);
+   assert.deepEqual(dates(aleph),dates(programmes.window.document.querySelector('#aleph-12-agenda')));
+  }finally{programmes.window.close();}
+  assert.doesNotMatch(texte(d,'ap-upcoming-list'),/aucun autre rendez-vous/i);
+ }finally{dom.window.close();}
+});
