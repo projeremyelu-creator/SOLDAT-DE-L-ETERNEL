@@ -374,3 +374,23 @@ test("les cartes ivoire utilisent leur couleur de texte et non le remplissage cl
  assert.ok(rules.length>0);
  for(const rule of rules)assert.match(rule[1],/-webkit-text-fill-color:currentColor!important/);
 });
+
+
+test("Citadelle : seuls les indicateurs navigables sont des boutons et utilisent le routeur", () => {
+ const dom=new JSDOM(`<!doctype html><body class="sde-direct"><main id="main"><div class="view"><div class="acc-hero"></div><div class="chiffres"><div class="chiffre" data-vue="agenda"><b>12</b><span class="chiffre-l">Rendez-vous</span></div><div class="chiffre"><b>5</b><span class="chiffre-l">Indicateur informatif</span></div><div class="chiffre"><b>—</b></div></div></div></main></body>`,{runScripts:"outside-only"});
+ try {
+  const calls=[];
+  dom.window.SDEPortal={selectionner:(route,options)=>calls.push([route,options.userInitiated])};
+  dom.window.eval(read("public/vitrine/sde-citadelle-reference-v4.js"));
+  if(!dom.window.document.querySelector(".sde-ref-command"))dom.window.document.dispatchEvent(new dom.window.Event("DOMContentLoaded"));
+  const tiles=[...dom.window.document.querySelectorAll(".sde-ref-metric")];
+  assert.equal(tiles.length,2);
+  assert.equal(tiles[0].tagName,"BUTTON");
+  assert.equal(tiles[1].tagName,"DIV");
+  assert.equal(tiles[1].tabIndex,-1);
+  tiles[0].click();
+  assert.deepEqual(calls,[["agenda",true]]);
+  tiles[1].click();
+  assert.equal(calls.length,1);
+ } finally {dom.window.close();}
+});
