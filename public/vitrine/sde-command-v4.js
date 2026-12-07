@@ -68,7 +68,12 @@
    const detail=el('details','sde-command-v4-chart-details');
    detail.append(el('summary','','Consulter le tableau des données'));
    const tableWrap=el('div','sde-command-v4-table-wrap');detail.append(tableWrap);
-   const legend=el('p','sde-command-v4-legend','Présents · Retards · Absents · Excusés');
+   const legend=el('div','sde-command-v4-legend');
+   for(const [index,label] of ['Présents','Retards','Absents','Excusés'].entries()){
+    const item=el('span','sde-command-v4-legend-item');
+    const marker=el('span','sde-command-v4-segment');marker.dataset.series=String(index);marker.setAttribute('aria-hidden','true');
+    item.append(marker,el('span','',label));legend.append(item);
+   }
    attendance.append(legend,chart,detail);
    const draw=()=>{
     chart.replaceChildren();tableWrap.replaceChildren();
