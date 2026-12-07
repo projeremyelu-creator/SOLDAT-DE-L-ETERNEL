@@ -179,3 +179,36 @@ test('Voyant de santé : niveaux nommés, choix sans écriture, puis enregistrem
   assert.equal(Object.values(saves[0].data.historique)[0].niveaux.moral,2);
  }finally{w.close();}
 });
+
+
+test('Command Center 2027 : graphique réel filtrable et synthèses sans chiffres inventés',async()=>{
+ const frequentation=Array.from({length:8},(_,i)=>({date:'2026-11-0'+(i+1),titre:'Rencontre '+(i+1),presents:i,retards:0,absents:2,excuses:1}));
+ const dom=await simulate('administration',2,{indicateurs:{membresActifs:0},frequentation,academie:{inscriptions:0,certifies:0},missions:{actifs:2}});
+ try{
+  await new Promise(resolve=>setTimeout(resolve,0));
+  const d=dom.window.document,a=d.querySelector('.sde-command-v4-analytics');
+  assert.equal(a.hidden,false);
+  assert.equal(a.querySelectorAll('.sde-command-v4-chart-row').length,5);
+  assert.equal(a.querySelectorAll('tbody tr').length,5);
+  const select=a.querySelector('select');select.value='10';select.dispatchEvent(new dom.window.Event('change'));
+  assert.equal(a.querySelectorAll('tbody tr').length,8);
+  assert.deepEqual([...a.querySelector('tbody tr').querySelectorAll('td')].map(x=>x.textContent),['0','0','2','1']);
+  assert.match(a.textContent,/Soldiers Academy/);
+  assert.match(a.textContent,/Missions & Impact/);
+  assert.deepEqual([...a.querySelectorAll('dd')].map(x=>x.textContent),['0','0','2']);
+  assert.doesNotMatch(a.textContent,/Modules attendus/);
+ }finally{dom.window.close()}
+});
+test('Command Center 2027 : aucune courbe de démonstration en absence de pointage',async()=>{
+ const dom=await simulate('administration',1,{frequentation:[],academie:{},missions:{}});
+ try{
+  await new Promise(resolve=>setTimeout(resolve,0));
+  const d=dom.window.document,a=d.querySelector('.sde-command-v4-analytics');
+  assert.equal(a.querySelectorAll('.sde-command-v4-chart-row').length,0);
+  assert.match(a.textContent,/Aucun pointage disponible/);
+  assert.equal(a.querySelector('select').disabled,true);
+  assert.equal(a.querySelector('details').hidden,true);
+  assert.equal(d.querySelector('.sde-command-v4-insights').hidden,true);
+  assert.equal(d.querySelector('#sde-command-v4 [data-module="finances"]'),null);
+ }finally{dom.window.close()}
+});
