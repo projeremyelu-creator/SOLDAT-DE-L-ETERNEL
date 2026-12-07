@@ -407,3 +407,53 @@ test('Pilotage : animation à changements réels, lecture AA et mouvement rédui
  assert.match(css,/\.ref-kpi-fiche/);
  assert.ok(!indicator.includes('Math.random'));
 });
+
+
+test('Command Center 2027 : recherche de rubriques et agenda natif depuis le même shell',async()=>{
+ const c=await page('/administration','admin');
+ try{
+  const top=c.d.querySelector('.ops-top-nav');
+  top.querySelector('[aria-label="Rechercher une rubrique"]').click();
+  await waitFor(()=>c.d.querySelector('.ref-switcher input'));
+  const options=[...c.d.querySelectorAll('.ref-switcher button')];
+  assert.ok(options.some(b=>b.textContent==='Adhésions'));
+  assert.ok(options.some(b=>b.textContent==='Gestion de l’agenda'));
+  c.d.querySelector('.ref-switch-close').click();
+  c.w.SDEPortal.selectionner('rendezvous');
+  await waitFor(()=>c.d.querySelector('.sde-cc-agenda-filters select'));
+  assert.ok(c.d.querySelector('.sde-cc-current-module'));
+  const select=c.d.querySelector('.sde-cc-agenda-filters select');
+  select.value='registered';select.dispatchEvent(new c.w.Event('change',{bubbles:true}));
+  await tick();
+  assert.match(c.d.querySelector('.ops-agenda-grid').textContent,/Aucune rencontre ne correspond/);
+  c.d.querySelector('.sde-cc-agenda-admin').click();
+  await tick();
+  assert.equal(new URL(c.w.location.href).searchParams.get('module'),'agenda');
+  assert.deepEqual(c.errors,[]);
+ }finally{c.close()}
+});
+
+test('Command Center 2027 : une adhésion exige une confirmation et Annuler ne déclenche aucune mutation',async()=>{
+ const c=await page('/administration','admin');
+ try{
+  const original=c.w.fetch;let writes=0;let payload;
+  c.w.fetch=async(url,opts={})=>{
+   if(url==='/api/engager-admin?limite=200')return {ok:true,json:async()=>({engagements:[{id:42,nom:'Membre exemple',ville:'Abidjan',pole:'Formation',cree:Date.now(),traite:0}]})};
+   if(url==='/api/engager-admin'&&opts.method==='PATCH'){writes++;payload=JSON.parse(opts.body);return {ok:true,json:async()=>({ok:true})}}
+   return original(url,opts);
+  };
+  c.w.SDEPortal.selectionner('adhesions');
+  await waitFor(()=>c.d.querySelector('.sde-cc-validation-table tbody tr'));
+  const approve=()=>[...c.d.querySelectorAll('.sde-cc-validation-table button')].find(b=>b.textContent==='Approuver');
+  approve().click();await waitFor(()=>c.d.querySelector('.sde-cc-confirm'));
+  assert.equal(writes,0);
+  [...c.d.querySelectorAll('.sde-cc-confirm button')].find(b=>b.textContent==='Annuler').click();
+  await waitFor(()=>!c.d.querySelector('.sde-cc-confirm'));assert.equal(writes,0);
+  approve().click();await waitFor(()=>c.d.querySelector('.sde-cc-confirm'));
+  [...c.d.querySelectorAll('.sde-cc-confirm button')].find(b=>b.textContent==='Confirmer la décision').click();
+  await waitFor(()=>writes===1);
+  assert.deepEqual(payload,{id:42,traite:true,note:'Approuvée'});
+  await waitFor(()=>!c.d.querySelector('.sde-cc-validation-table tbody tr'));
+  assert.deepEqual(c.errors,[]);
+ }finally{c.close()}
+});
