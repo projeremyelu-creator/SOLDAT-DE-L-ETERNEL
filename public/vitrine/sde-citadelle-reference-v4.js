@@ -36,9 +36,11 @@
     if(!value||value==="—")continue;
     const label=original.querySelector(".chiffre-l")?.textContent?.trim()||"Indicateur";
     const detail=original.querySelector("small")?.textContent?.trim()||"";
-    const tile=elt("button","sde-ref-metric");tile.type="button";
     const viewName=original.getAttribute("data-vue");
-    if(viewName)tile.dataset.vue=viewName;
+    // Une mesure sans destination reste informative, pas un faux bouton.
+    // Pour les autres, le routeur existant applique les autorisations de session.
+    const tile=viewName?action("",viewName):elt("div","");
+    tile.className="sde-ref-metric";
     tile.append(elt("b","",value),elt("span","",[label,detail].filter(Boolean).join(" · ")));
     metrics.append(tile);
    }
