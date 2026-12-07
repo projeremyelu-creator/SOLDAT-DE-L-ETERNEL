@@ -517,3 +517,7 @@ body.sde-direct-admin #sde-command-v4 .sde-command-v4-summary-list{display:grid;
 body.sde-direct-admin #sde-command-v4 .sde-command-v4-summary-list dd{margin:0;font-weight:800;color:var(--sde-cc-accent);font-variant-numeric:tabular-nums}
 @media(max-width:1020px){body.sde-direct-admin #sde-command-v4 .sde-command-v4-analytics{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){body.sde-direct-admin #sde-command-v4 .sde-command-v4-analysis-card{padding:12px}}
+
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-legend-item{display:inline-flex;align-items:center;gap:6px}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-legend-item .sde-command-v4-segment{width:10px;height:10px;border-radius:3px;flex:none}
