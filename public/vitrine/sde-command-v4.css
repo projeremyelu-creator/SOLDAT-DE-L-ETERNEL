@@ -473,3 +473,47 @@ html body.sde-direct-admin #sheet .sde-member-profile button:focus-visible{
  .vy-sante-choix .eval-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .vy-sante-choix .eval-o span{width:100%;min-height:44px}
 }
+
+/* Design system Command Center 2027 : jetons locaux, aucun effet sur les espaces membre/public. */
+body.sde-direct-admin #sde-command-v4{
+ --sde-cc-surface:#071226;--sde-cc-panel:#0d1b34;--sde-cc-border:#40516a;
+ --sde-cc-text:#f4ebdd;--sde-cc-muted:#c5d1e1;--sde-cc-accent:#d8b455;
+ --sde-cc-success:#83d4ae;--sde-cc-warning:#e9bf72;--sde-cc-danger:#f0a4a1;--sde-cc-info:#a9bce8;
+ --sde-cc-radius:16px;--sde-cc-gap:16px;--sde-cc-touch:44px;
+ font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-title{font-family:Cinzel,Georgia,serif}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-data-state{color:var(--sde-cc-muted);font-size:.82rem;margin:0 0 12px;line-height:1.5}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-retry,
+body.sde-direct-admin #sde-command-v4 select{
+ min-height:var(--sde-cc-touch);padding:8px 12px;border-radius:10px;
+ border:1px solid var(--sde-cc-border);background:var(--sde-cc-panel);color:var(--sde-cc-text);font:inherit;max-width:100%;
+}
+body.sde-direct-admin #sde-command-v4 [hidden]{display:none!important}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-retry{cursor:pointer;margin-bottom:12px}
+body.sde-direct-admin #sde-command-v4 :is(button,select,summary):focus-visible{outline:3px solid var(--sde-cc-accent);outline-offset:3px}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-analytics{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--sde-cc-gap);margin-top:24px}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-analysis-card{min-width:0;padding:16px;border:1px solid var(--sde-cc-border);border-radius:var(--sde-cc-radius);background:var(--sde-cc-panel);color:var(--sde-cc-text)}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-analysis-card h3{font-size:1rem;line-height:1.4;color:var(--sde-cc-text);margin:0 0 8px}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-analysis-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-analysis-summary{display:grid;gap:var(--sde-cc-gap)}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-chart{display:grid;gap:14px;margin:16px 0}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-chart-row{display:grid;gap:6px;min-width:0}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-chart-label{font-size:.82rem;overflow-wrap:anywhere}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-chart-row small,
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-legend,
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-empty{font-size:.78rem;line-height:1.6;color:var(--sde-cc-muted)}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-track{display:flex;height:12px;overflow:hidden;border-radius:6px;background:#24334d}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-segment[data-series="0"]{background:var(--sde-cc-success)}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-segment[data-series="1"]{background:var(--sde-cc-warning)}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-segment[data-series="2"]{background:var(--sde-cc-danger)}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-segment[data-series="3"]{background:var(--sde-cc-info)}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-chart-details summary{min-height:44px;padding:12px 0;cursor:pointer;color:var(--sde-cc-accent)}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-table-wrap{overflow-x:auto;max-width:100%}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-table{width:100%;border-collapse:collapse;font-size:.78rem;color:var(--sde-cc-text)}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-table :is(th,td){padding:10px 8px;border-bottom:1px solid var(--sde-cc-border);text-align:right;font-variant-numeric:tabular-nums}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-table th:first-child{text-align:left;min-width:130px}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-summary-list{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:12px 0 0;font-size:.85rem}
+body.sde-direct-admin #sde-command-v4 .sde-command-v4-summary-list dd{margin:0;font-weight:800;color:var(--sde-cc-accent);font-variant-numeric:tabular-nums}
+@media(max-width:1020px){body.sde-direct-admin #sde-command-v4 .sde-command-v4-analytics{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){body.sde-direct-admin #sde-command-v4 .sde-command-v4-analysis-card{padding:12px}}
