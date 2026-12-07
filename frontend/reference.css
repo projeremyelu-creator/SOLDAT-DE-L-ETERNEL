@@ -1883,3 +1883,60 @@ body.sde-reference .ref-session-exit button:focus-visible{outline:3px solid #ffe
 body.sde-reference .ref-session-exit button:disabled{cursor:wait}
 body.sde-reference .ref-session-exit p{margin:6px 0 0;color:#ffd4ca;font-size:.82rem}
 body.sde-reference .ref-mobile-drawer .ref-session-exit{padding:4px 0}
+
+/* Command Center 2027 — surfaces natives, sans nouveau shell ni nouvelle barre mobile. */
+body.sde-reference-admin{
+ --cc27-surface:#0d1b34;--cc27-panel:#142640;--cc27-line:#40516a;
+ --cc27-text:#f4ebdd;--cc27-muted:#c5d1e1;--cc27-gold:#d8b455;--cc27-radius:16px;
+}
+body.sde-reference-admin .ref-toolbar{
+ background:var(--cc27-surface)!important;border-bottom:1px solid var(--cc27-line);
+ gap:12px;min-height:64px;align-items:center;
+}
+body.sde-reference-admin .sde-cc-current-module{font-size:.8rem;color:var(--cc27-muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.sde-reference-admin .ref-toolbar-actions{flex-shrink:0}
+body.sde-reference-admin .ref-toolbar-actions>button{min-width:44px;min-height:44px}
+body.sde-reference-admin .ref-sidebar{background:var(--cc27-surface)!important;border-right:1px solid var(--cc27-line)}
+body.sde-reference-admin .ref-sidebar nav button{min-height:44px;border-radius:10px;text-align:left}
+body.sde-reference-admin .ref-sidebar nav button span{overflow-wrap:anywhere;line-height:1.35}
+body.sde-reference-admin .ref-sidebar .ref-nav-section{font-size:.72rem;color:var(--cc27-gold);letter-spacing:.055em;white-space:normal}
+body.sde-reference-admin .ref-sidebar nav button[aria-current=page]{outline:1px solid var(--cc27-gold);outline-offset:-1px}
+body.sde-reference-admin .ops-panel :is(.sde-cc-agenda-filters,.sde-cc-request-search,.sde-cc-confirm){
+ display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:16px;margin:12px 0;
+ border:1px solid var(--cc27-line);border-radius:var(--cc27-radius);background:var(--cc27-surface);color:var(--cc27-text);
+}
+body.sde-reference-admin .ops-panel :is(.sde-cc-agenda-filters,.sde-cc-request-search,.sde-cc-activity-filter) label,
+body.sde-reference-admin .ops-panel .sde-cc-activity-filter{display:grid;gap:6px;flex:1 1 180px;min-width:0;color:var(--cc27-muted);font-size:.82rem}
+body.sde-reference-admin .ops-panel :is(.sde-cc-agenda-filters,.sde-cc-request-search,.sde-cc-activity-filter) :is(input,select){
+ box-sizing:border-box;min-height:44px;max-width:100%;width:100%;padding:10px;border:1px solid var(--cc27-line);border-radius:10px;
+ background:var(--cc27-panel)!important;color:var(--cc27-text)!important;font:inherit;
+}
+body.sde-reference-admin .ops-panel :is(.sde-cc-agenda-filters,.sde-cc-request-search) input::placeholder{color:var(--cc27-muted)}
+body.sde-reference-admin .ops-panel .sde-cc-confirm{align-items:center}
+body.sde-reference-admin .ops-panel .sde-cc-confirm :is(strong,p){flex:1 0 100%;margin:0}
+body.sde-reference-admin .ops-panel :is(.sde-cc-confirm,.sde-cc-validation-table,.ops-agenda-grid) button,
+body.sde-reference-admin .ops-panel .sde-cc-agenda-admin{min-height:44px;white-space:normal}
+body.sde-reference-admin .ops-panel .sde-cc-validation-table{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;border-radius:var(--cc27-radius)}
+body.sde-reference-admin .ops-panel .sde-cc-validation-table :is(th,td){vertical-align:top}
+body.sde-reference-admin .ops-panel .sde-cc-validation-table .ops-actions{min-width:160px}
+body.sde-reference-admin .ops-panel .sde-cc-validation-table .ops-actions :is(button,a){display:inline-flex;align-items:center;min-height:44px;margin:3px}
+body.sde-reference-admin .ops-panel .ref-activities{display:grid;gap:8px}
+body.sde-reference-admin .ops-panel .ref-activities li{min-width:0;padding:12px;border:1px solid var(--cc27-line);border-radius:12px}
+body.sde-reference-admin .ops-panel .ref-activities li>div{min-width:0;overflow-wrap:anywhere}
+body.sde-reference-admin .ops-panel .ref-activities small{line-height:1.5}
+body.sde-reference-admin .ops-panel .sde-cc-activity-filter{margin:0 0 12px}
+body.sde-reference-admin .ops-panel :is(.sde-cc-agenda-filters,.sde-cc-request-search,.sde-cc-activity-filter,.sde-cc-confirm,.sde-cc-validation-table) :is(input,select,button,a):focus-visible,
+body.sde-reference-admin .ops-panel .sde-cc-validation-table:focus-visible{outline:3px solid var(--cc27-gold);outline-offset:2px}
+@media(max-width:760px){
+ body.sde-reference-admin .sde-cc-current-module{display:none}
+ body.sde-reference-admin .ref-toolbar{gap:4px;min-height:58px}
+ body.sde-reference-admin .ref-sidebar.is-open{max-width:min(90vw,340px);overflow-y:auto;overscroll-behavior-y:contain}
+ body.sde-reference-admin .ref-tabbar{padding-bottom:calc(6px + env(safe-area-inset-bottom));background:var(--cc27-surface)!important}
+ body.sde-reference-admin .ref-tabbar button{min-height:52px}
+ body.sde-reference-admin .ops-panel :is(.sde-cc-agenda-filters,.sde-cc-request-search,.sde-cc-confirm){padding:12px;gap:10px}
+ body.sde-reference-admin .ops-panel :is(.sde-cc-agenda-filters,.sde-cc-request-search)>label{flex-basis:100%}
+ body.sde-reference-admin .ops-panel .sde-cc-confirm button{flex:1 1 120px}
+ body.sde-reference-admin .ops-panel .ops-agenda-grid{grid-template-columns:minmax(0,1fr)}
+ body.sde-reference-admin .ops-panel .ops-agenda-grid .ops-card{min-width:0;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){body.sde-reference-admin .ops-panel :is(.sde-cc-confirm,.ref-activities li){animation:none!important;transition:none!important}}
