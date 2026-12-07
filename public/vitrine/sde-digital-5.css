@@ -1,0 +1,217 @@
+/* Premium Experience — tokens from the approved V2, applied to live components.
+   Visual only: layout must not toggle access, hidden sections or form state. */
+:root {
+  --sde5-night:#081426; --sde5-surface:#101f34; --sde5-raised:#162842;
+  --sde5-line:#293a50; --sde5-ivory:#f5f0e6; --sde5-muted:#a5b4c8;
+  --sde5-gold:#c9a45c; --sde5-gold-ink:#6d4812; --sde5-gold-light:#f4d28d;
+  --sde5-purple:#39205e; --sde5-mission:#35483b; --sde5-ok:#a6d9b3;
+  --sde5-heading:Cinzel,Georgia,serif;
+  --sde5-body:"Plus Jakarta Sans",system-ui,sans-serif;
+  --sde5-radius:18px; --sde5-gap:clamp(12px,1.5vw,22px);
+  --sde5-ring:#99722c;
+}
+html body :is(.ap-actions,.sde-ref-hub-links,.sde-2027-campus,.sde-direct,.sde-v5-campus-rail,.sde-section-jumps) {
+  font-family:var(--sde5-body);
+}
+html body :is(.ap-actions,.sde-ref-hub-links,.sde-2027-campus,.sde-v5-campus-rail,.sde-command-v4,#sde-direct-top,.sde-section-jumps,.sde-initiative-form)
+:is(a,button,input,textarea,select):focus-visible {
+  outline:3px solid var(--sde5-ring)!important; outline-offset:3px!important;
+  box-shadow:0 0 0 5px var(--sde5-ivory)!important;
+}
+
+/* 01 · Citadelle Céleste. The original city layer and agenda stay mounted. */
+html body.sde-pixel-citadel #accueil .ap-actions .ap-btn {
+  min-height:48px; white-space:normal; text-align:center; overflow-wrap:break-word;
+}
+html body.sde-pixel-citadel .sde-ref-hub-links a {
+  min-width:0; min-height:54px; overflow-wrap:anywhere;
+  border-radius:12px;
+}
+html body.sde-pixel-citadel .sde-ref-hub-links a:hover {
+  border-color:var(--sde5-gold)!important;
+}
+html body.sde-pixel-citadel #accueil .ap-btn-gold {
+  background:var(--sde5-gold-light)!important;color:var(--sde5-night)!important;
+  -webkit-text-fill-color:var(--sde5-night)!important;
+}
+
+/* 02 · Command Center. Only the existing route-aware cards are interactive. */
+html body.sde-direct-admin #sde-direct-top .sde-command-v4 {
+  background:var(--sde5-surface);
+  border-color:var(--sde5-line);
+  border-radius:var(--sde5-radius);
+}
+html body.sde-direct-admin #sde-direct-top .sde-command-v4-title {
+  font-family:var(--sde5-heading);
+}
+html body.sde-direct-admin #sde-direct-top .sde-command-v4-grid {
+  gap:var(--sde5-gap);
+}
+html body.sde-direct-admin #sde-direct-top .sde-command-v4-item:not([data-category=spi]):not([data-category=mis]) {
+  background:var(--sde5-raised);
+}
+html body.sde-direct-admin #sde-direct-top .sde-command-v4-item[data-category=spi] {
+  background:var(--sde5-purple);
+}
+html body.sde-direct-admin #sde-direct-top .sde-command-v4-item[data-category=mis] {
+  background:var(--sde5-mission);
+}
+html body.sde-direct-admin #sde-direct-top .sde-command-v4-item[aria-current=page] {
+  outline:1px solid var(--sde5-gold-light);outline-offset:2px;
+}
+html body.sde-direct :is(.sde-direct-top,.sde-direct-intro) .sde-direct-title {
+  font-family:var(--sde5-heading);
+}
+
+/* 03 · Public and member Academy. No demo metrics or changes to course access. */
+html body.sde-v5-academy-public .sde-2027-campus .sde-2027-campus-hero {
+  border-radius:var(--sde5-radius) var(--sde5-radius) 0 0;
+}
+html body.sde-v5-academy-public .sde-2027-campus .sde-2027-campus-tiles a {
+  min-width:0; overflow-wrap:break-word;
+}
+html body.sde-v5-campus-private #studentPage .metrics {
+  gap:var(--sde5-gap);
+}
+html body.sde-v5-campus-private #studentPage .metrics .metric {
+  min-width:0; border-radius:var(--sde5-radius); overflow-wrap:break-word;
+}
+html body.sde-v5-campus-private #studentPage [role=tab] {
+  min-height:44px; white-space:normal; text-wrap:balance;
+}
+
+/* 04 · Temple Vivant. Keep the exact illustration and both real forms. */
+html[data-sde-citadel-integral] body.sde-pixel-temple #contenu>.sde-intro h1 {
+  font-family:var(--sde5-heading)!important;
+}
+html body.sde-pixel-temple .sde-section-jumps a {
+  min-width:0;min-height:48px!important;overflow-wrap:break-word;
+}
+html body.sde-pixel-temple .sde-initiative-form .sde-form-submit {
+  min-height:48px;background:var(--sde5-purple)!important;
+  color:var(--sde5-ivory)!important;-webkit-text-fill-color:var(--sde5-ivory)!important;
+}
+
+@media(max-width:900px) {
+  html body.sde-direct-admin #sde-direct-top .sde-command-v4-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:391px) {
+  html body.sde-direct-admin #sde-direct-top .sde-command-v4-item {
+    padding:8px;column-gap:6px;overflow-wrap:anywhere;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html body :is(.sde-command-v4,.sde-2027-campus,.sde-ref-hub-links,.sde-section-jumps) * {
+    transition:none!important;animation:none!important;
+  }
+}
+
+html body.sde5-academy-catalogue .sde5-course-search {
+  display:grid;max-width:43rem;gap:.55rem;margin:1rem 0;
+  font-family:var(--sde5-body);
+}
+html body.sde5-academy-catalogue :is(.sde5-course-search,.course)[hidden] {display:none!important}
+html body.sde5-academy-catalogue .sde5-course-search label {font-weight:700}
+html body.sde5-academy-catalogue #sde5-course-query {
+  width:100%;min-height:48px;padding:.7rem .85rem;border-radius:10px;
+  border:1px solid var(--sde5-muted);background:var(--sde5-surface);
+  color:var(--sde5-ivory);font:inherit;
+}
+html body.sde5-academy-catalogue #sde5-course-query::placeholder {color:var(--sde5-muted)}
+html body.sde5-academy-catalogue #sde5-course-query:focus-visible {
+  outline:3px solid var(--sde5-gold-light);outline-offset:3px;
+}
+html body.sde5-academy-catalogue .filters button {min-height:44px}
+html[data-sde-citadel-integral] body.sde-pixel-temple .sde-section-jumps.sde-section-jumps-spiritualite {
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+}
+html[data-sde-citadel-integral] body.sde-pixel-temple .sde-section-jumps.sde-section-jumps-spiritualite a {
+  display:grid!important;align-content:center;
+}
+@media(max-width:650px) {
+  html[data-sde-citadel-integral] body.sde-pixel-temple .sde-section-jumps.sde-section-jumps-spiritualite {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:4px!important;
+  }
+  html[data-sde-citadel-integral] body.sde-pixel-temple .sde-section-jumps.sde-section-jumps-spiritualite a {
+    border:0!important;
+  }
+}
+
+/* La Citadelle active rend son tableau de bord sous #main, y compris sur mobile.
+   Les raccourcis hérités de l'en-tête restent secondaires. */
+html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-headline h2 {
+  font-family:var(--sde5-heading)!important;
+}
+html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-cards {
+  gap:var(--sde5-gap)!important;
+}
+html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-cards .sde-ref-card {
+  border-radius:var(--sde5-radius)!important;
+  border-color:var(--sde5-line)!important;
+  background:var(--sde5-surface)!important;
+}
+html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-cards .sde-ref-card--missions {
+  background:var(--sde5-mission)!important;
+}
+html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-cards .sde-ref-card--priere {
+  background:var(--sde5-purple)!important;
+}
+html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-cards .sde-ref-card :is(a,button):focus-visible {
+  outline:3px solid var(--sde5-gold-light)!important;outline-offset:3px;
+}
+@media(min-width:761px) and (max-width:1050px) {
+  html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-cards {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+
+/* Modules React montés par le vrai portail sur les deux domaines. */
+html body.sde-reference :is(.ref-toolbar,.ref-sidebar,.ref-tabbar) {
+  color:var(--sde5-ivory);background-color:var(--sde5-night);
+}
+html body.sde-reference :is(.ref-toolbar,.ref-sidebar,.ref-tabbar,.ref-command)
+ :is(button,a):focus-visible {
+  outline:3px solid var(--sde5-gold-light)!important;outline-offset:2px!important;
+}
+html body.sde-reference-admin #sde-operations-panel .ref-command .ops-heading h2 {
+  font-family:var(--sde5-heading)!important;letter-spacing:.035em;
+}
+html body.sde-reference-admin #sde-operations-panel .ref-command :is(.ops-kpis,.ref-command-middle,.ref-command-bottom) {
+  gap:var(--sde5-gap)!important;
+}
+html body.sde-reference-admin #sde-operations-panel .ref-command .ops-card {
+  border-radius:var(--sde5-radius)!important;border-color:var(--sde5-line)!important;
+}
+html body.sde-reference-admin #sde-operations-panel .ref-command :is(.ref-activities,.ref-urgent-list) :is(strong,small) {
+  overflow-wrap:anywhere;
+}
+html body.sde-reference-admin #sde-operations-panel .ref-command .ref-urgent-list button {
+  min-height:44px!important;
+}
+html body.sde-reference-member .member-quick-grid .member-quick-tile {
+  border-radius:var(--sde5-radius);min-width:0;
+}
+@media(min-width:761px) and (max-width:920px) {
+  html body.sde-reference-admin #sde-operations-panel .ref-command-middle {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+@media(max-width:480px) {
+  html body.sde-reference-admin #sde-operations-panel .ref-command>.sde-official-tpa {
+    grid-template-columns:minmax(70px,88px) minmax(0,1fr)!important;
+    box-sizing:border-box;max-width:100%;gap:10px;
+  }
+  html body.sde-reference-admin #sde-operations-panel .sde-official-tpa-info {
+    display:grid;grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere;
+  }
+  html body.sde-reference-admin #sde-operations-panel .sde-official-tpa-info .sde-tpa-more {
+    white-space:normal;max-width:100%;margin-inline:0;min-height:44px;
+  }
+}
+@media(max-width:350px) {
+  html body.sde-reference-admin #sde-operations-panel .ref-command>.sde-official-tpa {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}

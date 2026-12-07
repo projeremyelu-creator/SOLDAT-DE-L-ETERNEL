@@ -1,0 +1,31 @@
+.sde-flow-featured,.sde-flow-choices,.sde-flow-other{--flow-bord:#d8cbb5;--flow-fond:#fffcf4;--flow-encre:#152237;--flow-muted:#485466;--flow-or:#714a21}
+[data-theme=dark] .sde-flow-featured,[data-theme=dark] .sde-flow-choices,[data-theme=dark] .sde-flow-other{--flow-bord:#536177;--flow-fond:#14243b;--flow-encre:#fff9ee;--flow-muted:#d3dce9;--flow-or:#f1cb87}
+.sde-flow-choices.parcours-rejoindre,.sde-flow-events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.sde-flow-events{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sde-flow-card{padding:1rem 1.25rem;border:1px solid var(--flow-bord);border-radius:10px;background:var(--flow-fond);color:var(--flow-encre);display:flex;align-items:flex-start;flex-direction:column;min-width:0}
+.sde-flow-card[hidden],.sde-flow-filters[hidden]{display:none}
+.sde-flow-card h3{color:var(--flow-encre);margin:.3rem 0;line-height:1.2}
+.sde-flow-card p{color:var(--flow-muted);margin:.3rem 0 .55rem}
+.sde-flow-card .sde-flow-date{color:var(--flow-or);font-weight:700;margin-top:0}
+.sde-flow-index{color:var(--flow-or);font-weight:750;letter-spacing:.11em}
+.sde-flow-link,.sde-flow-agenda-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:.2em;line-height:1.35}
+.sde-flow-link:is(:link,:visited){color:var(--flow-encre)}
+.sde-flow-agenda-link{color:#16283d;background:#fffaf0;border:1px solid #d6c6a7;border-radius:8px;padding:.4rem .85rem;justify-content:center}
+.sde-flow-card .sde-flow-link{margin-top:auto}
+.sde-flow-other{display:flex;gap:.6rem 1.5rem;flex-wrap:wrap}
+.sde-flow-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 .25rem}
+.sde-flow-filters button{border:1px solid var(--flow-bord);border-radius:7px;min-height:44px;padding:.45rem .85rem;font:inherit;font-weight:700;cursor:pointer;color:var(--flow-encre);background:var(--flow-fond)}
+.sde-flow-filters button[aria-pressed=true]{color:#172033;background:#f1cb87;border-color:#d6b16d}
+.sde-flow-link:focus-visible,.sde-flow-agenda-link:focus-visible,.sde-flow-filters button:focus-visible{outline:3px solid #98713c;outline-offset:3px}
+@media(max-width:700px){.sde-flow-choices.parcours-rejoindre,.sde-flow-events{grid-template-columns:1fr}}
+/* Le thème d’ensemble force parfois les titres de Contact en bleu sur une carte
+   sombre. Ce composant conserve son propre couple de fond et d’encre. */
+.sde-flow-choices .sde-flow-card,.sde-flow-featured .sde-flow-card{background:var(--flow-fond)!important;color:var(--flow-encre)!important}
+.sde-flow-choices .sde-flow-card h3,.sde-flow-featured .sde-flow-card h3,.sde-flow-card .sde-flow-link:is(:link,:visited){color:var(--flow-encre)!important}
+.sde-flow-choices .sde-flow-card p,.sde-flow-featured .sde-flow-card p{color:var(--flow-muted)!important}
+.sde-flow-choices .sde-flow-card .sde-flow-index,.sde-flow-featured .sde-flow-card .sde-flow-date{color:var(--flow-or)!important}
+/* Contact conserve la surface ivoire du formulaire pour ces trois démarches. */
+#rejoindre .sde-flow-choices .sde-flow-card{background:#fffaf0!important;color:#14243b!important;border-color:#d8cbb5!important}
+#rejoindre .sde-flow-choices .sde-flow-card h3,#rejoindre .sde-flow-choices .sde-flow-card .sde-flow-link:is(:link,:visited){color:#14243b!important}
+#rejoindre .sde-flow-choices .sde-flow-card p{color:#465568!important}
+#rejoindre .sde-flow-choices .sde-flow-card .sde-flow-index{color:#714a21!important}
