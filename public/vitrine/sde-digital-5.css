@@ -215,3 +215,19 @@ html body.sde-reference-member .member-quick-grid .member-quick-tile {
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+/* Pas de cartouche décoratif qui fasse couper « commandement » sur mobile. */
+@media(max-width:600px) {
+  html body.sde-reference-admin #sde-operations-panel .ops-heading {
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:10px!important;padding:14px 16px!important;
+  }
+  html body.sde-reference-admin #sde-operations-panel .ops-heading::before {display:none!important}
+  html body.sde-reference-admin #sde-operations-panel .ops-heading h2 {
+    font-size:clamp(1.05rem,5vw,1.45rem)!important;letter-spacing:.045em!important;
+    text-wrap:balance;word-break:normal;overflow-wrap:normal;
+  }
+  html body.sde-reference-admin #sde-operations-panel .ops-heading>button {
+    justify-self:start;min-height:44px;
+  }
+}
