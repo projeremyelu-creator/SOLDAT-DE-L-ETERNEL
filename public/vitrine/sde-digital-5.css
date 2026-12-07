@@ -199,19 +199,19 @@ html body.sde-reference-member .member-quick-grid .member-quick-tile {
   }
 }
 @media(max-width:480px) {
-  html body.sde-reference-admin #sde-operations-panel .ref-command>.sde-official-tpa {
+  html body.sde-reference .shell .sde-official-tpa {
     grid-template-columns:minmax(70px,88px) minmax(0,1fr)!important;
     box-sizing:border-box;max-width:100%;gap:10px;
   }
-  html body.sde-reference-admin #sde-operations-panel .sde-official-tpa-info {
+  html body.sde-reference .shell .sde-official-tpa-info {
     display:grid;grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere;
   }
-  html body.sde-reference-admin #sde-operations-panel .sde-official-tpa-info .sde-tpa-more {
+  html body.sde-reference .shell .sde-official-tpa-info .sde-tpa-more {
     white-space:normal;max-width:100%;margin-inline:0;min-height:44px;
   }
 }
 @media(max-width:350px) {
-  html body.sde-reference-admin #sde-operations-panel .ref-command>.sde-official-tpa {
+  html body.sde-reference .shell .sde-official-tpa {
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
