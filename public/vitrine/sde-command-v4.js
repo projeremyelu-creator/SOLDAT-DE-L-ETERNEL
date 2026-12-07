@@ -47,15 +47,89 @@
   const insights=el('section','sde-command-v4-insights');
   insights.setAttribute('aria-label','Indicateurs de direction issus du serveur');
   insights.hidden=true;
-  panel.append(titleRow,insights,shortcuts);
+  const metricState=el('p','sde-command-v4-data-state','Chargement des indicateurs…');
+  metricState.setAttribute('role','status');
+  const retry=el('button','sde-command-v4-retry','Réessayer');retry.type='button';retry.hidden=true;
+  const analytics=el('section','sde-command-v4-analytics');
+  analytics.setAttribute('aria-label','Analyses opérationnelles');analytics.hidden=true;
+  panel.append(titleRow,metricState,retry,insights,shortcuts,analytics);
+  function renderAnalytics(data){
+   analytics.replaceChildren();
+   const entries=Array.isArray(data?.frequentation)?data.frequentation.filter(row=>
+    row&&typeof row.date==='string'&&['presents','retards','absents','excuses'].every(key=>Number.isFinite(row[key])&&row[key]>=0)
+   ).sort((a,b)=>a.date.localeCompare(b.date)):[];
+   const attendance=el('article','sde-command-v4-analysis-card');
+   const header=el('div','sde-command-v4-analysis-heading');
+   const h=el('h3','','Assiduité des rencontres');
+   const filter=document.createElement('select');filter.setAttribute('aria-label','Nombre de rencontres affichées');
+   for(const n of [5,10]){const o=el('option','',n+' dernières rencontres');o.value=String(n);filter.append(o);}
+   header.append(h,filter);attendance.append(header);
+   const chart=el('div','sde-command-v4-chart');
+   const detail=el('details','sde-command-v4-chart-details');
+   detail.append(el('summary','','Consulter le tableau des données'));
+   const tableWrap=el('div','sde-command-v4-table-wrap');detail.append(tableWrap);
+   const legend=el('div','sde-command-v4-legend');
+   for(const [index,label] of ['Présents','Retards','Absents','Excusés'].entries()){
+    const item=el('span','sde-command-v4-legend-item');
+    const marker=el('span','sde-command-v4-segment');marker.dataset.series=String(index);marker.setAttribute('aria-hidden','true');
+    item.append(marker,el('span','',label));legend.append(item);
+   }
+   attendance.append(legend,chart,detail);
+   const draw=()=>{
+    chart.replaceChildren();tableWrap.replaceChildren();
+    const rows=entries.slice(-Number(filter.value));
+    if(!rows.length){chart.append(el('p','sde-command-v4-empty','Aucun pointage disponible pour le moment.'));detail.hidden=true;filter.disabled=true;legend.hidden=true;return;}
+    detail.hidden=false;
+    const table=el('table','sde-command-v4-table');
+    const head=el('thead');const tr=el('tr');
+    for(const label of ['Rencontre','Présents','Retards','Absents','Excusés']){const th=el('th','',label);th.scope='col';tr.append(th);}
+    head.append(tr);table.append(head);const tbody=el('tbody');
+    for(const row of rows){
+     const label=[row.date,typeof row.titre==='string'?row.titre:''].filter(Boolean).join(' · ');
+     const values=[row.presents,row.retards,row.absents,row.excuses];
+     const total=values.reduce((sum,n)=>sum+n,0);
+     const line=el('div','sde-command-v4-chart-row');
+     line.append(el('span','sde-command-v4-chart-label',label));
+     const track=el('div','sde-command-v4-track');
+     track.setAttribute('role','img');
+     track.setAttribute('aria-label',label+' : '+values.map((n,i)=>n+' '+['présents','retards','absents','excusés'][i]).join(', '));
+     for(let i=0;i<values.length;i++){
+      const part=el('span','sde-command-v4-segment');part.dataset.series=String(i);
+      part.style.width=(total?100*values[i]/total:0)+'%';track.append(part);
+     }
+     line.append(track,el('small','',total+' pointages'));chart.append(line);
+     const r=el('tr');const th=el('th','',label);th.scope='row';r.append(th);
+     for(const value of values)r.append(el('td','',String(value)));
+     tbody.append(r);
+    }
+    table.append(tbody);tableWrap.append(table);
+   };
+   filter.addEventListener('change',draw);draw();
+   analytics.append(attendance);
+   const summaries=el('div','sde-command-v4-analysis-summary');
+   const groups=[
+    ['Soldiers Academy',data?.academie,[['Inscriptions','inscriptions'],['Certifiés','certifies'],['Modules suivis','modulesSuivis'],['Modules attendus','modulesAttendus']]],
+    ['Missions & Impact',data?.missions,[['Projets actifs','actifs'],['Projets terminés','termines'],['Tâches réalisées','tachesFaites'],['Tâches totales','tachesTotal']]]
+   ];
+   for(const [label,source,fields] of groups){
+    if(!source||!fields.some(([,key])=>Number.isFinite(source[key])))continue;
+    const card=el('article','sde-command-v4-analysis-card');card.append(el('h3','',label));
+    const dl=el('dl','sde-command-v4-summary-list');
+    for(const [name,key] of fields){const val=source[key];if(!Number.isFinite(val))continue;dl.append(el('dt','',name),el('dd','',String(val)));}
+    card.append(dl);summaries.append(card);
+   }
+   if(summaries.childElementCount)analytics.append(summaries);
+   analytics.hidden=false;
+  }
   // Pas de chiffres décoratifs : les agrégats sont chargés uniquement pour
   // un compte autorisé, depuis l'API sécurisée du même domaine.
   const chargerIndicateurs=async()=>{
+   retry.hidden=true;metricState.textContent='Chargement des indicateurs…';
    try{
     const response=await fetch('/api/tableau-de-bord',{
      credentials:'same-origin',cache:'no-store',headers:{accept:'application/json'}
     });
-    if(!response.ok)return;
+    if(!response.ok)throw new Error('Indicateurs indisponibles');
     const data=await response.json();
     const i=data?.indicateurs||{};
     const cards=[
@@ -66,7 +140,7 @@
     ];
     // Un zéro issu de la base est réel. Une absence de taux de présence
     // n'efface pas les autres indicateurs : afficher « — » sans inventer 0 %.
-    if(!cards.some(entry=>Number.isFinite(entry[1])))return;
+    const hasMetrics=cards.some(entry=>Number.isFinite(entry[1]));
     insights.replaceChildren();
     for(const [libelle,valeur,detail,suffixe=''] of cards){
       const card=el('article','sde-command-v4-insight');
@@ -78,9 +152,16 @@
       );
       insights.append(card);
     }
-    insights.hidden=false;
-   }catch(_){/* Les modules restent utilisables si l'API de métriques est indisponible. */}
+    insights.hidden=!hasMetrics;
+    if(!hasMetrics)insights.replaceChildren();
+    metricState.textContent=hasMetrics?'Indicateurs issus des données SDE':'Aucun indicateur renseigné pour le moment.';
+    renderAnalytics(data);
+   }catch(_){
+    insights.hidden=true;insights.replaceChildren();analytics.hidden=true;analytics.replaceChildren();
+    metricState.textContent='Indicateurs indisponibles. Les modules restent accessibles.';retry.hidden=false;
+   }
   };
+  retry.addEventListener('click',()=>void chargerIndicateurs());
   void chargerIndicateurs();
   const introActions=intro.querySelector('.sde-spirit-actions');
   if(introActions)introActions.after(panel);else intro.append(panel);
