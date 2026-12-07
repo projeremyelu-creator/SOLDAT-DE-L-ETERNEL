@@ -1,0 +1,12 @@
+{
+ "name":"sde-digital5-recette",
+ "main":"src/worker-recette.js",
+ "compatibility_date":"2026-10-01",
+ "workers_dev":true,
+ "preview_urls":false,
+ "assets":{"directory":"./public","binding":"ASSETS","not_found_handling":"single-page-application","run_worker_first":true},
+ "d1_databases":[{"binding":"DB","database_name":"sde-digital5-recette","database_id":"0b51bc1e-016e-43e8-9cd4-58f997d856fd"}],
+ "kv_namespaces":[{"binding":"FICHIERS","id":"68c748c2f9104596a31108524295670b"}],
+ "vars":{"SDE_RECETTE_HOST":"sde-digital5-recette.projeremyelu.workers.dev"},
+ "triggers":{"crons":[]}
+}
