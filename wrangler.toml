@@ -1,8 +1,9 @@
-# MPA SDE — configuration Cloudflare
-name = "sde"
-main = "src/worker.js"
+# Configuration de recette uniquement. Ne jamais fusionner cette branche.
+name = "sde-digital5-recette"
+main = "src/worker-recette.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
+preview_urls = false
 
 [assets]
 directory = "./public"
@@ -10,67 +11,17 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = true
 
-[[routes]]
-pattern = "app.mouvement-sde.org"
-custom_domain = true
-
-[[routes]]
-pattern = "mouvement-sde.org"
-custom_domain = true
-
-[[routes]]
-pattern = "www.mouvement-sde.org"
-custom_domain = true
-
 [[d1_databases]]
 binding = "DB"
-database_name = "sde-digital"
-database_id = "58ab0ca0-d8c6-4f2a-acc4-2761814c058b"
+database_name = "sde-digital5-recette"
+database_id = "0b51bc1e-016e-43e8-9cd4-58f997d856fd"
 
 [[kv_namespaces]]
 binding = "FICHIERS"
-id = "d6c94ba3274f47718a4cacbcab96e5a3"
-
-# Médiathèque : pour passer à 10 Go gratuits, activer R2 dans Cloudflare, créer le compartiment
-# « sde-medias », puis retirer les # des trois lignes suivantes. Les fichiers déjà envoyés restent lisibles.
-# [[r2_buckets]]
-# binding = "MEDIAS"
-# bucket_name = "sde-medias"
+id = "68c748c2f9104596a31108524295670b"
 
 [vars]
-# Adresses e-mail propriétaires (tous les droits ; elles ne peuvent servir à une inscription libre)
-PROPRIETAIRES = "infosoldat@gmail.com, projeremyelu@gmail.com"
-VAPID_SUBJECT = "mailto:infosoldat@gmail.com"
-# À activer APRÈS vérification de l'adresse Gmail et du domaine expéditeur Cloudflare :
-# NOTIFICATION_FROM = "notifications@mouvement-sde.org"
-# Voir docs/notifications-email-sde.md
-#
-# [[send_email]]
-# name = "EMAIL"
-# destination_address = "infosoldat@gmail.com"
+SDE_RECETTE_HOST = "sde-digital5-recette.projeremyelu.workers.dev"
 
-# ── Notifications Push (VAPID) ──
-# Générer les clés : connectez-vous en propriétaire et appelez POST /api/generate-vapid
-# Puis ajoutez-les comme secrets Cloudflare :
-#   wrangler secret put VAPID_PUBLIC_KEY
-#   wrangler secret put VAPID_PRIVATE_KEY
-# VAPID_SUBJECT = "mailto:infosoldat@gmail.com"
-
-# ── Courriels automatiques (Resend) ──
-# Secrets à ajouter dans Cloudflare : RESEND_API_KEY, COURRIEL_FROM, COURRIEL_SECRET (et COURRIEL_WEBHOOK_SECRET si Make/Zapier).
-# Voir docs/courriels-resend-sde.md
-
-# ── WhatsApp Business Cloud API ──
-# Créer une app Meta Business : https://developers.facebook.com/
-# Puis ajoutez les secrets :
-#   wrangler secret put WHATSAPP_TOKEN
-#   wrangler secret put WHATSAPP_PHONE_ID
-#   wrangler secret put WHATSAPP_TO
-
-
-[observability]
-enabled = true
-
-# Sauvegarde automatique de toute la base, chaque nuit à 2 h (heure d'Abidjan), gardée 35 jours
 [triggers]
-crons = ["0 2 * * *", "*/15 * * * *"]
+crons = []
