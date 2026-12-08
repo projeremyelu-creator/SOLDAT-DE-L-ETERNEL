@@ -31,7 +31,7 @@ test("Accueil Citadelle : deux actions, texte biblique, film et TPA 2026 vérifi
   assert.match(hero.querySelector(".sde-vision-wordmark").textContent,/SOLDATS DE L’ÉTERNEL/i);
   assert.equal(d.querySelectorAll(".sde-pixel-showcase").length,1,"La couverture reste dans le HTML initial");
  assert.match(hero.querySelector(".sde-citadel-verse").textContent,/Exode 33:14/);
- assert.deepEqual([...hero.querySelectorAll(".sde-citadel-actions a")].map(a=>a.getAttribute("href")),["/mouvement","/mouvement#film"]);
+ assert.deepEqual([...hero.querySelectorAll(".sde-citadel-actions a")].map(a=>a.getAttribute("href")),["/contact#rejoindre","/mouvement"]);
  assert.equal(hero.querySelector('a[data-film-link]').getAttribute("href"),"/mouvement#film");
  assert.equal(hero.querySelector(".sde-tpa-hero-card time").getAttribute("datetime"),tpa.debut);
  assert.equal(hero.querySelector(".sde-shell-event-register").getAttribute("href"),tpa.inscription);
@@ -93,4 +93,33 @@ test("Responsive PC/tablette/mobile, contraste, mouvement réduit et navigation 
  assert.ok(!html.includes('sde-visuels-premium.js'),"ancien script carte/immersion inutile retiré");
  assert.ok(!html.includes('sde-reveil-immersif.js'),"ancien script Academy/film supprimé de l'accueil");
  assert.ok(!html.includes('sde-cartes-reelles.js'),"fonds cartographique chargé uniquement sur page Missions");
+});
+
+test("Parcours public : calendrier filtrable, échéances et destinations distinctes",()=>{
+ const home=page();
+ assert.equal(home.querySelector(".sde-flow-agenda-link").getAttribute("href"),"/calendrier");
+ const contact=new JSDOM(read("public/vitrine/rejoindre.html")).window.document;
+ assert.deepEqual([...contact.querySelectorAll(".sde-flow-choices a")].map(a=>a.getAttribute("href")),[
+  "/calendrier","/contact?objet=Devenir%20membre#f-rejoindre","/portail"
+ ]);
+ assert.ok(contact.querySelector("#form-rejoindre select#f-objet"));
+ const dom=new JSDOM(read("public/vitrine/calendrier.html"),{runScripts:"outside-only"});
+ const {window}=dom, doc=window.document;
+ window.Date.now=()=>Date.parse("2026-12-07T16:00:00Z");
+ window.eval(read("public/vitrine/sde-parcours-agenda.js"));
+ const visibles=()=>[...doc.querySelectorAll(".sde-flow-events article:not([hidden])")].map(x=>x.dataset.categorie);
+ assert.deepEqual(visibles(),["rencontre","priere"]);
+ assert.ok(doc.querySelector("#hub-calendar"),"calendrier mensuel conservé");
+ const prieres=doc.querySelector('button[data-filtre="priere"]');
+ prieres.click();
+ assert.equal(prieres.getAttribute("aria-pressed"),"true");
+ assert.deepEqual(visibles(),["priere"]);
+ window.Date.now=()=>Date.parse("2026-12-19T00:00:00Z");
+ doc.querySelector('button[data-filtre="tous"]').click();
+ assert.deepEqual(visibles(),["priere"]);
+ window.Date.now=()=>Date.parse("2027-01-16T00:00:00Z");
+ doc.querySelector('button[data-filtre="tous"]').click();
+ assert.deepEqual(visibles(),[]);
+ assert.match(doc.querySelector(".sde-flow-status").textContent,/Aucun rendez-vous/);
+ dom.window.close();
 });

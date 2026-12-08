@@ -104,7 +104,8 @@ html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-headline{display:
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-headline h2{font:800 clamp(1.05rem,1.7vw,1.4rem) var(--cit-text)!important;color:#f9e6c2!important;margin:0!important}
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-status{border-radius:99px;padding:8px 11px;background:#163e31;color:#bfe8c9;font-size:.74rem;font-weight:800;border:1px solid #47765f}
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
-html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-metric{display:flex!important;flex-direction:column!important;gap:6px!important;min-height:103px!important;padding:15px!important;text-align:left!important;cursor:pointer}
+html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-metric{display:flex!important;flex-direction:column!important;gap:6px!important;min-height:103px!important;padding:15px!important;text-align:left!important;cursor:default;border:1px solid var(--cit-line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+html[data-sde-citadel-integral] body.sde-direct #main button.sde-ref-metric{cursor:pointer}
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-metric:nth-child(4n+1){background:linear-gradient(125deg,#1b4b6d,#112c4a)!important}
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-metric:nth-child(4n+2){background:linear-gradient(125deg,#41444c,#242e3c)!important}
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-metric:nth-child(4n+3){background:linear-gradient(125deg,#1d5445,#10342e)!important}
@@ -115,7 +116,7 @@ html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-cards{display:gri
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-card{padding:17px!important;display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0!important}
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-card h3{font:800 .95rem var(--cit-text)!important;color:#f4ddad!important;margin:0!important}
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-card p{font-size:.84rem!important;line-height:1.5!important;margin:0!important}
-html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-card :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:10px;background:linear-gradient(130deg,#f1d48b,#b99144)!important;color:#0b1a2f!important;-webkit-text-fill-color:#0b1a2f!important;border:0!important;border-radius:10px;text-decoration:none;font-weight:800;margin-top:auto}
+html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-card :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px;background:linear-gradient(130deg,#f1d48b,#b99144)!important;color:#0b1a2f!important;-webkit-text-fill-color:#0b1a2f!important;border:0!important;border-radius:10px;text-decoration:none;font-weight:800;margin-top:auto}
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-card--missions{background:linear-gradient(160deg,#1a4b3b,#102c32)!important}
 html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-card--priere{background:linear-gradient(160deg,#41275b,#1c2442)!important}
 html[data-sde-citadel-integral] body.sde-direct-member #main .esp-hero{display:none!important}
