@@ -28,7 +28,7 @@ test('Accueil premium : trois univers reliés aux vraies rubriques publiques',()
   const actions=doc.querySelector('.ap-hero .ap-actions');
   assert.ok(actions,'Actions d’accueil présentes');
   assert.equal(actions.querySelectorAll('a').length,2,'deux accès officiels de la Citadelle');
-  assert.deepEqual([...actions.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/contact#rejoindre','/mouvement']);
+  assert.deepEqual([...actions.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/contact#rejoindre','/calendrier']);
   assert.ok(doc.querySelector('a[href="/contact#rejoindre"]'),"Accès à l'adhésion disponible");
   assert.ok(doc.querySelector('.sde-shell-event a[href="/programmes#tpa-2026"]'));
   assert.equal(doc.querySelectorAll('.sde-premium-pillars img[src="/vitrine/illus/tpa-2026.webp"]').length,0);
@@ -51,7 +51,7 @@ test('Poste de commandement : décisions en haut, accès autorisés et données 
  const start=ops.indexOf('function Command({portal})'),end=ops.indexOf('function EventCountdown(',start);
  assert.ok(start>0&&end>start);
  const command=ops.slice(start,end);
- assert.ok(command.includes('Actions immédiates'));
+ assert.ok(command.includes('À traiter'));
  assert.ok(command.includes('Données synchronisées'));
  assert.ok(command.includes('d.indicateurs?.demandesAdhesion'));
  assert.ok(command.includes('portal.compte.niveau>=2&&<button type="button" onClick={()=>portal.selectionner(\'finance-direction\')'));
@@ -85,4 +85,35 @@ test('Audit mobile : contrôler le hero premium et la TPA compacte sans affiche 
  assert.ok(audit.includes("!row.premiumHome"),'Les hauteurs de l’ancienne maquette ne doivent pas s’imposer à la nouvelle');
  assert.ok(audit.includes("row.premiumHeroHeight>=280"),'Le nouvel accueil conserve un contrôle de hauteur');
  assert.ok(audit.includes("!row.tpaCompact||!row.tpaCompactVisible||row.tpaPosters!==0"),"Le bandeau compact absent ou doublé reste critique");
+});
+
+test('Les priorités des espaces SDE restent reliées aux vrais parcours',async()=>{
+ const dashboard=read('frontend/operations.jsx').split('function Command({portal})')[1].split('function EventCountdown')[0];
+ assert.ok(dashboard.indexOf('>À traiter</h2>')<dashboard.indexOf('<CommandPrograms'));
+ assert.ok(dashboard.indexOf('<CommandPrograms')<dashboard.indexOf('sde-citadelle-command-launch'));
+ assert.equal((dashboard.match(/<CommandPrograms/g)||[]).length,1);
+ const temple=new JSDOM(read('public/vitrine/prieres.html'));
+ try {
+  const cards=[...temple.window.document.querySelectorAll('.sde-section-jumps-spiritualite .sde-temple-primary')];
+  assert.deepEqual(cards.map(a=>a.getAttribute('href')),['#sujet-anonyme','#parcours']);
+  for(const a of cards)assert.ok(temple.window.document.querySelector(a.getAttribute('href')));
+ }finally{temple.window.close()}
+ const campus=new JSDOM(read('public/vitrine/sde-academy-parcours.html'),{runScripts:'outside-only'});
+ try {
+  const w=campus.window;
+  assert.equal(w.document.getElementById('studentPage').firstElementChild.id,'academyDynDashboard');
+  let data={ok:true,resume:{reprendre:'SA-03'},progressions:{'SA-03':1}};
+  w.fetch=async url=>({ok:url.endsWith('/tableau'),json:async()=>data});
+  w.eval(read('public/vitrine/sde-academy-dynamique.js'));
+  await w.SDEAcademyDyn.chargerTableau();
+  const resume=()=>w.document.querySelector('#academyDynDashboard button[data-course]');
+  assert.equal(resume().dataset.ongletCours,'lecons');
+  assert.match(resume().textContent,/Reprendre mon cours/);
+  data={...data,progressions:{'SA-03':0}};
+  await w.SDEAcademyDyn.chargerTableau();
+  assert.match(resume().textContent,/Commencer mon cours/);
+  data={...data,progressions:{}};
+  await w.SDEAcademyDyn.chargerTableau();
+  assert.equal(resume(),null);
+ }finally{campus.window.close()}
 });
