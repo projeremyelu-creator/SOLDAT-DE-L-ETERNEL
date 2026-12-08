@@ -316,3 +316,131 @@ html body.sde-v5-campus-private .academy-dyn-reprendre{
  }
  html body.sde-reference-admin #sde-operations-panel .ref-command .ref-command-focus .ref-priority button{min-height:48px!important;text-align:left!important}
 }
+
+/* Recette contraste AA — accueil public uniquement. Accorder chaque texte à
+   sa surface, y compris quand un ancien thème lui impose son propre fill. */
+html body.sde-home-editorial #contenu {
+  --sde-home-ink:#17243a;
+  --sde-home-ivory:#f8f4e9;
+  --sde-home-night:#111a2c;
+  --sde-home-light:#fff5e2;
+  --sde-home-gold:#f4d28d;
+  --sde-home-edge:#887348;
+}
+@media (min-width:721px) {
+  html body.sde-home-editorial #contenu #accueil #titre-accueil::before {
+    content:""; position:absolute; z-index:-1; pointer-events:none;
+    inset:-46px -12% -96px;
+    background:radial-gradient(ellipse farthest-side, rgb(6 16 30 / 85%) 0 74%, transparent 100%);
+  }
+  html body.sde-home-editorial #contenu #accueil #titre-accueil {
+    position:relative; isolation:isolate;
+  }
+  html body.sde-home-editorial #contenu #accueil .sde-citadel-tagline {
+    position:relative;
+  }
+}
+
+/* Cartes sombres, y compris les liens et détails ouverts. */
+html body.sde-home-editorial #contenu #poles-accueil .sde-pole-officiel-lien,
+html body.sde-home-editorial #contenu #impact-accueil .ap-indicateurs,
+html body.sde-home-editorial #contenu #rejoindre-accueil .home-faq-list details {
+  background:var(--sde-home-night)!important;
+}
+html body.sde-home-editorial #contenu #poles-accueil .sde-pole-officiel-lien :is(h3,p,strong,span,.sde-pole-talents),
+html body.sde-home-editorial #contenu #impact-accueil .ap-indicateurs :is(h3,p,li,span,strong,small),
+html body.sde-home-editorial #contenu #rejoindre-accueil .home-faq-list details :is(summary,p),
+html body.sde-home-editorial #contenu #presentation-2026 #titre-presentation-2026,
+html body.sde-home-editorial #contenu #espaces-prives :is(.private-access-intro,.private-access-note) {
+  color:var(--sde-home-light)!important;
+  -webkit-text-fill-color:var(--sde-home-light)!important;
+}
+html body.sde-home-editorial #contenu #poles-accueil .sde-pole-officiel-lien :is(.m-pole-num,.sde-pole-decouvrir),
+html body.sde-home-editorial #contenu #impact-accueil .ap-indicateurs .ap-link,
+html body.sde-home-editorial #contenu #rejoindre-accueil .home-faq-list details p a {
+  color:var(--sde-home-gold)!important;
+  -webkit-text-fill-color:var(--sde-home-gold)!important;
+}
+html body.sde-home-editorial #contenu #espaces-prives .private-access-card.private-login {
+  background:var(--sde-home-night)!important;
+  color:var(--sde-home-light)!important;
+}
+html body.sde-home-editorial #contenu #espaces-prives .private-access-card.private-login > span {
+  display:grid!important;
+  gap:.36rem;
+  min-width:0;
+}
+html body.sde-home-editorial #contenu #espaces-prives .private-login :is(strong,span) {
+  color:var(--sde-home-light)!important;
+  -webkit-text-fill-color:var(--sde-home-light)!important;
+}
+html body.sde-home-editorial #contenu #espaces-prives .private-access-card.private-login :is(em,b,small) {
+  color:var(--sde-home-gold)!important;
+  -webkit-text-fill-color:var(--sde-home-gold)!important;
+}
+
+/* Les compteurs gardent leurs propres tuiles claires. */
+html body.sde-home-editorial #contenu #impact-accueil .ap-indicateurs .ap-ind-list li {
+  background:var(--sde-home-ivory)!important;
+}
+html body.sde-home-editorial #contenu #impact-accueil .ap-indicateurs .ap-ind-list :is(li,strong,span,small) {
+  color:var(--sde-home-ink)!important;
+  -webkit-text-fill-color:var(--sde-home-ink)!important;
+}
+
+/* Liens et libellés sur les surfaces ivoire. Les fonds sont attribués
+   explicitement aux surfaces identifiées plutôt qu'à la section entière. */
+html body.sde-home-editorial #contenu #programmes-accueil .ap-upcoming,
+html body.sde-home-editorial #contenu #impact-accueil .ap-mission,
+html body.sde-home-editorial #contenu #priere-temoignages .ap-panel,
+html body.sde-home-editorial #contenu #sde-don-rapide {
+  background:var(--sde-home-ivory)!important;
+}
+html body.sde-home-editorial #contenu #programmes-accueil .ap-upcoming :is(h3,p,li,a,strong,small),
+html body.sde-home-editorial #contenu #impact-accueil .ap-mission :is(strong,span,em),
+html body.sde-home-editorial #contenu #priere-temoignages .ap-panel :is(h3,p,cite,blockquote,small),
+html body.sde-home-editorial #contenu #priere-temoignages .ap-panel a:not(.ap-btn),
+html body.sde-home-editorial #contenu #sde-don-rapide :is(h3,p,label) {
+  color:var(--sde-home-ink)!important;
+  -webkit-text-fill-color:var(--sde-home-ink)!important;
+}
+html body.sde-home-editorial #contenu #priere-temoignages .ap-panel a.ap-btn,
+html body.sde-home-editorial #contenu #sde-don-rapide #sde-don-continuer {
+  background:var(--sde-home-gold)!important;
+  color:var(--sde-home-ink)!important;
+  -webkit-text-fill-color:var(--sde-home-ink)!important;
+  border-color:var(--sde-home-edge)!important;
+}
+html body.sde-home-editorial #contenu #sde-don-rapide :is(input,select,option,button) {
+  background:var(--sde-home-ivory)!important;
+  color:var(--sde-home-ink)!important;
+  -webkit-text-fill-color:var(--sde-home-ink)!important;
+  border-color:var(--sde-home-edge)!important;
+}
+html body.sde-home-editorial #contenu #sde-don-rapide input::placeholder {
+  color:var(--sde-home-ink)!important;
+  -webkit-text-fill-color:var(--sde-home-ink)!important; opacity:1;
+}
+html body.sde-home-editorial #contenu #sde-don-rapide button[aria-pressed="true"] {
+  background:var(--sde-home-night)!important;
+  color:var(--sde-home-light)!important;
+  -webkit-text-fill-color:var(--sde-home-light)!important;
+}
+
+/* Un aplat sous les légendes évite les pertes de contraste sur les photos. */
+html body.sde-home-editorial #contenu #galerie-accueil .ap-galerie a > span,
+html body.sde-home-editorial #contenu #galerie-accueil .ap-btn-dark {
+  background:var(--sde-home-night)!important;
+  color:var(--sde-home-light)!important;
+  -webkit-text-fill-color:var(--sde-home-light)!important;
+}
+html body.sde-home-editorial #contenu :is(#poles-accueil,#programmes-accueil,#impact-accueil,#priere-temoignages,#galerie-accueil,#rejoindre-accueil,#presentation-2026)
+ :is(a,button,summary,input,select):focus-visible {
+  outline:3px solid var(--sde-home-ivory)!important;
+  outline-offset:2px!important;
+  box-shadow:0 0 0 7px var(--sde-home-night)!important;
+}
+html body.sde-home-editorial #contenu :is(.home-faq-list p a,.ap-mission em,.ap-indicateurs .ap-link,.sde-pole-decouvrir) {
+  text-decoration:underline!important;
+  text-underline-offset:.15em;
+}
