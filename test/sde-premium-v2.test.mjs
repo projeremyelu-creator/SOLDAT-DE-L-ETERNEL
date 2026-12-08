@@ -117,3 +117,35 @@ test('Les priorités des espaces SDE restent reliées aux vrais parcours',async(
   assert.equal(resume(),null);
  }finally{campus.window.close()}
 });
+
+
+const homeContrastCss = readFileSync(new URL('../public/vitrine/sde-digital-5.css', import.meta.url), 'utf8');
+const homeContrastHtml = readFileSync(new URL('../public/vitrine/portail.html', import.meta.url), 'utf8');
+const homeTone = (name) => {
+  const hex = homeContrastCss.match(new RegExp('--sde-home-' + name + ':\\s*#([0-9a-f]{6})\\b', 'i'))?.[1];
+  assert.ok(hex, 'Couleur manquante : ' + name);
+  return hex.match(/../g).map((c) => parseInt(c, 16));
+};
+const homeLuminance = (rgb) => rgb.map(c => c / 255)
+  .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  .reduce((l, c, i) => l + c * [0.2126, 0.7152, 0.0722][i], 0);
+const homeRatio = (a, b) => {
+  const [lo, hi] = [homeLuminance(a), homeLuminance(b)].sort((x,y) => x-y);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test('accueil : les couples de couleurs corrigés atteignent les seuils AA', () => {
+  for (const [foreground, background, threshold] of [
+    ['ink','ivory',4.5], ['light','night',4.5], ['gold','night',4.5],
+    ['ink','gold',4.5], ['edge','ivory',3], ['edge','night',3],
+  ]) {
+    assert.ok(homeRatio(homeTone(foreground), homeTone(background)) >= threshold,
+      foreground + '/' + background + ' sous le seuil ' + threshold);
+  }
+});
+
+test('accueil : même titre, image officielle et voile réservé aux écrans larges', () => {
+  assert.match(homeContrastHtml, /id="titre-accueil"[^>]*>UN PEUPLE ALIGNÉ<br>POUR L’IMPACT<br><span>DU ROYAUME<\/span>/);
+  assert.match(homeContrastHtml, /data-sde-original-image="\/vitrine\/maquettes\/citadelle-celeste-sde\.png"/);
+  assert.match(homeContrastCss, /@media\s*\(min-width:\s*721px\)\s*\{[^{}]*#titre-accueil[^{}]*::before\s*\{/);
+});
