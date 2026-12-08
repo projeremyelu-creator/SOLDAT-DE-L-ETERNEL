@@ -110,7 +110,13 @@ try {
         throw Error('Débordement '+theme.largeur+'/'+theme.fenetre+' : '+JSON.stringify(deplacements));
       }
       if(c.id==='citadelle'){
-        assert.equal(await page.locator('.ap-actions a').first().getAttribute('href'),'/contact#rejoindre');
+        const actions=page.locator('.ap-actions a');
+        assert.equal(await actions.count(),2);
+        assert.deepEqual(await actions.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['/contact#rejoindre','/calendrier']);
+        for(const a of await actions.all())assert.ok((await a.boundingBox()).height>=44,'Cible tactile insuffisante');
+        const spotlight=page.locator('#sde-home-spotlight article');
+        assert.equal(await spotlight.count(),viewport.width<=720?1:0);
+        if(viewport.width<=720)assert.match(await spotlight.innerText(),/TPA 2026/);
         assert.equal(await page.locator('[data-sde-original-image]').first().getAttribute('data-sde-original-image'),'/vitrine/maquettes/citadelle-celeste-sde.png');
       }
       if(c.id==='temple'){
