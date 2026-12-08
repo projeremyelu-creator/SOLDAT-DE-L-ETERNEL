@@ -64,7 +64,7 @@ test('Accueil premium : hero Citadelle 2027, deux actions et bandeau TPA compact
  assert.ok(html.includes('datetime="2026-12-18T20:00:00+00:00"'));
  assert.ok(hero.includes('class="ap-actions sde-citadel-actions sde23-actions"'));
  assert.equal((hero.match(/class="ap-btn[^"]*"/g)||[]).length,2,'deux destinations visibles');
- for(const link of ['/mouvement','/contact#rejoindre','/mouvement#film'])assert.ok(hero.includes('href="'+link+'"'),'Action manquante '+link);
+ for(const link of ['/calendrier','/contact#rejoindre','/mouvement#film'])assert.ok(hero.includes('href="'+link+'"'),'Action manquante '+link);
  assert.match(css,/\.ap-hero-inner\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
  assert.match(css,/@media\(max-width:860px\)/);
  assert.match(css,/prefers-reduced-motion/);
@@ -221,7 +221,7 @@ test('La refonte 2+3 remplace bien les structures et couleurs de l’ancienne mo
  const html=file('public/vitrine/portail.html');
  const hero=new JSDOM(html).window.document.querySelector('.sde23-actions');
  assert.ok(hero,'Hero 2+3 absent de la page publique');
- assert.deepEqual([...hero.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/contact#rejoindre','/mouvement']);
+ assert.deepEqual([...hero.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/contact#rejoindre','/calendrier']);
  const shell=file('public/vitrine/sde-shell-public.css');
  assert.match(shell,/\.sde23-actions/);
  assert.match(shell,/@media\(max-width:390px\)/);
