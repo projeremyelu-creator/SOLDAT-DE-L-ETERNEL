@@ -295,3 +295,24 @@ html body.sde-home-editorial .sde-pixel-showcase article[data-home-event-end][hi
 html[data-sde-citadel-integral] body.sde-premium-home.sde-2027-reference.sde-pixel-citadel.sde-home-editorial main#contenu #accueil.ap-hero .ap-actions .ap-btn {
  min-height:48px!important;
 }
+
+/* Une identité, des priorités propres à chaque espace. */
+html body.sde-pixel-temple .sde-section-jumps-spiritualite a.sde-temple-primary{
+ min-height:52px!important;font-size:.89rem!important;border-radius:10px;
+ background:#39205e!important;color:#f5f0e6!important;-webkit-text-fill-color:#f5f0e6!important;
+}
+html body.sde-pixel-temple .sde-section-jumps-spiritualite a.sde-section-jumps-cta.sde-temple-primary{
+ background:#edce93!important;color:#241733!important;-webkit-text-fill-color:#241733!important;
+}
+html body.sde-v5-campus-private .academy-dyn-reprendre{
+ min-height:48px!important;max-width:100%;white-space:normal;text-align:center;
+ background:#edce93!important;color:#081426!important;-webkit-text-fill-color:#081426!important;
+}
+@media(max-width:600px){
+ html body.sde-v5-campus-private .academy-dyn-head{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px!important}
+ html body.sde-v5-campus-private .academy-dyn-reprendre{justify-self:start}
+ html body.sde-reference-admin #sde-operations-panel .ref-command .ref-command-focus .ref-priority{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;
+ }
+ html body.sde-reference-admin #sde-operations-panel .ref-command .ref-command-focus .ref-priority button{min-height:48px!important;text-align:left!important}
+}

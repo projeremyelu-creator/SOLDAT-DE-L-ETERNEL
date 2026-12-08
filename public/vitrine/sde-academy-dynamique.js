@@ -19,9 +19,13 @@
   charge=true;
   try{
    const data=await request("/tableau"),r=data.resume||{};
+   const candidat=r.reprendre;
+   const coursAutorise=typeof candidat==="string"&&Object.hasOwn(data.progressions||{},candidat)?candidat:null;
+   const reprendre=coursAutorise&&Number(data.progressions[coursAutorise])>0;
+   const action=coursAutorise?'<button type="button" class="button primary academy-dyn-reprendre" data-course="'+esc(coursAutorise)+'" data-onglet-cours="lecons">'+(reprendre?"Reprendre mon cours":"Commencer mon cours")+' · '+esc(coursAutorise)+'</button>':'<span class="chip">Demandez votre premier accès</span>';
    const p=r.leconsDisponibles?Math.min(100,Math.round((r.leconsEtudiees||0)*100/r.leconsDisponibles)):0;
    zone.innerHTML='<div class="academy-dyn-head"><div><span class="eyebrow">Mon parcours vivant</span><h2>Votre tableau de bord pédagogique</h2><p class="muted">Progression de lecture, activités d’entraînement et prochaines classes. Vos évaluations officielles restent indépendantes.</p></div>'+
-    (r.reprendre?'<button type="button" class="button primary" data-course="'+esc(r.reprendre)+'">Reprendre '+esc(r.reprendre)+'</button>':'<span class="chip">Demandez votre premier accès</span>')+'</div>'+
+    action+'</div>'+
     '<div class="academy-dyn-metrics">'+[
       [r.coursAutorises||0,"Cours autorisés"],[r.leconsEtudiees||0,"Leçons étudiées"],[r.activitesReussies||0,"Activités réussies"],[r.demandesEnAttente||0,"Accès en attente"]
     ].map(([n,label])=>'<div class="academy-dyn-kpi"><strong>'+esc(n)+'</strong><span>'+esc(label)+'</span></div>').join("")+'</div>'+
