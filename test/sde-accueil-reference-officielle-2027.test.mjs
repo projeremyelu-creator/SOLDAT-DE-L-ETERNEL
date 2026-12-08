@@ -31,7 +31,7 @@ test("Accueil Citadelle : deux actions, texte biblique, film et TPA 2026 vérifi
   assert.match(hero.querySelector(".sde-vision-wordmark").textContent,/SOLDATS DE L’ÉTERNEL/i);
   assert.equal(d.querySelectorAll(".sde-pixel-showcase").length,1,"La couverture reste dans le HTML initial");
  assert.match(hero.querySelector(".sde-citadel-verse").textContent,/Exode 33:14/);
- assert.deepEqual([...hero.querySelectorAll(".sde-citadel-actions a")].map(a=>a.getAttribute("href")),["/contact#rejoindre","/mouvement"]);
+ assert.deepEqual([...hero.querySelectorAll(".sde-citadel-actions a")].map(a=>a.getAttribute("href")),["/contact#rejoindre","/calendrier"]);
  assert.equal(hero.querySelector('a[data-film-link]').getAttribute("href"),"/mouvement#film");
  assert.equal(hero.querySelector(".sde-tpa-hero-card time").getAttribute("datetime"),tpa.debut);
  assert.equal(hero.querySelector(".sde-shell-event-register").getAttribute("href"),tpa.inscription);

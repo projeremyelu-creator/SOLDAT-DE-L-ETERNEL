@@ -135,3 +135,30 @@ test('Accueil : ALEPH 12 est affiché près de la TPA, sans annoncer un agenda v
   assert.doesNotMatch(texte(d,'ap-upcoming-list'),/aucun autre rendez-vous/i);
  }finally{dom.window.close();}
 });
+
+test('Citadelle : un seul rendez-vous mobile, passage à ALEPH, et retour à la grille ordinateur',()=>{
+ const dom=new JSDOM(readFileSync('public/vitrine/portail.html','utf8'),{runScripts:'outside-only'});
+ try {
+  const w=dom.window,d=w.document;
+  let now=Date.parse('2026-12-08T12:00:00Z'),resize;
+  const query={matches:true,addEventListener(type,callback){if(type==='change')resize=callback}};
+  w.matchMedia=()=>query;
+  w.Date.now=()=>now;
+  w.eval(readFileSync('public/vitrine/sde-home-spotlight.js','utf8'));
+  const slot=d.getElementById('sde-home-spotlight'), tpa=d.querySelector('.sde-pixel-feature-event');
+  const aleph=d.getElementById('aleph-12-accueil'), home=d.getElementById('accueil');
+  assert.equal(home.nextElementSibling,slot);
+  assert.equal(slot.children.length,1);
+  assert.equal(slot.firstElementChild,tpa);
+  assert.equal(tpa.hidden,false);
+  query.matches=false;resize();
+  assert.equal(slot.children.length,0);
+  assert.equal(aleph.previousElementSibling,tpa);
+  now=Date.parse('2026-12-19T12:00:00Z');query.matches=true;resize();
+  assert.equal(slot.firstElementChild,aleph);
+  assert.equal(tpa.hidden,true);
+  now=Date.parse('2027-01-16T12:00:00Z');resize();
+  assert.equal(slot.children.length,0);
+  assert.equal(aleph.hidden,true);
+ }finally{dom.window.close();}
+});
