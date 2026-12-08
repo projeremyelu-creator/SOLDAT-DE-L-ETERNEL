@@ -365,6 +365,11 @@ html body.sde-home-editorial #contenu #espaces-prives .private-access-card.priva
   background:var(--sde-home-night)!important;
   color:var(--sde-home-light)!important;
 }
+html body.sde-home-editorial #contenu #espaces-prives .private-access-card.private-login > span {
+  display:grid!important;
+  gap:.36rem;
+  min-width:0;
+}
 html body.sde-home-editorial #contenu #espaces-prives .private-login :is(strong,span) {
   color:var(--sde-home-light)!important;
   -webkit-text-fill-color:var(--sde-home-light)!important;
