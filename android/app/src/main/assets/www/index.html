@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SDE</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="embers" aria-hidden="true"></div>
+
+<main id="views">
+
+<!-- ================= ACCUEIL ================= -->
+<section class="view active" id="v-accueil">
+  <header class="hero">
+    <div class="halo"></div>
+    <img class="logo" src="img/logo-sde.png" alt="Logo SDE">
+    <p class="kicker">Mouvement Prophético-Apostolique</p>
+    <h1>Soldats de l'Éternel</h1>
+    <p class="slogan">Discipline · Unité · Impact</p>
+  </header>
+
+  <article class="verse big">
+    <p>« Esprit, viens de tes quatre vents, souffle sur ces morts, et qu'ils revivent ! … Et l'esprit entra en eux, et ils reprirent vie, et ils se tinrent sur leurs pieds : c'était une armée nombreuse, très nombreuse. »</p>
+    <cite>Ézéchiel 37.9-10</cite>
+  </article>
+
+  <div id="next-event"></div>
+
+  <h2 class="sec">Accès rapide</h2>
+  <div class="grid">
+    <a class="tile" data-site="/portail"><span class="ic">🛡️</span>Mon Portail SDE</a>
+    <a class="tile" data-site="/priere"><span class="ic">🙏</span>Prière &amp; intercession</a>
+    <a class="tile" data-site="/soldiers-tv"><span class="ic">📺</span>Soldiers TV</a>
+    <a class="tile" data-site="/academy"><span class="ic">🎓</span>Soldiers Academy</a>
+    <a class="tile" data-site="/mediatheque"><span class="ic">📚</span>Médiathèque</a>
+    <a class="tile" data-site="/calendrier"><span class="ic">📅</span>Calendrier</a>
+  </div>
+
+  <article class="card daily">
+    <h3>Parole du jour</h3>
+    <p id="daily-text"></p>
+    <cite id="daily-ref"></cite>
+    <button class="btn ghost" id="share-verse">Partager</button>
+  </article>
+
+  <article class="card">
+    <h3>Notre vision</h3>
+    <p>Former un peuple de disciples alignés, équipés et déployés pour impacter les nations au service du Royaume de Dieu.</p>
+    <p class="motto">Rassembler · Former · Réveiller · Restaurer · Équiper · Envoyer</p>
+  </article>
+
+  <a class="btn gold wide" data-site="/contact#rejoindre">Nous rejoindre</a>
+  <footer class="foot">mouvement-sde.org</footer>
+</section>
+
+<!-- ================= MOUVEMENT ================= -->
+<section class="view" id="v-mouvement">
+  <h2 class="title">Le mouvement</h2>
+
+  <article class="card">
+    <h3>Qui sommes-nous ?</h3>
+    <p>Le Mouvement Prophético-Apostolique Soldats de l'Éternel (SDE) est né de l'appel d'Ézéchiel 37 : voir une vallée d'ossements desséchés se relever en une armée nombreuse par le souffle de l'Esprit.</p>
+  </article>
+
+  <article class="card">
+    <h3>Nos missions</h3>
+    <ul class="list">
+      <li>Former et équiper des disciples</li>
+      <li>Édifier et envoyer des ouvriers</li>
+      <li>Impacter Abidjan, la Côte d'Ivoire et les nations</li>
+    </ul>
+  </article>
+
+  <h2 class="sec">Les leaders</h2>
+  <div class="leaders">
+    <div class="leader"><div class="mono">JG</div><strong>Jérémy Octave GLAZAÏ</strong><span>Serviteur de DIEU · Leader</span></div>
+    <div class="leader"><div class="mono">AG</div><strong>Amy Berté GLAZAÏ</strong><span>Servante de DIEU · Co-leader</span></div>
+  </div>
+
+  <h2 class="sec">Les cinq pôles</h2>
+  <div class="poles">
+    <a class="pole" data-site="/pole-reveil"><b>REV</b><span>Réveil et Évangélisation</span></a>
+    <a class="pole" data-site="/pole-social"><b>ISH</b><span>Impact Social et Humanitaire</span></a>
+    <a class="pole" data-site="/pole-logistique"><b>LO</b><span>Logistique et Organisation</span></a>
+    <a class="pole" data-site="/pole-medias"><b>CMR</b><span>Communication, Médias et Relations Extérieures</span></a>
+    <a class="pole" data-site="/pole-formation"><b>FDE</b><span>Formation, Développement et Entrepreneuriat</span></a>
+  </div>
+
+  <h2 class="sec">Nos implantations</h2>
+  <div class="chips">
+    <span>🇨🇮 Abidjan · siège</span><span>🇹🇳 Tunisie</span><span>🇧🇫 Burkina Faso</span>
+    <span>🇮🇹 Rome</span><span>🇨🇦 Trois-Rivières</span><span>🇺🇸 Washington DC</span>
+  </div>
+
+  <div class="row">
+    <a class="btn ghost" data-site="/mouvement">Page complète</a>
+    <a class="btn ghost" data-site="/gouvernance">Gouvernance</a>
+  </div>
+</section>
+
+<!-- ================= AGENDA ================= -->
+<section class="view" id="v-agenda">
+  <h2 class="title">Agenda &amp; programmes</h2>
+  <div id="events"></div>
+
+  <article class="card program">
+    <img src="img/logo-aleph-12.png" alt="Logo Aleph 12" class="prog-logo">
+    <h3>ALEPH 12</h3>
+    <p>Douze jours de jeûne et de prière qui ouvrent l'année. Thème 2027 : <em>La Présence de Dieu</em>.</p>
+    <p class="ref">« Je marcherai moi-même avec toi, et je te donnerai du repos. » — Exode 33.14</p>
+    <a class="btn ghost" data-site="/aleph-12">Découvrir</a>
+  </article>
+
+  <article class="card program fire">
+    <h3>🔥 IN FIRE</h3>
+    <p>La conférence internationale annuelle pour le réveil spirituel des nations.</p>
+    <a class="btn ghost" data-site="/album-infire">Archives &amp; album</a>
+  </article>
+
+  <div class="row">
+    <a class="btn gold" data-site="/programmes">Tous les programmes</a>
+    <a class="btn ghost" data-site="/calendrier">Calendrier</a>
+  </div>
+</section>
+
+<!-- ================= RESSOURCES ================= -->
+<section class="view" id="v-ressources">
+  <h2 class="title">Ressources</h2>
+  <div class="grid">
+    <a class="tile" data-site="/enseignements"><span class="ic">📖</span>Enseignements</a>
+    <a class="tile" data-site="/soldiers-tv"><span class="ic">📺</span>Soldiers TV</a>
+    <a class="tile" data-site="/soldiers-voice"><span class="ic">🎙️</span>Soldiers Voice</a>
+    <a class="tile" data-site="/mediatheque"><span class="ic">📚</span>Médiathèque</a>
+    <a class="tile" data-site="/soldier-quest"><span class="ic">🧭</span>Soldier Quest</a>
+    <a class="tile" data-site="/academy"><span class="ic">🎓</span>Soldiers Academy</a>
+    <a class="tile" data-site="/temoignages"><span class="ic">✨</span>Témoignages</a>
+    <a class="tile" data-site="/missions-humanitaires"><span class="ic">🤝</span>Missions humanitaires</a>
+  </div>
+
+  <article class="card">
+    <h3>Prière &amp; intercession</h3>
+    <p class="ref">« Persévérez dans la prière, veillez-y avec actions de grâces. » — Colossiens 4.2</p>
+    <a class="btn ghost" data-site="/priere">Déposer un sujet de prière</a>
+  </article>
+
+  <article class="card">
+    <h3>Soutenir l'œuvre</h3>
+    <p>Wave, Orange Money, MTN MoMo, Moov Money ou carte bancaire : retrouvez les modalités à jour sur la page Soutenir.</p>
+    <a class="btn gold" data-site="/soutenir">Soutenir le mouvement</a>
+  </article>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="view" id="v-contact">
+  <h2 class="title">Contact</h2>
+  <article class="card">
+    <h3>Siège</h3>
+    <p>Cocody Deux-Plateaux<br>Abidjan, Côte d'Ivoire</p>
+  </article>
+
+  <div class="contact">
+    <a class="cbtn" href="https://wa.me/2250778689573"><span>💬</span>WhatsApp</a>
+    <a class="cbtn" href="tel:+2250778689573"><span>📞</span>Appeler</a>
+    <a class="cbtn" href="mailto:infosoldat@gmail.com"><span>✉️</span>E-mail</a>
+  </div>
+  <p class="center small">+225 07 78 68 95 73 · infosoldat@gmail.com</p>
+
+  <h2 class="sec">Suivez-nous</h2>
+  <div class="social">
+    <a href="https://whatsapp.com/channel/0029Vb7BYdL3WHTVwJ0bwC0G">Chaîne WhatsApp</a>
+    <a href="https://chat.whatsapp.com/EoI9QvyDSqHGTfJzpa1rJT">Groupe WhatsApp</a>
+    <a href="https://www.tiktok.com/@mouvement.sde">TikTok</a>
+    <a href="https://www.facebook.com/share/1GkJmWSyqj/">Facebook</a>
+  </div>
+
+  <div class="row">
+    <a class="btn gold" data-site="/contact#rejoindre">Nous rejoindre</a>
+    <a class="btn ghost" data-site="/contact">Formulaire</a>
+  </div>
+  <button class="btn ghost wide" id="share-app">Partager le mouvement</button>
+  <p class="center small muted">Application SDE · version <span id="ver">1.1.0</span><br><a data-site="/confidentialite">Confidentialité</a></p>
+</section>
+
+</main>
+
+<nav class="tabs">
+  <button data-v="accueil" class="on"><i>⌂</i>Accueil</button>
+  <button data-v="mouvement"><i>✦</i>Mouvement</button>
+  <button data-v="agenda"><i>◷</i>Agenda</button>
+  <button data-v="ressources"><i>❖</i>Ressources</button>
+  <button data-v="contact"><i>✉</i>Contact</button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
