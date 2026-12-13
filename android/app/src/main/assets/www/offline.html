@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hors connexion</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<main style="text-align:center;padding-top:70px">
+  <img src="img/logo-sde.png" alt="Logo SDE" style="width:120px">
+  <h2 class="title">Hors connexion</h2>
+  <p>Cette page du site nécessite Internet.<br>Vérifiez votre connexion puis réessayez.</p>
+  <article class="verse" style="text-align:left"><p>« Je marcherai moi-même avec toi, et je te donnerai du repos. »</p><cite>Exode 33.14</cite></article>
+  <a class="btn gold wide" id="retry">Réessayer</a>
+  <a class="btn ghost wide" href="index.html">Retour à l'accueil</a>
+</main>
+<script>
+  var u = new URLSearchParams(location.search).get("u");
+  document.getElementById("retry").onclick = function () {
+    if (u) { if (window.SDEApp) SDEApp.open(u); else location.href = u; } else location.href = "index.html";
+  };
+</script>
+</body></html>
