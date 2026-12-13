@@ -16,15 +16,15 @@ jobs:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
+      # Le SDK Android est préinstallé sur ubuntu-latest (ANDROID_HOME) ;
+      # Gradle télécharge lui-même la plateforme 36 si elle manque.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
