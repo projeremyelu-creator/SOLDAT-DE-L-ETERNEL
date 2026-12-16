@@ -7,9 +7,9 @@ const style=read('public/vitrine/sde-maquettes-integrales.css');
 const pwa=read('public/vitrine/pwa-public.js');
 const audit=read('scripts/audit-public-mobile.mjs');
 
-test('Citadelle : vue panoramique recadrée de la maquette PNG originale, sans entête incrustée',()=>{
+test('Citadelle : vue panoramique recadrée de la maquette officielle optimisée en WebP, sans entête incrustée',()=>{
  assert.match(html,/<svg class="sde-pixel-city-layer" viewBox="645 113 530 282"/);
- assert.match(html,/<image href="\/vitrine\/maquettes\/citadelle-celeste-sde\.png"/);
+ assert.match(html,/<image href="\/vitrine\/maquettes\/citadelle-celeste-sde\.webp"/);
  assert.doesNotMatch(html,/<div class="sde-pixel-city-layer"/);
  assert.match(style,/\.sde-pixel-city-layer image/);
  assert.match(style,/background:none!important;background-image:none!important/);
