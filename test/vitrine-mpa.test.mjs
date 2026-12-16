@@ -71,7 +71,7 @@ test("MPA: les sections éditoriales existantes sont reprises sans altérer leur
         const modalites=preserved.querySelector("#tpa-modalites");
         const aleph=preserved.querySelector("#aleph-12-agenda");
         assert.match(modalites?.textContent??"",/ne vaut pas confirmation/);
-        assert.ok(aleph?.querySelector('a[href="/aleph-12"]'));
+        assert.ok(aleph?.querySelector('a[href="/alpha-12"]'));
         modalites.remove();
         aleph.remove();
         preserved.querySelector('p:has(a[href="#infire"])')?.remove();
@@ -110,7 +110,7 @@ test("MPA: les sections éditoriales existantes sont reprises sans altérer leur
         assert.ok(signup,"Le CTA TPA doit figurer sur la fiche du programme");
         assert.match(signup.getAttribute("href"),/^\/contact\?objet=/);
         signup.remove();
-        const aleph=preserved.querySelector('article:has(a[href="/aleph-12"])');
+        const aleph=preserved.querySelector('article:has(a[href="/alpha-12"])');
         const ancienAleph=a.querySelector('article:has(img[src="/vitrine/illus/prog-aleph12.svg"])');
         assert.match(aleph?.textContent??"",/4 au 15 janvier 2027/);
         assert.ok(ancienAleph);

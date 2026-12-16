@@ -78,7 +78,7 @@ html body.sde-premium-home .ap-hero::after{
  position:absolute!important;
  z-index:0!important;
  inset:6% 3% 6% 46%!important;
- background:url('/vitrine/maquettes/citadelle-celeste-sde.png') center/contain no-repeat!important;
+ background:url('/vitrine/maquettes/citadelle-celeste-sde.webp') center/contain no-repeat!important;
  filter:none!important;
  opacity:1!important;
  pointer-events:none!important;
@@ -1075,7 +1075,7 @@ html body.sde-premium-home .ap-hero::after{
  position:absolute!important;
  z-index:0!important;
  inset:6% 3% 6% 46%!important;
- background:url('/vitrine/maquettes/citadelle-celeste-sde.png') center/contain no-repeat!important;
+ background:url('/vitrine/maquettes/citadelle-celeste-sde.webp') center/contain no-repeat!important;
  filter:none!important;
  opacity:1!important;
  pointer-events:none!important;

@@ -131,7 +131,7 @@
   wrapper.append(grid);
   const tpa=elt("a","sde-ref-member-event","");
   tpa.href="/programmes";
-  tpa.append(elt("strong","","ALEPH 12 · 12 jours de Jeûne et Prière"),elt("span","","À venir — consulter les programmes SDE"),elt("span","","Voir les programmes →"));
+  tpa.append(elt("strong","","Alpha 12 · 12 jours de Jeûne et Prière"),elt("span","","À venir — consulter les programmes SDE"),elt("span","","Voir les programmes →"));
   wrapper.append(tpa);
   realCard.insertAdjacentElement("afterend",wrapper);
  }

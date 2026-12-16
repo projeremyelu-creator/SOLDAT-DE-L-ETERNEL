@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 /* Écran « Contenu du site » : l'administration renouvelle elle-même les textes publics
    (coordonnées, programmes, bannière). Les données vont dans la rubrique `site`
    (écriture réservée aux administrateurs) et sont lues par /api/site. */
-const IMAGES=[['','Sans image'],['/vitrine/illus/prog-traversee.svg','Traversée'],['/vitrine/illus/prog-infire.svg','IN FIRE'],['/vitrine/illus/prog-academy.svg','Academy'],['/vitrine/illus/prog-holytalk.svg','Holy Talk'],['/vitrine/illus/prog-missions.svg','Missions'],['/vitrine/illus/prog-brunch.svg','Holy Brunch'],['/vitrine/illus/prog-aleph12.svg','ALEPH 12'],['/vitrine/illus/prog-humanitaire.svg','Humanitaire']];
+const IMAGES=[['','Sans image'],['/vitrine/illus/prog-traversee.svg','Traversée'],['/vitrine/illus/prog-infire.svg','IN FIRE'],['/vitrine/illus/prog-academy.svg','Academy'],['/vitrine/illus/prog-holytalk.svg','Holy Talk'],['/vitrine/illus/prog-missions.svg','Missions'],['/vitrine/illus/prog-brunch.svg','Holy Brunch'],['/vitrine/illus/prog-aleph12.svg','Alpha 12'],['/vitrine/illus/prog-humanitaire.svg','Humanitaire']];
 /* Programmes actuellement écrits dans la page : point de départ pour ne rien retaper. */
 export const PROGRAMMES_ACTUELS=[
  {titre:'Traversée Prophétique Mensuelle',rythme:'Chaque mois',texte:'Un temps de prière et de consécration pour entrer dans le mois avec Dieu.',libelle:'Participer',lien:'',image:IMAGES[1][0],feu:false},
@@ -11,7 +11,7 @@ export const PROGRAMMES_ACTUELS=[
  {titre:'Holy Talk & Holy Day',rythme:'Partage et célébration',texte:'Des espaces d’échange sur la foi et la vie, et des journées de célébration.',libelle:'Participer',lien:'',image:IMAGES[4][0],feu:false},
  {titre:'Missions et actions solidaires',rythme:'Sur le terrain',texte:'Évangélisation, visites et soutien concret aux personnes dans le besoin.',libelle:'S’engager',lien:'',image:IMAGES[5][0],feu:false},
  {titre:'Holy Brunch',rythme:'Communion fraternelle',texte:'Un moment convivial pour se rencontrer, partager un repas et fortifier les liens.',libelle:'Participer',lien:'',image:IMAGES[6][0],feu:false},
- {titre:'ALEPH 12',rythme:'Début d’année',texte:'12 jours de prière et de jeûne : déclarations et orientations prophétiques pour posséder et recommander l’année à Dieu.',libelle:'Participer',lien:'',image:IMAGES[7][0],feu:true},
+ {titre:'Alpha 12',rythme:'Début d’année',texte:'12 jours de prière et de jeûne : déclarations et orientations prophétiques pour posséder et recommander l’année à Dieu.',libelle:'Participer',lien:'',image:IMAGES[7][0],feu:true},
  {titre:'Missions humanitaires',rythme:'Sur le terrain · Daloa et Cocody',texte:'Dons à l’orphelinat Tomorrow Hope de Daloa et soutien aux femmes veuves à Abidjan Cocody.',libelle:'S’engager',lien:'',image:IMAGES[8][0],feu:false}
 ];
 const lienValide=l=>!l||/^(\/(?!\/)|#|https:\/\/)/.test(l);

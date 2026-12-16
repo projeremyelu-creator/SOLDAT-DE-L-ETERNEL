@@ -83,7 +83,7 @@ export const SPECIALISATIONS={
     [
      "LO-4",
      "Fournisseurs, matériel et budget",
-     "Préparer la feuille de route logistique d’IN FIRE ou d’ALEPH 12."
+     "Préparer la feuille de route logistique d’IN FIRE ou d’Alpha 12."
     ]
    ],
    "soutenance": "dossier complet d’un événement simulé ; 100 points : planification 30, sécurité 30, budget 20, évaluation 20."

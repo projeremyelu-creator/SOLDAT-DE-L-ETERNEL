@@ -146,6 +146,6 @@ test('accueil : les couples de couleurs corrigés atteignent les seuils AA', () 
 
 test('accueil : même titre, image officielle et voile réservé aux écrans larges', () => {
   assert.match(homeContrastHtml, /id="titre-accueil"[^>]*>UN PEUPLE ALIGNÉ<br>POUR L’IMPACT<br><span>DU ROYAUME<\/span>/);
-  assert.match(homeContrastHtml, /data-sde-original-image="\/vitrine\/maquettes\/citadelle-celeste-sde\.png"/);
+  assert.match(homeContrastHtml, /data-sde-original-image="\/vitrine\/maquettes\/citadelle-celeste-sde\.webp"/);
   assert.match(homeContrastCss, /@media\s*\(min-width:\s*721px\)\s*\{[^{}]*#titre-accueil[^{}]*::before\s*\{/);
 });

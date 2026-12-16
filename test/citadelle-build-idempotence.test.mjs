@@ -84,7 +84,7 @@ test('Carte TPA — conserver la photo approuvée et cacher le bouton dessiné',
  const css=readFileSync('public/vitrine/sde-maquettes-integrales.css','utf8');
  const rule=css.match(/html\[data-sde-citadel-integral\] body\.sde-pixel-citadel main#contenu \.sde-pixel-feature-event::after\{[^}]+\}/)?.[0];
  assert.ok(rule,'L’illustration originale de la carte TPA doit rester identifiée');
- assert.ok(rule.includes('/vitrine/maquettes/citadelle-celeste-sde.png'),
+ assert.ok(rule.includes('/vitrine/maquettes/citadelle-celeste-sde.webp'),
    'La photo de la maquette originale doit rester dans la carte');
  assert.ok(rule.includes('mask-image:linear-gradient(to bottom'),
    'Le faux bouton pré-dessiné doit être masqué en bas, sans changer la photo');

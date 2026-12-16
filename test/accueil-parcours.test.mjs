@@ -125,7 +125,7 @@ test('Accueil : ALEPH 12 est affiché près de la TPA, sans annoncer un agenda v
  try{
   const d=dom.window.document, aleph=d.querySelector('.sde-featured-dates #aleph-12-accueil');
   assert.ok(aleph?.previousElementSibling?.classList.contains('sde-pixel-feature-event'));
-  assert.ok(aleph.querySelector('a[href="/aleph-12"]'));
+  assert.ok(aleph.querySelector('a[href="/alpha-12"]'));
   assert.ok(aleph.querySelector('img[src="/vitrine/photos/aleph-12-logo.webp"]'));
   const programmes=new JSDOM(readFileSync('public/vitrine/programmes.html','utf8'));
   try{
@@ -161,4 +161,17 @@ test('Citadelle : un seul rendez-vous mobile, passage à ALEPH, et retour à la 
   assert.equal(slot.children.length,0);
   assert.equal(aleph.hidden,true);
  }finally{dom.window.close();}
+});
+
+test('Accueil : après la TPA, la carte Alpha 12 reprend la mention « Prochain événement »',()=>{
+  const dom=new JSDOM(readFileSync('public/vitrine/portail.html','utf8'),{runScripts:'outside-only',pretendToBeVisual:true});
+  const w=dom.window,d=w.document;
+  w.matchMedia=()=>({matches:false,addEventListener(){}});
+  const tpa=d.querySelector('.sde-pixel-feature-event');
+  tpa.dataset.homeEventEnd='2020-01-01T00:00:00Z';
+  w.eval(readFileSync('public/vitrine/sde-home-spotlight.js','utf8'));
+  const alpha=d.getElementById('aleph-12-accueil');
+  assert.equal(tpa.hidden,true);
+  assert.equal(alpha.querySelector('[data-sde-next-eyebrow]').hidden,false);
+  dom.window.close();
 });

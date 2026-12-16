@@ -47,7 +47,7 @@ html body.sde-tableau .sde-2027-workspace-links a:nth-child(even){background:lin
 html body.sde-tableau .sde-2027-workspace-links a>span{font-size:1.45rem;line-height:1;color:#efd080!important;-webkit-text-fill-color:#efd080!important}
 html body.sde-tableau .sde-2027-workspace-links a strong{font-size:.71rem;line-height:1.3}
 html body.sde-tableau .sde-2027-workspace-links a:is(:hover,:focus-visible){border-color:#ffdd83;background:#1c4838!important}
-html body.sde-tableau .sde-2027-workspace-member .sde-2027-workspace-hero{background:linear-gradient(90deg,#292046e0,#1a2638c0),url("/vitrine/maquettes/citadelle-celeste-sde.png") 70% 45% / 380% auto no-repeat}
+html body.sde-tableau .sde-2027-workspace-member .sde-2027-workspace-hero{background:linear-gradient(90deg,#292046e0,#1a2638c0),url("/vitrine/maquettes/citadelle-celeste-sde.webp") 70% 45% / 380% auto no-repeat}
 html body.sde-tableau .sde-2027-workspace-admin .sde-2027-workspace-hero{background:linear-gradient(110deg,#092138db,#143a35)}
 html body.sde-tableau .sde-dash-metrics article{min-width:0!important}
 html body.sde-tableau .sde-dash-metrics strong{font-variant-numeric:tabular-nums!important}

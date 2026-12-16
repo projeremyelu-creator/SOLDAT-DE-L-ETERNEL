@@ -29,3 +29,5 @@
 #rejoindre .sde-flow-choices .sde-flow-card h3,#rejoindre .sde-flow-choices .sde-flow-card .sde-flow-link:is(:link,:visited){color:#14243b!important}
 #rejoindre .sde-flow-choices .sde-flow-card p{color:#465568!important}
 #rejoindre .sde-flow-choices .sde-flow-card .sde-flow-index{color:#714a21!important}
+/* Calendrier : les titres des cartes « Événements à la une » héritaient de la couleur sombre des sections du shell. */
+html body .hub-section .sde-flow-events .sde-flow-card h3,html body .sde-flow-featured .sde-flow-events .sde-flow-card h3{color:var(--flow-encre,#fff9ee)!important;-webkit-text-fill-color:var(--flow-encre,#fff9ee)!important}

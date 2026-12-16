@@ -848,7 +848,7 @@ try{
     const insuffisants=ratios.filter(x=>x.ratio===null||x.ratio<4.5);
     if(ratios.length<5||insuffisants.length)
      issue(c.name,'contraste des cartes de l’accueil inférieur à 4,5:1 : '+JSON.stringify(insuffisants.slice(0,4)),true);
-    if(c.width<=860&&(!(String(row.heroBgMobile||'').includes('citadelle-celeste-sde.png')||String(row.heroInlineSource||'').includes('citadelle-celeste-sde.png'))||String(row.heroBgMobile||'').includes('hero-sde-1280.webp')))
+    if(c.width<=860&&(!(String(row.heroBgMobile||'').includes('citadelle-celeste-sde.webp')||String(row.heroInlineSource||'').includes('citadelle-celeste-sde.webp'))||String(row.heroBgMobile||'').includes('hero-sde-1280.webp')))
      issue(c.name,'la référence Citadelle PNG originale doit être visible sans charger une ancienne photographie d’album : '+row.heroBgMobile,true);
     if(row.legacyHeroPanelsVisible?.length)issue(c.name,'Anciens panneaux encore superposés au hero Citadelle : '+row.legacyHeroPanelsVisible.join(','),true);
     if(c.width<=860&&row.posterImageSource!==null)

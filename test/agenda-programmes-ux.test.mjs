@@ -24,7 +24,7 @@ test('Agenda public : cartes, titres et filtres conservés',()=>{
   assert.ok(agenda.querySelector('a[href="#infire"]'));
   assert.ok(doc.querySelector('#infire a[href="/album-infire"]'));
   assert.deepEqual([...cards[1].querySelectorAll('time')].map(t=>t.dateTime),['2027-01-04','2027-01-15']);
-  assert.equal(cards[1].querySelector('a').getAttribute('href'),'/aleph-12');
+  assert.equal(cards[1].querySelector('a').getAttribute('href'),'/alpha-12');
 });
 
 test('Agenda public : mêmes classes sur toutes les cartes, styles locaux',()=>{
@@ -93,4 +93,19 @@ test('Agenda : la liste dynamique garde les dates officielles, les filtres et le
     assert.equal(cards[2].hidden,false);
     assert.ok(d.querySelector('#infire a[href="/album-infire"]'));
   }finally{w.close();}
+});
+
+test('Alpha 12 : horaires publics validés et accès par le secrétariat',()=>{
+  const page=new JSDOM(readFileSync('public/vitrine/alpha-12.html','utf8')).window.document;
+  const schedule=page.querySelector('ul[aria-labelledby="horaires-alpha-12"]');
+  assert.ok(schedule);
+  assert.deepEqual([...schedule.querySelectorAll('time')].map(t=>t.dateTime),['04:30','05:30','20:00','21:30']);
+  const [morning,evening]=[...schedule.children].map(li=>li.textContent);
+  assert.match(morning,/9 matinales.*du 5 au 8 et du 11 au 15 janvier/);
+  assert.match(evening,/10 soirées.*du 4 au 8 et du 11 au 15 janvier/);
+  assert.match(schedule.nextElementSibling.textContent,/Abidjan.*Pas de rencontre en ligne les 9 et 10 janvier/);
+  const cta=page.querySelector('main .pg-actions a');
+  assert.equal(cta.getAttribute('href'),'/contact?objet=Alpha%2012#rejoindre');
+  assert.ok(!page.querySelector('main a[href*="meet.google.com"]'),'aucun lien de réunion publié');
+  assert.ok(page.querySelector('main img[src="/vitrine/photos/alpha-12-logo.webp"]'));
 });

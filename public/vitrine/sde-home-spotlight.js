@@ -19,6 +19,9 @@
    if(item!==next&&item.card.parentElement===slot)item.anchor.after(item.card);
   }
   if(next&&next.card.parentElement!==slot)slot.append(next.card);
+  // Après la date d’un rendez-vous, la carte suivante reprend la mention « Prochain événement ».
+  const premier=cards.filter(({card})=>!card.hidden).sort((a,b)=>a.end-b.end)[0];
+  for(const {card} of cards)for(const e of card.querySelectorAll("[data-sde-next-eyebrow]"))e.hidden=card!==premier?.card;
  }
  positionner();
  mobile.addEventListener("change",positionner);
