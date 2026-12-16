@@ -182,7 +182,7 @@
       // Conserver la carte éditoriale de la TPA, avec son affiche et ses détails.
       const upcoming=all.filter(e=>e&&e.id!=="infire-2026"
         && !/Traversée Prophétique Annuelle|\bTPA\s*2026\b/i.test(String(e.titre||""))
-        && !(alephOfficiel?.isConnected && /\bALEPH\s*12\b/i.test(String(e.titre||"")))
+        && !(alephOfficiel?.isConnected && /\b(?:ALEPH|ALPHA)\s*12\b/i.test(String(e.titre||"")))
         && /^\d{4}-\d{2}-\d{2}$/.test(String(e.date||""))
         && e.date>=jourAbidjan)
         .sort((a,b)=>(a.date+String(a.heure||"")).localeCompare(b.date+String(b.heure||"")))

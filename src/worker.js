@@ -1008,7 +1008,7 @@ async function apiEngager(req, env, ctx) {
   if (objet === "Devenir membre") {
     if (!tel || !email || !ville || !pole || !programme || !motivation) return erreur("champ_manquant", "Pour adhérer, renseignez téléphone, e-mail, ville, pôle, programme et motivation.");
     if (!["Réveil, évangélisation & missions", "Impact social & humanitaire", "Logistique & organisation", "Communication, médias & digital", "Formation & développement intégral"].includes(pole)) return erreur("pole_invalide", "Choisissez un pôle proposé.");
-    if (!["Traversée Prophétique Mensuelle", "IN FIRE", "Soldiers Academy", "Holy Talk & Holy Day", "Missions & actions solidaires", "Holy Brunch", "ALEPH 12"].includes(programme)) return erreur("programme_invalide", "Choisissez un programme proposé.");
+    if (!["Traversée Prophétique Mensuelle", "IN FIRE", "Soldiers Academy", "Holy Talk & Holy Day", "Missions & actions solidaires", "Holy Brunch", "Alpha 12", "ALEPH 12"].includes(programme)) return erreur("programme_invalide", "Choisissez un programme proposé.");
   }
   const ipPublic = "engagement:" + ipDe(req);
   if (await bloque(env, ipPublic, 30)) return erreur("rate_limited", "Trop de demandes récentes. Réessayez plus tard.", 429);
@@ -1821,6 +1821,9 @@ async function traiter(req, env, ctx) {
           location:url.origin+"/mon-espace/enseignants",
           "cache-control":"private, no-store","x-robots-tag":"noindex, nofollow"
         }});
+      // ALEPH 12 s’appelle désormais Alpha 12 : l’ancienne adresse reste valable.
+      if (p === "/aleph-12" && (req.method === "GET" || req.method === "HEAD"))
+        return new Response(null, {status:301, headers:{location:url.origin+"/alpha-12"+url.search, "cache-control":"public, max-age=300"}});
       // Alias lisible pour l'onglet « Plus » : une adresse canonique unique.
       if (p === "/plus" && (req.method === "GET" || req.method === "HEAD"))
         return new Response(null, {status:301, headers:{location:url.origin+"/rubriques"+url.search, "cache-control":"public, max-age=300"}});
@@ -1829,7 +1832,7 @@ async function traiter(req, env, ctx) {
         "/boutique": "/vitrine/boutique.html",
         "/mouvement": "/vitrine/mouvement.html",
         "/programmes": "/vitrine/programmes.html",
-        "/aleph-12": "/vitrine/aleph-12.html",
+        "/alpha-12": "/vitrine/alpha-12.html",
         "/academy": "/vitrine/academy.html",
         "/academy-programme-24": "/vitrine/academy-programme-24.html",
         "/verifier-attestation": "/vitrine/verifier-attestation.html",

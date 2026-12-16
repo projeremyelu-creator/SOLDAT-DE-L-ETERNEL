@@ -82,7 +82,7 @@
  if(search){
   const links=[
    ['Le Mouvement','/mouvement','Vision histoire leadership organisation'],
-   ['Programmes SDE','/programmes','IN FIRE TPA ALEPH 12 Holy Talk Holy Day Holy Brunch'],
+   ['Programmes SDE','/programmes','IN FIRE TPA Alpha 12 Alpha 12 Holy Talk Holy Day Holy Brunch'],
    ['Soutenir le mouvement','/soutenir','Orange MTN Moov dons projets'],
    ['Missions et projets','/missions','Actions projets médiathèque IN FIRE'],
    ['Transparence','/transparence','Dons budget gouvernance'],

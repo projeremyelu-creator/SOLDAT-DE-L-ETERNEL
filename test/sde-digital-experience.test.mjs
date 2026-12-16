@@ -10,7 +10,9 @@ test('Accueil : cinq emblèmes officiels et liens directs fonctionnels',()=>{
  const pages=['pole-reveil','pole-social','pole-logistique','pole-medias','pole-formation'];
  for(let i=1;i<=5;i++){
   assert.ok(existsSync(`public/vitrine/illus/pole-${i}.webp`),`emblème du pôle ${i}`);
-  assert.match(html,new RegExp(`/vitrine/illus/pole-${i}\\.webp`));
+  // L’accueil charge une version allégée (320 px) de l’emblème officiel.
+  assert.ok(existsSync(`public/vitrine/illus/pole-${i}-320.webp`),`emblème allégé du pôle ${i}`);
+  assert.match(html,new RegExp(`/vitrine/illus/pole-${i}-320\\.webp`));
   assert.ok(html.includes(`href="/${pages[i-1]}"`),`lien direct ${pages[i-1]}`);
  }
  assert.equal((html.match(/class="sde-pole-officiel-lien"/g)||[]).length,5);

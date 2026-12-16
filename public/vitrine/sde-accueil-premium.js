@@ -79,7 +79,7 @@
     if (finAleph && finAleph < jour) aleph.hidden = true;
     var liste = publics.filter(function (e) {
       /* Une seule fiche par programme : l’événement public qui reprend le programme phare est écarté. */
-      if (aleph && !aleph.hidden && /\bALEPH\s*12\b/i.test(e.titre)) return false;
+      if (aleph && !aleph.hidden && /\b(?:ALEPH|ALPHA)\s*12\b/i.test(e.titre)) return false;
       return !(phare && phare.titreCourt && e.titre.toLowerCase().indexOf(phare.titreCourt.toLowerCase()) !== -1);
     });
     if (phare && Date.parse(phare.debut) > Date.now()) {

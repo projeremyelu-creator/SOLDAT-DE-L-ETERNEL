@@ -117,7 +117,7 @@ try {
         const spotlight=page.locator('#sde-home-spotlight article');
         assert.equal(await spotlight.count(),viewport.width<=720?1:0);
         if(viewport.width<=720)assert.match(await spotlight.innerText(),/TPA 2026/);
-        assert.equal(await page.locator('[data-sde-original-image]').first().getAttribute('data-sde-original-image'),'/vitrine/maquettes/citadelle-celeste-sde.png');
+        assert.equal(await page.locator('[data-sde-original-image]').first().getAttribute('data-sde-original-image'),'/vitrine/maquettes/citadelle-celeste-sde.webp');
       }
       if(c.id==='temple'){
         assert.equal(await page.locator('.sde-section-jumps a:visible').count(),4);

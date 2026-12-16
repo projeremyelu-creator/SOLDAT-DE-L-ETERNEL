@@ -885,7 +885,7 @@ html body.sde-pixel-citadel .ap-main{background:#f8f3e9!important}
 html body.sde-unifie.sde-premium-home.sde-2027-reference.sde-citadelle-live.sde-pixel-citadel .ap-hero{background:#071a2c!important;min-height:525px!important;padding:24px 22px 112px!important;isolation:isolate!important;overflow:hidden!important}
 html body.sde-pixel-citadel .ap-hero::after{display:none!important;content:none!important}
 html body.sde-pixel-citadel .ap-hero::before{inset:0!important;content:""!important;display:block!important;background:linear-gradient(90deg,#071a2cc7 0%,#071a2c48 62%,transparent)!important;z-index:0!important}
-html body.sde-unifie.sde-premium-home.sde-2027-reference.sde-citadelle-live.sde-pixel-citadel .ap-hero .ap-hero-bg{position:absolute!important;inset:0!important;z-index:-1!important;opacity:1!important;background:url("/vitrine/maquettes/citadelle-celeste-sde.png") 65% 19% / 294% auto no-repeat!important;filter:none!important;transform:none!important}
+html body.sde-unifie.sde-premium-home.sde-2027-reference.sde-citadelle-live.sde-pixel-citadel .ap-hero .ap-hero-bg{position:absolute!important;inset:0!important;z-index:-1!important;opacity:1!important;background:url("/vitrine/maquettes/citadelle-celeste-sde.webp") 65% 19% / 294% auto no-repeat!important;filter:none!important;transform:none!important}
 html body.sde-pixel-citadel .ap-hero-inner{display:flex!important;align-items:center!important;min-height:380px!important;max-width:1200px!important;padding:0!important;margin:auto!important}
 html body.sde-pixel-citadel .ap-hero-copy{width:min(680px,65%)!important;max-width:680px!important;padding:15px 0!important;text-align:center!important;margin:0!important}
 html body.sde-pixel-citadel .ap-hero-copy :is(.ap-eyebrow,.sde-vision-wordmark,.sde-ref-foundation,.ap-verset,.ap-devise,.sde-citadel-film){display:none!important}
@@ -1038,7 +1038,7 @@ html[data-sde-citadel-integral] body.sde-unifie.sde-premium-home.sde-2027-refere
  inset:0!important;
  width:100%!important;height:100%!important;
  opacity:1!important;transform:none!important;filter:none!important;
- background:url("/vitrine/maquettes/citadelle-celeste-sde.png") 65% 19% / 294% auto no-repeat!important;
+ background:url("/vitrine/maquettes/citadelle-celeste-sde.webp") 65% 19% / 294% auto no-repeat!important;
  pointer-events:none!important;
 }
 @media(max-width:720px){
@@ -1073,7 +1073,7 @@ html[data-sde-citadel-integral] body.sde-premium-home.sde-2027-reference.sde-pix
   width:100%!important;height:100%!important;
   background-image:
      linear-gradient(90deg,rgba(7,23,39,.56) 0%,rgba(7,23,39,.21) 52%,rgba(7,23,39,.10) 100%),
-     url("/vitrine/maquettes/citadelle-celeste-sde.png")!important;
+     url("/vitrine/maquettes/citadelle-celeste-sde.webp")!important;
   background-size:cover,294% auto!important;
   background-position:center,65% 19%!important;
   background-repeat:no-repeat!important;
@@ -1148,7 +1148,7 @@ html[data-sde-citadel-integral] body.sde-premium-home.sde-2027-reference.sde-pix
   min-height:425px!important;padding:0 14px 34px!important;
  }
  html[data-sde-citadel-integral] body.sde-premium-home.sde-2027-reference.sde-pixel-citadel main#contenu section#accueil.ap-hero .sde-pixel-city-layer{
-  background-image:linear-gradient(180deg,#061a2b9c,#061a2b55 60%,#061a2bce),url("/vitrine/maquettes/citadelle-celeste-sde.png")!important;
+  background-image:linear-gradient(180deg,#061a2b9c,#061a2b55 60%,#061a2bce),url("/vitrine/maquettes/citadelle-celeste-sde.webp")!important;
   background-size:cover,510% auto!important;background-position:center,55% 13%!important;
  }
  html[data-sde-citadel-integral] body.sde-premium-home.sde-2027-reference.sde-pixel-citadel main#contenu section#accueil.ap-hero .ap-hero-inner{
@@ -1184,7 +1184,7 @@ html[data-sde-citadel-integral] body.sde-pixel-citadel main#contenu .sde-pixel-p
 }
 html[data-sde-citadel-integral] body.sde-pixel-citadel main#contenu .sde-pixel-feature-event::after{
   content:""!important;
-  background-image:linear-gradient(90deg,#fff9ed 0%,rgba(255,249,237,0) 26%),url("/vitrine/maquettes/citadelle-celeste-sde.png")!important;
+  background-image:linear-gradient(90deg,#fff9ed 0%,rgba(255,249,237,0) 26%),url("/vitrine/maquettes/citadelle-celeste-sde.webp")!important;
   background-size:cover,auto 665%!important;
   background-position:center,50% 57%!important;
   background-repeat:no-repeat!important;

@@ -24,7 +24,7 @@ test('Agenda public : cartes, titres et filtres conservés',()=>{
   assert.ok(agenda.querySelector('a[href="#infire"]'));
   assert.ok(doc.querySelector('#infire a[href="/album-infire"]'));
   assert.deepEqual([...cards[1].querySelectorAll('time')].map(t=>t.dateTime),['2027-01-04','2027-01-15']);
-  assert.equal(cards[1].querySelector('a').getAttribute('href'),'/aleph-12');
+  assert.equal(cards[1].querySelector('a').getAttribute('href'),'/alpha-12');
 });
 
 test('Agenda public : mêmes classes sur toutes les cartes, styles locaux',()=>{

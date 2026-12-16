@@ -59,7 +59,7 @@ test("Le formulaire de contact sélectionne la TPA et enregistre une demande dan
   const aide=w.document.querySelector("#f-tpa-aide");
   assert.equal(select.value,objet);
   assert.equal(aide.hidden,false);
-  select.value="ALEPH 12";
+  select.value="Alpha 12";
   select.dispatchEvent(new w.Event("change"));
   assert.equal(aide.hidden,true);
   select.value=objet;
@@ -85,28 +85,38 @@ test("La bannière ne propose plus une ancienne conférence après décembre 202
   assert.match(jsx,/href="\/programmes#tpa-2026"/);
 });
 
-test("ALEPH 12 : fiche publique atteignable depuis l’accueil et l’agenda, sans horaire non confirmé",async()=>{
+test("Alpha 12 : fiche publique atteignable depuis l’accueil et l’agenda, avec les seuls horaires confirmés",async()=>{
   const accueil=new JSDOM(read("public/vitrine/portail.html")).window;
   const agenda=new JSDOM(read("public/vitrine/programmes.html")).window;
-  assert.ok(accueil.document.querySelector('#programmes-accueil a[href="/aleph-12"]'));
-  assert.ok(agenda.document.querySelector('#agenda #aleph-12-agenda a[href="/aleph-12"]'));
+  assert.ok(accueil.document.querySelector('#programmes-accueil a[href="/alpha-12"]'));
+  assert.ok(agenda.document.querySelector('#agenda #aleph-12-agenda a[href="/alpha-12"]'));
   const {default:worker}=await import("../src/worker.js");
   const env={ASSETS:{fetch:async req=>{
-    assert.equal(new URL(req.url).pathname,"/vitrine/aleph-12.html");
-    return new Response(req.method==="HEAD"?null:read("public/vitrine/aleph-12.html"),{headers:{"content-type":"text/html"}});
+    assert.equal(new URL(req.url).pathname,"/vitrine/alpha-12.html");
+    return new Response(req.method==="HEAD"?null:read("public/vitrine/alpha-12.html"),{headers:{"content-type":"text/html"}});
   }}};
   for (const method of ["GET","HEAD"]){
-    const response=await worker.fetch(new Request("https://mouvement-sde.org/aleph-12",{method}),env,{waitUntil(){}});
+    const response=await worker.fetch(new Request("https://mouvement-sde.org/alpha-12",{method}),env,{waitUntil(){}});
     assert.equal(response.status,200);
     if(method==="HEAD"){assert.equal(await response.text(),"");continue;}
     const fiche=new JSDOM(await response.text()).window;
     const document=fiche.document;
-    assert.match(document.querySelector("h1").textContent,/ALEPH 12 : La Présence de Dieu/);
+    assert.match(document.querySelector("h1").textContent,/Alpha 12 : La Présence de Dieu/);
     assert.deepEqual([...document.querySelectorAll("main time")].map(el=>el.dateTime),["2027-01-04","2027-01-15"]);
-    assert.doesNotMatch(document.querySelector("main").textContent,/\d{1,2}\s*[h:]\s*\d{2}|meet\.google\.com/i);
+    const texte=document.querySelector("main").textContent;
+    assert.doesNotMatch(texte,/meet\.google\.com/i);
+    assert.deepEqual([...texte.matchAll(/\d{1,2}\s*h\s*GMT/g)].map(m=>m[0]),["15 h GMT","20 h GMT"]);
     const contact=document.querySelector('main a[href^="/contact"]');
-    assert.equal(new URL(contact.href,"https://mouvement-sde.org").searchParams.get("objet"),"ALEPH 12");
+    assert.equal(new URL(contact.href,"https://mouvement-sde.org").searchParams.get("objet"),"Alpha 12");
     fiche.close();
   }
   accueil.close();agenda.close();
+});
+
+test("Alpha 12 : l’ancienne adresse /aleph-12 renvoie vers /alpha-12",async()=>{
+  const {default:worker}=await import("../src/worker.js");
+  const env={ASSETS:{fetch:async()=>{throw new Error("aucun asset attendu");}}};
+  const response=await worker.fetch(new Request("https://mouvement-sde.org/aleph-12?src=wa"),env,{waitUntil(){}});
+  assert.equal(response.status,301);
+  assert.equal(response.headers.get("location"),"https://mouvement-sde.org/alpha-12?src=wa");
 });
