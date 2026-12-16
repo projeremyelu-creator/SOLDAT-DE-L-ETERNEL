@@ -102,10 +102,11 @@ test("Alpha 12 : fiche publique atteignable depuis l’accueil et l’agenda, av
     const fiche=new JSDOM(await response.text()).window;
     const document=fiche.document;
     assert.match(document.querySelector("h1").textContent,/Alpha 12 : La Présence de Dieu/);
-    assert.deepEqual([...document.querySelectorAll("main time")].map(el=>el.dateTime),["2027-01-04","2027-01-15"]);
+    assert.deepEqual([...document.querySelectorAll("main .sde-intro time")].map(el=>el.dateTime),["2027-01-04","2027-01-15"]);
     const texte=document.querySelector("main").textContent;
     assert.doesNotMatch(texte,/meet\.google\.com/i);
-    assert.deepEqual([...texte.matchAll(/\d{1,2}\s*h\s*GMT/g)].map(m=>m[0]),["15 h GMT","20 h GMT"]);
+    assert.deepEqual([...texte.matchAll(/\d{1,2}\s*h\s*GMT/g)].map(m=>m[0]),["15 h GMT"]);
+    assert.deepEqual([...document.querySelectorAll('main ul[aria-labelledby="horaires-alpha-12"] time')].map(el=>el.dateTime),["04:30","05:30","20:00","21:30"]);
     const contact=document.querySelector('main a[href^="/contact"]');
     assert.equal(new URL(contact.href,"https://mouvement-sde.org").searchParams.get("objet"),"Alpha 12");
     fiche.close();
