@@ -14,7 +14,7 @@ test("Carte réelle : missions géographiques conservées, accueil fidèle à la
  const a=new JSDOM(home).window.document;
  const b=new JSDOM(missions).window.document;
  assert.equal(a.querySelectorAll("[data-sde-real-map]").length,0,"la carte ne masque plus les trois expressions de la page d'accueil");
- assert.ok(a.querySelector('a.sde-2027-pillar-link[href="/missions-humanitaires"]'),"navigation directe vers la vraie carte");
+ assert.ok(a.querySelector('a[href="/missions-humanitaires"]'),"navigation directe vers la vraie carte (menu de l’accueil refait)");
  assert.ok(!a.querySelector('script[src*="sde-cartes-reelles.js"]'),"aucune requête cartographique au chargement de l'accueil");
  const map=b.querySelector("[data-sde-real-map]");
  assert.ok(map);

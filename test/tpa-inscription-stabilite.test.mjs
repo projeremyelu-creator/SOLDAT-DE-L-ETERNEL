@@ -6,90 +6,67 @@ import {JSDOM} from "jsdom";
 const read=path=>readFileSync(path,"utf8");
 const objet="Traversée Prophétique Annuelle — TPA 2026";
 const invitation="/contact?objet="+encodeURIComponent(objet)+"#rejoindre";
-
-test("Premier affichage : la structure TPA précède React sur la page Programmes, et l’accueil porte la fiche centrale",()=>{
-  for(const page of ["programmes"]){
-    const dom=new JSDOM(read("public/vitrine/"+page+".html"));
-    const root=dom.window.document.getElementById("sde-event-root");
-    assert.ok(root,page+" a un bandeau");
-    assert.ok(root.querySelector(".event-bar-inner.upcoming"),page+" a déjà le conteneur final");
-    assert.ok(root.querySelector('.event-clock time[datetime="2026-12-18T20:00:00Z"]'),"date statique avant JS");
-    assert.doesNotMatch(root.querySelector(".event-clock").textContent,/--/);
-    assert.ok(root.querySelector('a[href="/programmes#tpa-2026"]'));
-    assert.doesNotMatch(root.textContent,/IN FIRE 2026/);
-    dom.window.close();
-  }
-  const accueil=new JSDOM(read("public/vitrine/portail.html")).window.document;
-  assert.ok(accueil.querySelector("#prochain-rendez-vous time[datetime='2026-12-18T20:00:00+00:00']"),"accueil : fiche TPA statique avant JavaScript");
-  assert.ok(accueil.querySelector('.sde-shell-event a[href="/programmes#tpa-2026"]'));
-  assert.doesNotMatch(accueil.querySelector("main").textContent,/IN FIRE 2026/);
-  const js=read("public/vitrine/portail-unifie.js");
-  assert.match(js,/if\(bandeau\.querySelector\("\.event-bar-inner"\)\)return/);
+import {documentDe,pageBraises,rassemblement} from "./helpers/braises.mjs";
+test("Premier affichage : la date TPA est présente avant JavaScript sur Programmes et sur l'accueil",()=>{
+  const programmes=documentDe("programmes.html");
+  const fiche=programmes.getElementById("tpa-2026");
+  assert.ok(fiche.querySelector('time[datetime="2026-12-18T20:00:00+00:00"]'),"date statique avant JS");
+  assert.doesNotMatch(fiche.querySelector("time").textContent,/--/);
+  assert.ok(fiche.querySelector('[data-b-participer="tpa-2026"]'));
+  const accueil=documentDe("portail.html");
+  assert.ok(accueil.querySelector("#rassemblements time[datetime='2026-12-18T20:00:00+00:00']"),"accueil : date TPA statique avant JavaScript");
+  assert.ok(accueil.querySelector('#rassemblements a[href="/programmes#tpa-2026"]'));
+  assert.ok(accueil.querySelector("[data-b-bandeau]").hidden,"aucun bandeau provisoire avant confirmation");
 });
-
-test("La TPA présente une inscription préremplie sans fausse promesse de réservation",()=>{
-  const agenda=new JSDOM(read("public/vitrine/programmes.html")).window.document;
-  const home=new JSDOM(read("public/vitrine/portail.html")).window.document;
-  assert.equal(agenda.querySelector("#tpa-2026 .rdv-actions a[href*='objet=']")?.getAttribute("href"),invitation);
-  assert.equal(agenda.querySelector("#tpa-affiche .sde-tpa-inscription")?.getAttribute("href"),invitation);
-  assert.ok(home.querySelector('a[href*="objet="]'));
-  const html=read("public/vitrine/rejoindre.html");
-  const contact=new JSDOM(html).window.document;
-  assert.ok([...contact.querySelectorAll("#f-objet option")].some(x=>x.textContent===objet));
+test("La TPA présente une inscription directe, confirmée immédiatement, sans fausse promesse",async()=>{
+  const p=await pageBraises("programmes.html",{evenements:[rassemblement({id:"tpa-2026",titre:"Traversée Prophétique Annuelle 2099",lienEnLigne:""})]});
+  try{
+    p.d.querySelector('#tpa-2026 [data-b-participer="tpa-2026"]').click();
+    await new Promise(r=>setTimeout(r,20));
+    const dlg=p.d.getElementById("b-dialogue-participer");
+    assert.ok(dlg.hasAttribute("open"));
+    assert.equal(dlg.querySelector("[data-b-dlg-titre]").textContent,"Traversée Prophétique Annuelle 2099");
+    dlg.querySelector("#p-nom").value="Participant Démonstration";dlg.querySelector("#p-tel").value="+225 07 00 11 22 33";
+    dlg.querySelector("form").dispatchEvent(new p.w.Event("submit",{bubbles:true,cancelable:true}));
+    await new Promise(r=>setTimeout(r,20));
+    assert.equal(p.envois[0].url,"/api/engager");
+    assert.match(p.envois[0].corps.objet,/^Inscription — Traversée Prophétique Annuelle 2099$/);
+    const conf=dlg.querySelector("[data-b-confirmation]");
+    assert.equal(conf.hidden,false);
+    assert.match(conf.textContent,/Le lien de la réunion est publié dans le groupe WhatsApp/,"sans lien Meet configuré, la confirmation le dit honnêtement");
+    assert.ok(conf.querySelector('a[href="https://chat.whatsapp.com/test"]'));
+    assert.ok(conf.querySelector('a[download$=".ics"]'),"ajout au calendrier");
+    assert.doesNotMatch(p.d.body.textContent,/ne vaut pas confirmation/);
+  }finally{p.fermer();}
 });
-
-test("Le formulaire de contact sélectionne la TPA et enregistre une demande dans l'API existante",async()=>{
-  const dom=new JSDOM(read("public/vitrine/rejoindre.html"),{
-    url:"https://mouvement-sde.org"+invitation,
-    runScripts:"outside-only",pretendToBeVisual:true
-  });
-  const {window:w}=dom;
-  let demande=null;
-  w.fetch=async (path,opts={})=>{
-    if(path==="/api/engager"){
-      demande=JSON.parse(opts.body);
-      return {ok:true,json:async()=>({ok:true})};
-    }
-    return {ok:false,json:async()=>({})};
-  };
-  w.eval(read("public/vitrine/subpage.js"));
-  w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
-  const form=w.document.getElementById("form-rejoindre");
-  const select=form.querySelector("#f-objet");
-  const aide=w.document.querySelector("#f-tpa-aide");
-  assert.equal(select.value,objet);
-  assert.equal(aide.hidden,false);
-  select.value="ALEPH 12";
-  select.dispatchEvent(new w.Event("change"));
-  assert.equal(aide.hidden,true);
-  select.value=objet;
-  select.dispatchEvent(new w.Event("change"));
-  assert.equal(aide.hidden,false);
-  form.querySelector('[name="nom"]').value="Participant Démonstration";
-  form.querySelector('[name="tel"]').value="+2250700112233";
-  form.querySelector('[name="ville"]').value="Abidjan";
-  form.querySelector('[name="accord"]').checked=true;
-  form.dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));
-  await new Promise(resolve=>setTimeout(resolve,20));
-  assert.equal(demande?.objet,objet);
-  assert.equal(demande?.nom,"Participant Démonstration");
-  assert.ok(w.document.getElementById("envoi-titre").textContent.includes("transmise"));
-  assert.match(w.document.getElementById("envoi-msg").textContent,/attendez la réponse du secrétariat/);
-  dom.window.close();
+test("Le formulaire de contact reconnaît une demande liée à la TPA et l'enregistre dans l'API existante",async()=>{
+  const p=await pageBraises("contact.html",{url:"https://mouvement-sde.org"+invitation});
+  try{
+    const form=p.d.getElementById("contact");
+    assert.equal(form.querySelector("#c-objet").value,"Participer à un rassemblement");
+    assert.match(form.querySelector("#c-msg").value,/Traversée Prophétique Annuelle — TPA 2026/);
+    form.querySelector('[name="nom"]').value="Participant Démonstration";
+    form.querySelector('[name="tel"]').value="+2250700112233";
+    form.dispatchEvent(new p.w.Event("submit",{bubbles:true,cancelable:true}));
+    await new Promise(r=>setTimeout(r,20));
+    assert.equal(p.envois[0]?.url,"/api/engager");
+    assert.equal(p.envois[0].corps.objet,"Participer à un rassemblement");
+    assert.equal(p.envois[0].corps.nom,"Participant Démonstration");
+    assert.equal(p.d.getElementById("contact-confirmation").hidden,false);
+  }finally{p.fermer();}
 });
-
 test("La bannière ne propose plus une ancienne conférence après décembre 2026",()=>{
   const jsx=read("frontend/experience.jsx");
   assert.match(jsx,/infire\.phase==='finished'&&tpa\.phase==='hidden'/);
   assert.match(jsx,/Retrouvez nos prochains rendez-vous et formations/);
   assert.match(jsx,/href="\/programmes#tpa-2026"/);
 });
-
 test("ALEPH 12 : fiche publique atteignable depuis l’accueil et l’agenda, sans horaire non confirmé",async()=>{
   const accueil=new JSDOM(read("public/vitrine/portail.html")).window;
   const agenda=new JSDOM(read("public/vitrine/programmes.html")).window;
-  assert.ok(accueil.document.querySelector('#programmes-accueil a[href="/aleph-12"]'));
-  assert.ok(agenda.document.querySelector('#agenda #aleph-12-agenda a[href="/aleph-12"]'));
+  assert.ok(accueil.document.querySelector('#rassemblements a[href="/aleph-12"]'));
+  assert.ok(agenda.document.querySelector('#alpha-12 a[href="/aleph-12"]'));
+  assert.ok(!/\d{1,2}h\d{2}/.test(agenda.document.getElementById("alpha-12").textContent),"aucun horaire non confirmé pour Alpha 12");
   const {default:worker}=await import("../src/worker.js");
   const env={ASSETS:{fetch:async req=>{
     assert.equal(new URL(req.url).pathname,"/vitrine/aleph-12.html");

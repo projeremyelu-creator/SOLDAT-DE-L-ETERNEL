@@ -4,14 +4,13 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const read=p=>readFileSync(p,'utf8');
 const normaliserFinsDeLigne=texte=>texte.replace(/\r\n/g,'\n');
-
+import {estBraises} from './helpers/braises.mjs';
 test('Le CSS commun reste strictement identique au style de la vitrine après les pôles détaillés',()=>{
   const document=new JSDOM(read('public/vitrine/index.html')).window.document;
   // JSDOM normalise les fins de ligne de la balise <style>. La comparaison
   // reste ainsi stricte sur le CSS, quel que soit le système hôte.
   assert.equal(normaliserFinsDeLigne(read('public/vitrine/mpa-base.css')),normaliserFinsDeLigne(document.querySelector('style')?.textContent));
 });
-
 test('Le fond du pied de page n’hérite plus du sélecteur ID transparent',()=>{
   const css=read('public/vitrine/ivoire-pages.css');
   assert.ok(!css.includes(':is(main,#contenu,.site-footer,.pied)'));
@@ -25,19 +24,18 @@ test('Le fond du pied de page n’hérite plus du sélecteur ID transparent',()=
   assert.match(foot,/color:#f6d58e!important/);
   assert.match(foot,/footer\.site-footer> :is\(section,div\)/);
 });
-
 test('Les pages publiques chargent toutes les nouvelles versions du CSS',()=>{
   const pages=['portail','mouvement','programmes','projets','rejoindre','ressources','plus',
     'academy','boutique','prieres','missions-humanitaires','soldiers-voice',
     'temoignages','404','formulaire','soldiers-award'];
   for(const page of pages){
     const html=read('public/vitrine/'+page+'.html');
+    if(estBraises(page)){assert.ok(/braises\/braises\.css\?v=[^"'\s<>]+/.test(html),page);continue;}
     assert.ok(/sde-sitewide-2026\.css\?v=[^"'\s<>]+/.test(html),page);
     if(html.includes('ivoire-pages.css'))
       assert.ok(/ivoire-pages\.css\?v=[^"'\s<>]+/.test(html),page);
   }
 });
-
 test('Les cinq pôles officiels et leurs critères restent présents',()=>{
   const html=read('public/vitrine/index.html');
   assert.ok(html.includes('Département Évangélisation de rue'));
@@ -46,7 +44,6 @@ test('Les cinq pôles officiels et leurs critères restent présents',()=>{
   const doc=new JSDOM(html).window.document;
   assert.equal(doc.querySelectorAll('[data-pole]').length>=5,true);
 });
-
 test('SOLDIER’S AWARD : page publique, quatre catégories et jury conservés',()=>{
   const doc=new JSDOM(read('public/vitrine/soldiers-award.html')).window.document;
   const text=doc.body.textContent;

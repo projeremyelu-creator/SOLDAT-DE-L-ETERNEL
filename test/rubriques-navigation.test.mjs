@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {JSDOM} from "jsdom";
 
 const read=path=>readFileSync(path,"utf8");
-
+import {pageBraises} from "./helpers/braises.mjs";
 test("Les deux adresses Plus et Rubriques aboutissent à la même page publique canonique",()=>{
  const worker=read("src/worker.js");
  assert.match(worker,/if \(p === "\/plus" && \(req\.method === "GET" \|\| req\.method === "HEAD"\)\)/);
@@ -14,32 +14,21 @@ test("Les deux adresses Plus et Rubriques aboutissent à la même page publique 
  assert.equal(doc.querySelector('link[rel="canonical"]')?.href,"https://mouvement-sde.org/rubriques");
  assert.match(doc.title,/Rubriques/);
 });
-
-test("Le menu sur ordinateur compact reste ouvert de 901 à 1800 px",()=>{
- const dom=new JSDOM(read("public/vitrine/portail.html"),{
-  url:"https://mouvement-sde.org/",runScripts:"outside-only",pretendToBeVisual:true
- });
- const w=dom.window;
- Object.defineProperty(w,"innerWidth",{value:1200,configurable:true});
- w.eval(read("public/vitrine/portail-unifie.js"));
- w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
- const btn=w.document.querySelector(".site-header .site-burger");
- const menu=w.document.querySelector(".site-header .site-menu");
- assert.ok(btn&&menu);
- const links=[...menu.querySelectorAll('a[href="/rubriques"]')];
- assert.equal(links.length,1);
- assert.match(links[0].textContent,/Toutes les rubriques/);
- btn.click();
- assert.equal(menu.dataset.open,"true");
- Object.defineProperty(w,"innerWidth",{value:1600,configurable:true});
- w.dispatchEvent(new w.Event("resize"));
- assert.equal(menu.dataset.open,"true","Le menu reste ouvert en mode compact");
- Object.defineProperty(w,"innerWidth",{value:1900,configurable:true});
- w.dispatchEvent(new w.Event("resize"));
- assert.equal(menu.dataset.open,"false","Le menu se ferme à l'affichage desktop intégral");
- dom.window.close();
+test("Le menu donne accès à toutes les rubriques et se referme proprement",async()=>{
+ const p=await pageBraises("portail.html");
+ try{
+  const d=p.d,btn=d.getElementById("b-menu-bouton"),tiroir=d.getElementById("b-tiroir");
+  const links=[...tiroir.querySelectorAll('a[href="/rubriques"]')];
+  assert.equal(links.length,1);
+  assert.match(links[0].textContent,/Toutes les rubriques/);
+  btn.click();
+  assert.equal(tiroir.hidden,false);
+  assert.equal(btn.getAttribute("aria-expanded"),"true");
+  tiroir.dispatchEvent(new p.w.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+  assert.equal(tiroir.hidden,true,"Échap referme le menu");
+  assert.equal(btn.getAttribute("aria-expanded"),"false");
+ }finally{p.fermer();}
 });
-
 test("Les options de confidentialité et les références de cinq pôles restent disponibles",()=>{
  const noms=[
   ["pole-reveil","Réveil, évangélisation & missions"],

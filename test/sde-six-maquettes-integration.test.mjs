@@ -7,72 +7,40 @@ const read=path=>readFileSync(path,"utf8");
 const homepage=()=>new JSDOM(read("public/vitrine/portail.html"),{
  url:"https://mouvement-sde.org/",runScripts:"outside-only",pretendToBeVisual:true
 });
-test("Public 01 · Citadelle : vision 2027, Exode 33:14 et deux accès réels",()=>{
- const dom=homepage(),doc=dom.window.document;
- try{
-  const hero=doc.querySelector(".ap-hero");
-  assert.ok(hero);
-  assert.match(hero.querySelector("h1")?.textContent||"",/UN PEUPLE ALIGNÉ[\s\S]*DU ROYAUME/i);
-  assert.match(hero.querySelector(".sde-vision-wordmark")?.textContent||"",/SOLDATS DE L’ÉTERNEL/i);
-  assert.match(hero.querySelector(".sde-citadel-verse")?.textContent||"",/Exode 33:14/);
-  const actions=[...hero.querySelectorAll(".sde-citadel-actions a")];
-  assert.deepEqual(actions.map(a=>a.getAttribute("href")),["/contact#rejoindre","/calendrier"]);
-  assert.ok(hero.querySelector(".sde-tpa-hero-card"),"le rendez-vous TPA n'est pas supprimé");
-  assert.match(read("public/vitrine/sde-six-maquettes-2027.css"),/prefers-reduced-motion/);
- }finally{dom.window.close();}
+import {documentDe,CSS_BRAISES} from "./helpers/braises.mjs";
+test("Public 01 · Accueil : Ézéchiel 37, deux accès réels et le prochain rassemblement",()=>{
+ const doc=documentDe("portail.html"),hero=doc.querySelector(".b-heros");
+ assert.ok(hero);
+ assert.match(hero.querySelector("h1").textContent,/Un réveil se lève/);
+ assert.match(hero.querySelector(".b-surtitre").textContent,/Mouvement SDE · Ézéchiel 37/);
+ assert.match(hero.querySelector(".b-heros-verset").textContent,/Ézéchiel 37:9/);
+ assert.deepEqual([...hero.querySelectorAll(".b-actions a")].map(a=>a.getAttribute("href")),["#vision","#rassemblements"]);
+ assert.ok(doc.querySelector("[data-b-bandeau] [data-b-participer]"),"le prochain rassemblement n'est pas supprimé");
+ assert.match(CSS_BRAISES(),/prefers-reduced-motion/);
 });
-test("Public 02 · Institution : navigation vers histoire, leadership, pôles et gouvernance",()=>{
- const dom=homepage(),doc=dom.window.document;
- try{
-  const items=[...doc.querySelectorAll(".sde-institutional-links a")];
-  assert.equal(items.length,4);
-  assert.deepEqual(items.map(a=>a.getAttribute("href")),[
-   "/mouvement#histoire","/mouvement#responsables","/mouvement#poles","/gouvernance"]);
-  const mouvement=read("public/vitrine/mouvement.html");
-  for(const anchor of ["histoire","responsables","poles"])assert.ok(mouvement.includes('id="'+anchor+'"'));
-  assert.match(doc.querySelector("#poles-accueil")?.textContent||"",/Pôle 1 · REV/);
-  assert.match(doc.querySelector("#poles-accueil")?.textContent||"",/Pôle 5 · FDE/);
- }finally{dom.window.close();}
+test("Public 02 · Institution : histoire, leadership, pôles et gouvernance joignables",()=>{
+ const doc=documentDe("portail.html"),m=documentDe("mouvement.html");
+ assert.ok(doc.querySelector('a[href="/mouvement"]')&&doc.querySelector('a[href="/mouvement#leaders"]'));
+ for(const id of ["histoire","leaders","poles","organigramme"])assert.ok(m.getElementById(id),id);
+ assert.ok(m.querySelector('a[href="/gouvernance"]'));
+ assert.match(doc.getElementById("poles").textContent,/Pôle 1 · REV/);
+ assert.match(doc.getElementById("poles").textContent,/Pôle 5 · FDE/);
 });
-test("Public 03 · Digital Universe : les huit modules utilisent les routes existantes",()=>{
- const dom=homepage(),doc=dom.window.document;
- try{
-  const cards=[...doc.querySelectorAll("#sde-2027-universe-grid [data-sdu-category]")];
-  assert.equal(cards.length,8);
-  assert.deepEqual(cards.map(a=>a.getAttribute("href")),[
-   "/mouvement","/academy","/soldier-quest","/soldiers-tv",
-   "/mediatheque","/programmes#agenda","/missions-humanitaires","/priere"]);
-  assert.ok(cards.every(a=>a.querySelector(".sdu-title")&&a.querySelector(".sdu-card-link")));
-  assert.ok(!cards.some(a=>/\b(?:2\s?418|87\s?%|12\s?680\s?000)\b/.test(a.textContent)), "aucun KPI fictif");
- }finally{dom.window.close();}
+test("Public 03 · Espaces : chaque rubrique de l'accueil mène à une route existante, sans chiffre fictif",()=>{
+ const doc=documentDe("portail.html");
+ const routes=[...doc.querySelectorAll("main a[href^='/']")].map(a=>a.getAttribute("href").split("#")[0]);
+ for(const r of ["/mouvement","/programmes","/aleph-12","/album-infire","/rejoindre","/priere","/soutenir","/temoignages","/pole-reveil"])assert.ok(routes.includes(r),r);
+ const worker=read("src/worker.js");
+ for(const r of new Set(routes))assert.ok(r==="/"||worker.includes('"'+r+'": "/vitrine/'),"route servie : "+r);
+ assert.ok(!/\b(?:2\s?418|87\s?%|12\s?680\s?000)\b/.test(doc.body.textContent),"aucun KPI fictif");
 });
-test("Public 03/04 · Filtres + recherche accessibles sur mobile et ordinateur",()=>{
- const dom=homepage(),win=dom.window,doc=win.document;
- try{
-  win.matchMedia=()=>({matches:true});
-  win.eval(read("public/vitrine/sde-digital-universe.js"));
-  doc.dispatchEvent(new win.Event("DOMContentLoaded"));
-  const grid=doc.querySelector("#sde-2027-universe-grid");
-  const visible=()=>[...grid.querySelectorAll(".sdu-card")].filter(a=>!a.hidden);
-  const buttons=[...doc.querySelectorAll(".sdu-filters button")];
-  assert.equal(buttons.length,5);
-  assert.equal(visible().length,8);
-  buttons.find(b=>b.dataset.sduFilter==="media").click();
-  assert.equal(visible().length,2,"TV + médiathèque");
-  const search=doc.querySelector("#sde-universe-search");
-  search.value="priere";search.dispatchEvent(new win.Event("input",{bubbles:true}));
-  assert.equal(visible().length,0,"intersection filtre/catégorie, pas OU");
-  assert.match(doc.querySelector("[data-sdu-filter-status]").textContent,/Aucun espace/);
-  buttons.find(b=>b.dataset.sduFilter==="tous").click();
-  assert.equal(visible().length,1,"recherche sans accent");
-  search.dispatchEvent(new win.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
-  assert.equal(search.value,"");
-  assert.equal(visible().length,8);
-  const toggle=doc.querySelector("[data-sdu-motion-toggle]");
-  toggle.click();assert.equal(toggle.getAttribute("aria-pressed"),"true");
-  assert.ok(doc.querySelector('link[href*="sde-citadelle-celeste-2027.css"]'),"charte SDE 2+3 active");
-   assert.equal(doc.querySelectorAll('link[href*="sde-six-maquettes-2027.css"]').length,0,"ancien CSS Six Maquettes retiré");
- }finally{dom.window.close();}
+test("Public 03/04 · Recherche et menu accessibles sur mobile et ordinateur, animations désactivables",()=>{
+ const doc=documentDe("portail.html");
+ assert.ok(doc.querySelector('.b-pied a[href="/rechercher"]'),"recherche du site joignable");
+ assert.ok(doc.querySelector("#b-menu-bouton[aria-controls='b-tiroir']"),"menu mobile");
+ assert.equal(doc.querySelectorAll(".b-nav a").length,5,"navigation ordinateur");
+ assert.ok(doc.querySelector("[data-b-pause][aria-pressed]"),"pause des animations");
+ assert.equal(doc.querySelectorAll('link[href*="sde-six-maquettes-2027.css"],link[href*="sde-digital-universe"]').length,0,"anciens calques retirés");
 });
 test("Privé 05 · Campus : progression du membre et validations du directeur, sans droits contournés",()=>{
  const source=read("frontend/operations.jsx");
@@ -94,11 +62,9 @@ test("Privé 06 · Command Center et cinq onglets : outils réels, habilitations
  assert.match(read("frontend/reference.css"),/sde-campus-admin-hero/);
  assert.match(read("frontend/reference.css"),/sde-command-center/);
 });
-
-
 test("SDE 2027 · les six interfaces actives chargent la même charte desktop/mobile",()=>{
+ assert.ok(documentDe("portail.html").querySelector('link[href^="/vitrine/braises/braises.css"]'),"accueil public : charte de la refonte");
  const paths=[
-  "public/vitrine/portail.html",        // accueil public réellement rendu
   "public/vitrine/academy.html",        // présentation publique Academy
   "public/index.html",                  // /mon-espace et /administration protégés
   "public/vitrine/sde-academy-parcours.html", // campus authentifié
@@ -136,20 +102,13 @@ test("SDE 2027 · la charte vise les vraies routes sans ouvrir les espaces prot�
  const academy=read("public/vitrine/sde-academy-parcours.html");
  assert.match(academy,/progression affichée ci-dessous provient de vos résultats réels/i);
 });
-
-
-test("Citadelle v2 · l'accueil possède quatre accès visibles et la devise fondatrice",()=>{
- const doc=new JSDOM(read("public/vitrine/portail.html")).window.document;
- const hero=doc.querySelector(".ap-hero");
- assert.ok(hero.querySelector(".sde-vision-wordmark"));
- assert.match(hero.querySelector(".sde-vision-wordmark").textContent,/SOLDATS DE L’ÉTERNEL/);
- assert.match(hero.querySelector(".sde-citadelle-foundation").textContent,/ÉZÉCHIEL 37/);
- const nav=doc.querySelector('.sde-citadelle-quicknav[data-sde-visible-revision="citadelle-2027-v2"]');
- assert.ok(nav);
- assert.deepEqual([...nav.querySelectorAll("a")].map(a=>a.getAttribute("href")),[
-  "/mouvement","/contact#rejoindre","/programmes#agenda","/portail"
- ]);
- assert.equal(hero.querySelectorAll(".sde-citadel-actions a").length,2,"deux CTA Citadelle fidèlement appliqués");
+test("Accueil : quatre accès membres et publics visibles et la devise fondatrice",()=>{
+ const doc=documentDe("portail.html");
+ assert.match(doc.querySelector(".b-heros").textContent,/Ézéchiel 37/);
+ const entete=[...doc.querySelectorAll(".b-entete a")].map(a=>a.getAttribute("href"));
+ for(const r of ["/mouvement","/rejoindre","/programmes","/portail"])assert.ok(entete.includes(r),r);
+ assert.equal(doc.querySelectorAll(".b-heros .b-actions a").length,2,"deux actions principales");
+ assert.match(doc.body.textContent,/Rassembler[\s\S]*Former[\s\S]*Réveiller[\s\S]*Envoyer/);
 });
 test("Citadelle v2 · Campus, connexion, membre et commandement rendent des compositions distinctes",()=>{
  const school=new JSDOM(read("public/vitrine/academy.html")).window.document;
@@ -169,8 +128,6 @@ test("Citadelle v2 · Campus, connexion, membre et commandement rendent des comp
  }
  assert.match(styles,/@media\(max-width:699px\)/);
 });
-
-
 test("Recette 2027 · contrastes réels et contrôles mobiles corrigés",()=>{
  const css=read("public/vitrine/sde-citadelle-celeste-2027.css");
  const shell=read("public/vitrine/sde-shell-public.js");
@@ -187,8 +144,6 @@ test("Recette 2027 · contrastes réels et contrôles mobiles corrigés",()=>{
  assert.match(audit,/CONTRASTE_NAV_SDE/);
  assert.match(audit,/visualQA\.contrast<4\.5/);
 });
-
-
 test("Citadelle mobile · illustration officielle sans photographie d'album en couverture",()=>{
  const css=read("public/vitrine/sde-citadelle-celeste-2027.css");
  const audit=read("scripts/audit-public-mobile.mjs");
@@ -203,12 +158,10 @@ test("Citadelle mobile · illustration officielle sans photographie d'album en c
  assert.ok(mobile.length<48000,"ancienne vignette mobile préservée");
  assert.ok(mobile.length<desktop.length,"les fichiers anciens restent optimisés pour les albums");
 });
-
-
 test("Doctrine SDE 2027 · six axes exacts dans leur ordre officiel",()=>{
  const doc=new JSDOM(read("public/vitrine/mouvement.html")).window.document;
  const labels=[...doc.querySelectorAll('#axes ol.six-axes > li h3')].map(x=>x.textContent.trim());
- const descriptions=[...doc.querySelectorAll('#axes ol.six-axes > li p')].map(x=>x.textContent.trim());
+ const descriptions=[...doc.querySelectorAll('#axes ol.six-axes > li p')].map(x=>x.textContent.trim()).slice(1);
  assert.deepEqual(labels,[
   "Rassembler et Unir","Former","Réveiller","Restaurer","Équiper","Envoyer"
  ]);
@@ -217,13 +170,12 @@ test("Doctrine SDE 2027 · six axes exacts dans leur ordre officiel",()=>{
   "Guérir, relever, rétablir","Armer pour le combat","Partir vers les nations"
  ]);
  assert.match(doc.querySelector("#titre-axes").textContent,/Six axes pour former un soldat/);
- assert.ok(!doc.querySelector(".pg-tabs")?.textContent.includes("Cinq axes"));
- assert.equal(doc.querySelectorAll('link[href*="sde-citadelle-celeste-2027.css"]').length,1);
+ assert.ok(!doc.body.textContent.includes("Cinq axes"));
+ assert.equal(doc.querySelectorAll('link[href*="braises/braises.css"]').length,1);
  const main=read("public/index.html");
  assert.match(main,/Rassembler et Unir · Former · Réveiller · Restaurer · Équiper · Envoyer/);
  assert.doesNotMatch(main,/Réveiller · Restaurer · Former · Équiper · Envoyer/);
 });
-
 test("Captures SDE · corrections réelles chargées sur les bons écrans",()=>{
  const page=read("public/index.html");
  const css=read("public/vitrine/sde-citadelle-celeste-2027.css");

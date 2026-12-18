@@ -10,7 +10,7 @@ const citadelleTheme = "/vitrine/sde-citadelle-celeste-2027.css";
 const read = (path) => readFileSync(path, "utf8");
 const htmlFiles = ["public/index.html", ...readdirSync(vitrine).filter((name) => name.endsWith(".html")).map((name) => join(vitrine, name))];
 const finalThemePages = htmlFiles.filter((file) => read(file).includes(citadelleTheme));
-
+import { documentDe } from "./helpers/braises.mjs";
 test("Citadelle remplace le dernier calque hérité sur chaque écran concerné", () => {
   assert.ok(finalThemePages.length > 0, "Le contrat doit couvrir les pages qui chargent le thème Citadelle.");
   for (const file of finalThemePages) {
@@ -22,7 +22,6 @@ test("Citadelle remplace le dernier calque hérité sur chaque écran concerné"
     }
   }
 });
-
 test("le manifeste de cache ne référence aucun calque visuel retiré", () => {
   for (const file of ["public/sw.js", "public/sw-public.js", "public/vitrine/sw-public.js"]) {
     const source = read(file);
@@ -31,7 +30,6 @@ test("le manifeste de cache ne référence aucun calque visuel retiré", () => {
     }
   }
 });
-
 test("le thème Citadelle porte les jetons, le focus et le mode de mouvement réduit", () => {
   const path = "public/vitrine/sde-citadelle-celeste-2027.css";
   assert.ok(existsSync(path), "La feuille Citadelle finale doit exister.");
@@ -40,16 +38,14 @@ test("le thème Citadelle porte les jetons, le focus et le mode de mouvement ré
     assert.ok(css.includes(token), `Jeton ou garantie d’accessibilité absent : ${token}.`);
   }
 });
-
-test("la Porte de la Citadelle garde six axes officiels et deux appels héro maximum", () => {
-  const home = read("public/vitrine/portail.html");
+test("l'accueil garde six axes officiels et deux appels héro maximum", () => {
+  const doc = documentDe("portail.html");
   const axes = ["Rassembler et Unir", "Former", "Réveiller", "Restaurer", "Équiper", "Envoyer"];
-  for (const axis of axes) assert.ok(home.includes(axis), `Axe officiel absent : ${axis}.`);
-  const hero = home.match(/<section class="ap-hero[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.deepEqual([...doc.querySelectorAll("#vision .b-verbes b")].map(b => b.textContent), axes, "six axes officiels, dans l'ordre");
+  const hero = doc.querySelector("section.b-heros");
   assert.ok(hero, "Le héros public doit rester identifiable.");
-  assert.ok((hero.match(/class="ap-btn/g) ?? []).length <= 2, "Le héros ne doit proposer que deux actions primaires.");
+  assert.ok(hero.querySelectorAll(".b-actions a").length <= 2, "Le héros ne doit proposer que deux actions primaires.");
 });
-
 test("le portail est l'unique entrée membre et la connexion reste isolée", () => {
   const publicHtml = ["portail.html", "mouvement.html", "programmes.html", "projets.html", "prieres.html", "ressources.html", "soutenir.html", "rejoindre.html"].map((name) => read(join(vitrine, name))).join("\n");
   assert.equal(publicHtml.includes('href="/mon-espace"'), false, "Aucun ancien point d’entrée membre ne doit être exposé.");
@@ -58,7 +54,6 @@ test("le portail est l'unique entrée membre et la connexion reste isolée", () 
   assert.equal(login.includes('class="site-header"'), false, "La connexion ne doit pas rendre l’en-tête public.");
   assert.equal(login.includes("sde-public-bottom-nav"), false, "La connexion ne doit pas rendre la navigation basse publique.");
 });
-
 test("les gabarits privés ne rendent ni navigation publique ni métriques inventées", () => {
   for (const file of ["public/index.html", "public/vitrine/tableau-membre.html", "public/vitrine/tableau-administration.html"]) {
     const html = read(file);
@@ -66,39 +61,33 @@ test("les gabarits privés ne rendent ni navigation publique ni métriques inven
     assert.equal(/(?:membres actifs|présences|missions|intercession)\s*[:=]\s*\d+/i.test(html), false, `${file} ne doit pas figer de KPI privé.`);
   }
 });
-
-
-test("La Citadelle Céleste v3 est compilée comme unique charte finale de toutes les pages", () => {
+test("La Citadelle Céleste v3 est compilée comme charte finale des pages historiques", () => {
   const build = read("scripts/build-experience.mjs");
   assert.ok(build.includes("integrerToutesPages('public')"));
   assert.ok(build.includes("installerCitadelleFinale"));
   assert.ok(build.includes("citadelStylePath+'?v='+revision"));
   const home = read("public/vitrine/portail.html");
-   assert.ok(home.includes("SOLDATS DE L’ÉTERNEL"));
-   assert.ok(home.includes("Mouvement S.D.E. · Ézéchiel 37"));
-   assert.ok(home.includes("Mouvement Prophético-Apostolique<br>Soldats de l’Éternel, S.D.E · Abidjan"));
-   assert.ok(home.includes('<section class="sde-pixel-showcase"'),"La couverture est présente dans le HTML initial");
-   assert.equal((home.match(/class="sde-ref-hub-links"/g)||[]).length,1);
-   assert.equal((home.match(/class="sde-ref-program-strip"/g)||[]).length,1);
+   // L'accueil refait est exclu de l'injection Citadelle et porte sa propre identité.
+   assert.ok(home.includes("data-sde-braises"));
+   assert.match(home, /Soldats de l['’]Éternel/);
+   assert.match(home, /Ézéchiel 37/);
+   assert.ok(!home.includes("sde-citadelle-celeste-2027.css"), "aucune charte Citadelle injectée sur l'accueil refait");
   const css = read("public/vitrine/sde-citadelle-celeste-2027.css");
   assert.ok(css.includes("/vitrine/illus/citadelle-celeste.svg"));
   assert.ok(css.includes("Plus Jakarta Sans"));
   assert.ok(existsSync("public/vitrine/illus/citadelle-celeste.svg"));
 });
-
-test("les quatre portes de la Citadelle sont quatre cartes tactiles réellement responsives", () => {
- const home=read("public/vitrine/portail.html");
- const css=read("public/vitrine/sde-citadelle-celeste-2027.css");
- const quick=home.match(/<section class="sde-citadelle-quicknav"[\s\S]*?<\/section>/)?.[0]||"";
- assert.ok(quick,"Section quatre portes absente");
- assert.deepEqual([...quick.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]),["/mouvement","/contact#rejoindre","/programmes#agenda","/portail"]);
- assert.ok(css.includes("RÉPARATION CITADELLE v3.2"));
- assert.match(css,/nav\.sde-citadelle-quicknav-items\s*\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
- assert.match(css,/@media\(max-width:760px\)[\s\S]*?nav\.sde-citadelle-quicknav-items\s*\{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
- assert.match(css,/nav\.sde-citadelle-quicknav-items > a\s*\{[\s\S]*?display:flex!important/);
- assert.match(css,/nav\.sde-citadelle-quicknav-items > a strong\s*\{[\s\S]*?text-decoration:none!important/);
+test("les entrées principales de l'accueil sont des cartes tactiles réellement responsives", () => {
+ const doc=documentDe("portail.html");
+ const portes=[...doc.querySelectorAll("#engagement .b-porte .b-btn")].map(a=>a.getAttribute("href"));
+ assert.deepEqual(portes,["/rejoindre","/priere","/soutenir"]);
+ assert.ok(doc.querySelector('header.b-entete a[href="/portail"]'),"accès membre");
+ assert.ok(doc.querySelector('a[href="/mouvement"]')&&doc.querySelector('a[href="/programmes"]'));
+ const css=read("public/vitrine/braises/braises.css");
+ assert.match(css,/min-height: 44px/);
+ assert.match(css,/@media \(max-width: 899px\)/);
+ assert.ok(read("public/vitrine/sde-citadelle-celeste-2027.css").includes("RÉPARATION CITADELLE v3.2"),"la charte reste disponible pour les autres pages");
 });
-
 test("les liens mobiles de navigation, fil d’Ariane et confidentialité offrent 44px",()=>{
  const css=read("public/vitrine/sde-citadelle-celeste-2027.css");
  assert.ok(css.includes("Citadelle v3.3"));
@@ -107,7 +96,6 @@ test("les liens mobiles de navigation, fil d’Ariane et confidentialité offren
  assert.match(css,/min-width:44px!important/);
  assert.match(css,/min-height:44px!important/);
 });
-
 test("Référence V4 : source graphique publique et privée réellement chargée en dernier",()=>{
  const source=read("scripts/build-experience.mjs");
  const css=read("public/vitrine/sde-citadelle-reference-v4.css");
@@ -130,27 +118,21 @@ test("Référence V4 : source graphique publique et privée réellement chargée
  assert.match(privateNav,/\["engagements","Missions","missions"\]/);
  assert.doesNotMatch(js,/4328|\b521\b|67%/);
 });
-
-
 test("Citadelle V4 : bouton de recherche tactile 48px et grille Soutenir stable avant montage",()=>{
  const css=read("public/vitrine/sde-citadelle-reference-v4.css");
  assert.match(css,/a\.sde-shell-search\s*\{[\s\S]*?width:48px!important;[\s\S]*?height:48px!important;/);
  assert.match(css,/body\[data-sde-page="soutenir"\] \.sde-donation-overview\s*\{[\s\S]*?grid-template-columns:minmax\(0,1\.07fr\) minmax\(320px,\.93fr\)!important;/);
  assert.match(css,/body\[data-sde-page="soutenir"\] \.sde-donation-overview #formulaire\s*\{[\s\S]*?position:sticky!important;/);
 });
-
-
-test("La maquette source comporte six icônes SVG SDE, sans glyphes de remplacement",()=>{
- const html=read("public/vitrine/portail.html");
+test("Les six axes de l'accueil sont écrits en texte, sans glyphes de remplacement",()=>{
+ const doc=documentDe("portail.html");
+ const items=[...doc.querySelectorAll("#vision .b-verbes li")];
+ assert.equal(items.length,6);
+ for(const li of items)assert.ok(li.querySelector("b")&&li.querySelector("span").textContent.length>10);
+ assert.match(read("public/vitrine/braises/braises.css"),/\.b-verbes li::before \{ content: "0" counter\(verbe\)/,"numérotation en CSS, sans icône de remplacement");
  const css=read("public/vitrine/sde-citadelle-reference-v4.css");
- const axes=html.match(/<div class="sde-citadel-axes"[\s\S]*?<\/div>/)?.[0]||"";
- assert.equal((axes.match(/class="sde-axis-icon"/g)||[]).length,6);
- assert.equal((axes.match(/<svg viewBox="0 0 24 24"/g)||[]).length,6);
  assert.match(css,/\.sde-citadel-axis::before\s*\{\s*content:none!important;/);
- assert.match(css,/\.sde-citadel-axis:nth-child\(4\) \.sde-axis-icon/);
 });
-
-
 test("V4 : doctrine six axes contrastée, liens mobile et commandes cartographiques touchables",()=>{
  const css=read("public/vitrine/sde-citadelle-reference-v4.css");
  const shell=read("public/vitrine/sde-shell-public.css");
@@ -161,8 +143,6 @@ test("V4 : doctrine six axes contrastée, liens mobile et commandes cartographiq
  assert.match(css,/button\[data-geo-fullscreen\]/);
  assert.match(shell,/Accès mobile accessibles dès le premier rendu/);
 });
-
-
 test("Citadelle V4 : hamburger mobile fonctionnel et deux vrais boutons compacts sur ordinateur",()=>{
  const js=read("public/vitrine/sde-shell-public.js");
  const css=read("public/vitrine/sde-citadelle-reference-v4.css");
@@ -174,7 +154,6 @@ test("Citadelle V4 : hamburger mobile fonctionnel et deux vrais boutons compacts
  assert.match(css,/\.sde-shell-head-actions \.sde-shell-rubriques\s*\{[\s\S]*?width:48px!important;/);
  assert.ok(audit.includes("innerWidth<=900?'.sde-shell-rubriques':'.sde-shell-search'"));
 });
-
 test("Citadelle V4 : aucun double tableau de bord historique au-dessus des cartes",()=>{
  const js=read("public/vitrine/sde-citadelle-reference-v4.js");
  const css=read("public/vitrine/sde-citadelle-reference-v4.css");
@@ -187,8 +166,6 @@ test("Citadelle V4 : aucun double tableau de bord historique au-dessus des carte
  assert.ok(css.includes("sde-ref-alert-list"));
  assert.ok(css.includes("sde-ref-operational-content"));
 });
-
-
 test("Citadelle V4.2 : paysage illustré cinématique dans le public et le privé, albums intacts",()=>{
  const css=read("public/vitrine/sde-citadelle-reference-v4.css");
  const imagePath="public/vitrine/illus/citadelle-celeste-cinema.avif";
@@ -203,8 +180,6 @@ test("Citadelle V4.2 : paysage illustré cinématique dans le public et le priv�
  assert.ok(css.includes("var(--cit-cinema) 62% 50%/cover"));
  assert.doesNotMatch(css,/--cit-cinema:url\("\/vitrine\/photos\//);
 });
-
-
 test("La page membre utilise désormais directement la Citadelle V4 et ses vraies données",()=>{
  const jsx=read("frontend/operations.jsx");
  const css=read("public/vitrine/sde-citadelle-reference-v4.css");
@@ -223,8 +198,6 @@ test("La page membre utilise désormais directement la Citadelle V4 et ses vraie
  assert.match(css,/\.sde-citadel-member-v4 \.soldier-card\.sv-card/);
  assert.match(css,/\.sde-citadel-member-v4 \.sv-tiles \.sv-tile/);
 });
-
-
 test("Maquette de référence 14/11 : partagée par le site public et l'application sans comptes fictifs",()=>{
  const build=read("scripts/build-experience.mjs");
  const css=read("public/vitrine/sde-reference-maquette-2026.css");
@@ -243,8 +216,6 @@ test("Maquette de référence 14/11 : partagée par le site public et l'applicat
  assert.doesNotMatch(js,/87 membres|156 apprenants|421 sujets/);
  assert.ok(js.includes("if(h&&h.textContent!==target)"),"Observateur de mutation idempotent");
 });
-
-
 test("la maquette du 14 novembre garde le design responsive sur les deux espaces sans simuler de données", () => {
   const css = read("public/vitrine/sde-reference-maquette-2026.css");
   assert.ok(css.includes("SDE MAQUETTE 14 NOV — FIN DE CASCADE"), "Le dernier calque de référence doit être chargé.");
@@ -258,7 +229,6 @@ test("la maquette du 14 novembre garde le design responsive sur les deux espaces
   const worker = read("src/worker.js");
   assert.ok(worker.includes("REGLES"), "Les contrôles d'accès serveur doivent être conservés.");
 });
-
 test("La couverture cinématique est l'image finale sur les écrans mobiles et tablettes",()=>{
  const css=read("public/vitrine/sde-reference-maquette-2026.css");
  const cut=css.lastIndexOf("/* SDE RECETTE MOBILE 15 NOV — RESTAURER LA COUVERTURE CINÉMATIQUE */");
@@ -270,7 +240,6 @@ test("La couverture cinématique est l'image finale sur les écrans mobiles et t
  assert.doesNotMatch(final,/hero-sde-(?:640|1280)\.webp/);
  assert.ok(existsSync("public/vitrine/illus/citadelle-celeste-cinema.avif"));
 });
-
 test("les écrans du 14 novembre sont compilés en dernier et consomment les API protégées existantes", () => {
  const build=read("scripts/build-experience.mjs");
  const css=read("public/vitrine/sde-maquettes-integrales.css");
@@ -290,8 +259,6 @@ test("les écrans du 14 novembre sont compilés en dernier et consomment les API
  assert.equal(/(?:membres actifs|apprenants|sujets d’intercession)\s*[:=]\s*\d+/i.test(js),false,"Les faux KPI sont interdits.");
  assert.ok(js.includes('if(!auth?.connecte)return'),"Les données privées ne se chargent qu'après vérification de session.");
 });
-
-
 test("les écrans privés injectés utilisent une vraie session et réagissent au calendrier", async () => {
  const dom=new JSDOM(read("public/vitrine/tableau-membre.html"),{
   url:"https://app.mouvement-sde.org/mon-espace",runScripts:"outside-only"
@@ -322,19 +289,14 @@ test("les écrans privés injectés utilisent une vraie session et réagissent a
  assert.notEqual(d.querySelector("#sde-px-month-name")?.textContent,before,"Le calendrier change réellement de mois.");
  dom.window.close();
 });
-
-
-test("le bandeau des six missions réserve sa place avant le premier rendu tablette",()=>{
+test("les six axes sont statiques dans le HTML de l'accueil, sans insertion tardive",()=>{
  const html=read("public/vitrine/portail.html");
+ const doc=documentDe("portail.html");
+ assert.ok(!html.includes("sde-maquettes-integrales.js"),"le script d'insertion n'est plus chargé sur l'accueil");
+ assert.equal(doc.querySelectorAll("#vision .b-verbes li").length,6,"Les six étapes sont présentes et accessibles");
  const js=read("public/vitrine/sde-maquettes-integrales.js");
- const css=read("public/vitrine/sde-maquettes-integrales.css");
- assert.ok(html.includes('<section class="sde-px-mission-hero"'),"Le bandeau doit être statique dans le HTML, pas inséré tardivement");
- assert.ok(html.includes("Rassembler · Former · Réveiller · Restaurer · Équiper · Envoyer"),"Les six étapes sont présentes et accessibles");
- assert.ok(js.includes('if(!$(".sde-px-missionline"))'),"Le JS doit rester idempotent et ne pas décaler le contenu");
- assert.ok(css.includes("Réserve de hauteur au premier rendu tablette"),"Le header doit réserver sa hauteur avant le paint");
+ assert.ok(js.includes('if(!$(".sde-px-missionline"))'),"Le JS reste idempotent pour les pages historiques");
 });
-
-
 test("logo officiel SDE flamme rouge et or commun au site public et aux écrans privés",()=>{
  const logo=readFileSync("public/vitrine/logo-sde.webp");
  assert.equal(logo.toString("ascii",0,4),"RIFF","Logo officiel WebP valide");
@@ -359,7 +321,6 @@ test("logo officiel SDE flamme rouge et or commun au site public et aux écrans 
  assert.ok(js.includes('return /^[a-zA-Z0-9_-]{8,80}$/.test(id)?"/_blob/"'),"La photo du membre demeure personnelle");
  assert.ok(css.includes('@media(max-width:760px)'),"Logo responsive sur téléphone");
 });
-
 test("le commandement ne présente pas une capture de démonstration comme tableau de bord", () => {
  const css = read("public/vitrine/sde-citadelle-celeste-2027.css");
  assert.equal(css.includes("url('/vitrine/maquettes/command-center-sde.png')"), false,
@@ -367,15 +328,12 @@ test("le commandement ne présente pas une capture de démonstration comme table
  assert.ok(existsSync("public/vitrine/maquettes/command-center-sde.png"),
   "La référence approuvée doit rester conservée sans modification.");
 });
-
 test("les cartes ivoire utilisent leur couleur de texte et non le remplissage clair hérité", () => {
  const css=read("public/vitrine/sde-citadelle-celeste-2027.css");
  const rules=[...css.matchAll(/[^{}]*:is\(\.ap-panel,\.ap-next,\.ap-upcoming,\.ap-mission,\.sde-initiative-card,\.sde-premium-pillar\) :is\(h2,h3,strong,p,span,small\)\{([^}]*)\}/g)];
  assert.ok(rules.length>0);
  for(const rule of rules)assert.match(rule[1],/-webkit-text-fill-color:currentColor!important/);
 });
-
-
 test("Citadelle : seuls les indicateurs navigables sont des boutons et utilisent le routeur", () => {
  const dom=new JSDOM(`<!doctype html><body class="sde-direct"><main id="main"><div class="view"><div class="acc-hero"></div><div class="chiffres"><div class="chiffre" data-vue="agenda"><b>12</b><span class="chiffre-l">Rendez-vous</span></div><div class="chiffre"><b>5</b><span class="chiffre-l">Indicateur informatif</span></div><div class="chiffre"><b>—</b></div></div></div></main></body>`,{runScripts:"outside-only"});
  try {

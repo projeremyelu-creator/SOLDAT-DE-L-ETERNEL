@@ -28,11 +28,9 @@ function verifierRendus(nom,html){
    nom+': ne pas dupliquer les préconnexions et feuilles des polices');
  assert.ok(premier.includes('SDE contenu préservé'),nom+': contenu de la page conservé');
 }
-
 test('Site public — montage de la maquette stable après trois builds',()=>{
  verifierRendus('public','<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"></head><body><main>SDE contenu préservé</main></body></html>');
 });
-
 test('Portail privé — conserver le head implicite et son script de palette',()=>{
  const native='<!doctype html>\n<html lang="fr">\n<meta charset="utf-8">\n<script>/* Palette des espaces privés */const sauvegarde="</head>";</script>\n<div class="sde-splash">SDE contenu préservé</div></html>';
  verifierRendus('privé',native);
@@ -42,27 +40,20 @@ test('Portail privé — conserver le head implicite et son script de palette',(
  assert.ok(html.includes('/* Palette des espaces privés */'));
  assert.ok(html.indexOf('sde-maquettes-integrales.css')<html.indexOf('/* Palette des espaces privés */'));
 });
-
 test('Déclinaisons — le build remplace les anciennes versions compilées',()=>{
  assert.ok(buildSource.includes('integralCSSOriginal.split(declinationMarker)[0]'));
  assert.ok(buildSource.includes("readFileSync(declinationCSSFile,'utf8')"));
  assert.ok(buildSource.includes('if(integralCSSCompiled!==integralCSSOriginal)'));
 });
-
-test('Programmes — bandeau TPA disponible sans JS, non affiché au-dessus de la navigation',()=>{
+test('Programmes — fiche TPA disponible sans JS, sans bandeau au-dessus de la navigation',()=>{
  const page=readFileSync('public/vitrine/programmes.html','utf8');
- const css=readFileSync('public/vitrine/sde-declinaisons-fonctionnelles-2027.css','utf8');
- assert.equal((page.match(/id="sde-event-root"/g)||[]).length,1,
-   'Un seul conteneur TPA conservé pour le rendu React et le contenu sans JS');
- assert.ok(page.includes('class="infire-takeover"'));
- assert.ok(page.includes('datetime="2026-12-18T20:00:00Z"'),
-   'La date officielle doit être disponible dès le HTML');
- assert.ok(css.includes('body.sde-unifie[data-sde-page="programmes"] > #sde-event-root'));
- assert.ok(css.includes('display:none!important'));
- assert.ok(page.includes('id="tpa-2026"'));
+ assert.equal((page.match(/id="tpa-2026"/g)||[]).length,1,'une seule fiche TPA');
+ assert.ok(!page.includes('id="sde-event-root"'),'plus de conteneur React superposé');
+ assert.ok(page.includes('datetime="2026-12-18T20:00:00+00:00"'),'La date officielle doit être disponible dès le HTML');
+ assert.ok(page.indexOf('<header class="b-entete"')<page.indexOf('data-b-bandeau'),'le bandeau vient après la navigation');
  assert.ok(page.includes('id="agenda"'));
+ assert.ok(page.includes('data-sde-braises'),'page exclue de l’injection Citadelle');
 });
-
 test('Academy — note de confidentialité lisible sur le fond ivoire',()=>{
  const source=readFileSync('public/vitrine/sde-declinaisons-fonctionnelles-2027.css','utf8');
  const rule=source.match(/\.sde-2027-campus-notice\{[^}]+\}/)?.[0];
@@ -78,8 +69,6 @@ test('Academy — note de confidentialité lisible sur le fond ivoire',()=>{
  const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
  assert.ok(ratio>=4.5,'La note doit atteindre WCAG AA sur ivoire, ratio='+ratio.toFixed(2));
 });
-
-
 test('Carte TPA — conserver la photo approuvée et cacher le bouton dessiné',()=>{
  const css=readFileSync('public/vitrine/sde-maquettes-integrales.css','utf8');
  const rule=css.match(/html\[data-sde-citadel-integral\] body\.sde-pixel-citadel main#contenu \.sde-pixel-feature-event::after\{[^}]+\}/)?.[0];
@@ -91,7 +80,6 @@ test('Carte TPA — conserver la photo approuvée et cacher le bouton dessiné',
  assert.ok(!rule.includes('/vitrine/photos/intercession-vignette.webp'),
    'Ne pas remplacer le visuel approuvé par une photographie étrangère');
 });
-
 test('Galerie IN FIRE — même navigation et photos originales sur toutes ses URL',()=>{
  const shell=readFileSync('public/vitrine/sde-shell-public.js','utf8');
  const album=readFileSync('public/vitrine/album-infire.html','utf8');
@@ -104,8 +92,6 @@ test('Galerie IN FIRE — même navigation et photos originales sur toutes ses U
  assert.equal(album.split('sde-public-media.js').length-1,1,
    'Ne pas charger deux fois le script de médiathèque');
 });
-
-
 test('Soldiers TV — textes sur ivoire et onglets sur bleu nuit contrastés',()=>{
  const css=readFileSync('public/vitrine/sde-declinaisons-fonctionnelles-2027.css','utf8');
  assert.ok(css.includes('Soldiers TV — contraste contrôlé'));
@@ -121,8 +107,6 @@ test('Soldiers TV — textes sur ivoire et onglets sur bleu nuit contrastés',()
  }
  assert.ok(contrast('#f6e9d2','#08152e')>=4.5,'Les onglets non actifs doivent être lisibles');
 });
-
-
 test('Test CLS tablette Programmes — même hauteur avant et après remplacement du header',()=>{
  const css=readFileSync('public/vitrine/sde-shell-public.css','utf8');
  const marker='/* CLS tablette Programmes — réserver 66 px avant le remplacement du header. */';
@@ -138,8 +122,6 @@ test('Test CLS tablette Programmes — même hauteur avant et après remplacemen
    }
  }
 });
-
-
 test('Programmes tablette — en-tête stable à 66 px avant et après le montage',()=>{
  const css=readFileSync('public/vitrine/sde-shell-public.css','utf8');
  // La réservation finale pour 701–800 px prévaut sur les anciennes variantes.
@@ -153,8 +135,6 @@ test('Programmes tablette — en-tête stable à 66 px avant et après le montag
  for(const declaration of ['height:65px!important','min-height:65px!important','max-height:65px!important'])
   assert.ok(inner.includes(declaration),'La hauteur interne avant montage correspond au shell');
 });
-
-
 test('Programmes tablette — boutons fixes malgré le chargement des polices',()=>{
  const css=readFileSync('public/vitrine/sde-declinaisons-fonctionnelles-2027.css','utf8');
  const marker='/* Programmes tablette — éviter le déplacement horizontal des CTA';

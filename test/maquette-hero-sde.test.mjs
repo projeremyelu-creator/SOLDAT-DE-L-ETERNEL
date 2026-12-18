@@ -8,86 +8,67 @@ const home=read('public/vitrine/portail.html');
 const soutien=read('public/vitrine/soutenir.html');
 const source=read('public/vitrine/sde-don-intention.js');
 const tpa=JSON.parse(read('public/vitrine/evenement-phare.json'));
-
-test('Maquette SDE : Hero immersif et fiche TPA unique, routes réelles préservées',()=>{
- const dom=new JSDOM(home),d=dom.window.document;
- assert.equal(d.querySelectorAll('.ap-hero .sde-tpa-hero-card').length,1);
- assert.equal(d.querySelectorAll('body > .sde-shell-event').length,0);
- assert.equal(d.querySelectorAll('#ap-countdown').length,1);
- assert.equal(d.querySelector('.sde-tpa-hero-card time')?.getAttribute('datetime'),tpa.debut);
- assert.equal(d.querySelector('.sde-shell-event-register')?.getAttribute('href'),tpa.inscription);
- assert.equal(d.querySelector('#sde-tpa-calendar')?.getAttribute('target'),'_blank');
- assert.ok(d.querySelector('.ap-hero .ap-actions a[href="/calendrier"]'));
- assert.ok(d.querySelector('a[href="/contact#rejoindre"]'),"Le parcours d’adhésion reste disponible");
+import {documentDe,pageBraises,CSS_BRAISES} from './helpers/braises.mjs';
+test('Accueil : héros et prochain rassemblement unique, routes réelles préservées',()=>{
+ const d=documentDe('portail.html');
+ assert.equal(d.querySelectorAll('[data-b-bandeau]').length,1);
+ assert.equal(d.querySelectorAll('[data-b-decompte]').length,1);
+ assert.equal(d.querySelector('#rassemblements time')?.getAttribute('datetime'),tpa.debut);
+ assert.ok(d.querySelector('a[href="/programmes#agenda"]'));
+ assert.ok(d.querySelector('a[href="/rejoindre"]'),"Le parcours d’adhésion reste disponible");
  assert.ok(d.querySelector('a[href="/portail"]'));
- assert.equal(d.querySelectorAll('.sde-pole-talents').length,5);
- assert.equal(d.querySelectorAll('.sde-pole-officiel-lien img').length,5);
- assert.equal(d.querySelectorAll('.sde-member-demo').length,0,'supprimer la fausse carte membre de l\'ancienne maquette');
+ assert.equal(d.querySelectorAll('#poles a.b-pole img').length,5);
+ assert.equal(d.querySelectorAll('.sde-member-demo').length,0,'aucune fausse carte membre');
  assert.equal(d.querySelectorAll('a[href="/login"]').length,0);
  assert.equal(d.querySelectorAll('a[href^="mailto:contact@mouvement-sde.org"]').length,0);
- dom.window.close();
 });
-
-test('SDE 2+3 : vraie photo, aube chaleureuse et aucune ancienne maquette chargée',()=>{
- const css=read('public/vitrine/sde-citadelle-celeste-2027.css');
+test('Vraies photos du mouvement et aucune ancienne maquette chargée',()=>{
  assert.ok(existsSync('public/vitrine/photos/hero-sde-1280.webp'));
- assert.match(css,/Citadelle Céleste/);
- assert.match(css,/linear-gradient\(94deg/);
- assert.match(css,/hero-sde-1280\.webp/);
- assert.match(css,/hero-sde-640\.webp/);
- assert.match(home,/sde-citadelle-celeste-2027\.css/);
- assert.doesNotMatch(home,/(?:sde-fusion|sde-v5-complet|sde-six-maquettes-2027|sde-maquette-hero|accueil-maquette)\.css/);
+ const d=documentDe('portail.html');
+ assert.ok(d.querySelector('#visages img[src="/vitrine/photos/hero-sde-1280.webp"]'),'photo de la famille SDE');
+ assert.match(CSS_BRAISES(),/\.b-heros-fond \{[^}]*linear-gradient/,'aube chaleureuse du héros');
+ assert.doesNotMatch(home,/(?:sde-fusion|sde-v5-complet|sde-six-maquettes-2027|sde-maquette-hero|accueil-maquette|sde-citadelle-celeste-2027)\.css/);
 });
-
-test('Maquette SDE : montant et canal s’actualisent sans paiement fictif',()=>{
- const dom=new JSDOM(home,{url:'https://mouvement-sde.org/',runScripts:'outside-only'});
- const w=dom.window,d=w.document;
- w.eval(source);d.dispatchEvent(new w.Event('DOMContentLoaded'));
- const choices=[...d.querySelectorAll('[data-sde-montant]')];
- assert.equal(choices.length,3);
- choices[2].click();
- assert.equal(choices[2].getAttribute('aria-pressed'),'true');
- assert.match(d.querySelector('#sde-don-resume').textContent,/25.000 FCFA/);
- const canal=d.querySelector('#sde-don-canal');
- canal.value='orange';canal.dispatchEvent(new w.Event('change',{bubbles:true}));
- const url=new URL(d.querySelector('#sde-don-continuer').href);
- assert.equal(url.pathname,'/soutenir');
- assert.equal(url.searchParams.get('montant'),'25000');
- assert.equal(url.searchParams.get('canal'),'orange');
- assert.equal(url.hash,'#formulaire');
- assert.match(d.querySelector('.sde-don-disclaimer').textContent,/Aucun paiement direct/);
- const libre=d.querySelector('#sde-don-libre');libre.value='7250';libre.dispatchEvent(new w.Event('input'));
- assert.equal(new URL(d.querySelector('#sde-don-continuer').href).searchParams.get('montant'),'7250');
- assert.equal(choices.filter(b=>b.getAttribute('aria-pressed')==='true').length,0);
- dom.window.close();
+test('Soutenir : montant et canal s’actualisent sans paiement fictif',async()=>{
+ const p=await pageBraises('soutenir.html');
+ try{
+  const d=p.d,form=d.querySelector('form[data-b-soutien]');
+  const choix=[...form.querySelectorAll('input[name="montant"]')];
+  assert.equal(choix.length,4);
+  choix[2].checked=true;form.dispatchEvent(new p.w.Event('change',{bubbles:true}));
+  assert.match(d.querySelector('[data-b-resume]').textContent,/25 000 FCFA/);
+  form.querySelector('input[name="canal"][value="Orange Money"]').checked=true;form.dispatchEvent(new p.w.Event('change',{bubbles:true}));
+  assert.match(d.querySelector('[data-b-resume]').textContent,/Orange Money/);
+  choix[3].checked=true;form.querySelector('#s-autre').value='7250';form.dispatchEvent(new p.w.Event('input',{bubbles:true}));
+  assert.equal(form.querySelector('#s-autre-zone').hidden,false);
+  assert.match(d.querySelector('[data-b-resume]').textContent,/7 250 FCFA/);
+  assert.match(d.body.textContent,/Ce formulaire ne prélève aucune somme/);
+ }finally{p.fermer();}
 });
-
-test('Maquette SDE : la page Soutenir confirme seulement une intention',()=>{
- const dom=new JSDOM(soutien,{url:'https://mouvement-sde.org/soutenir?montant=25000&canal=wave#formulaire',runScripts:'outside-only'});
- const w=dom.window,d=w.document;w.eval(source);d.dispatchEvent(new w.Event('DOMContentLoaded'));
- const recap=d.querySelector('.sde-contribution-resume');
- assert.ok(recap);
- assert.match(recap.textContent,/25.000 FCFA/);
- assert.match(recap.textContent,/Aucun paiement n’a été effectué/);
- assert.match(d.querySelector('.hub-note').textContent,/Paiement en ligne en préparation/);
- dom.window.close();
+test('Soutenir : le choix fait ailleurs est conservé et la demande confirme seulement une intention',async()=>{
+ const p=await pageBraises('soutenir.html',{url:'https://mouvement-sde.org/soutenir?montant=25000&canal=Wave&projet=missions-humanitaires#formulaire'});
+ try{
+  const d=p.d;
+  assert.match(d.querySelector('[data-b-resume]').textContent,/Missions humanitaires · 25 000 FCFA · Wave/);
+  const form=d.querySelector('form[data-b-soutien]');
+  form.querySelector('#s-tel').value='+225 07 78 68 95 73';form.querySelector('#s-accord').checked=true;
+  form.dispatchEvent(new p.w.Event('submit',{bubbles:true,cancelable:true}));
+  await new Promise(r=>setTimeout(r,20));
+  assert.equal(p.envois[0].url,'/api/sde-demarches');
+  assert.equal(p.envois[0].corps.montant,25000);
+  assert.match(d.getElementById('s-confirmation').textContent,/Aucune somme n'a été prélevée/);
+ }finally{p.fermer();}
 });
-
-test('Maquette SDE : calendrier Google synchronisé avec le fichier événement phare',async()=>{
- const dom=new JSDOM(home,{url:'https://mouvement-sde.org/',runScripts:'outside-only'}),w=dom.window,d=w.document;
- w.fetch=async url=>String(url).includes('evenement-phare.json')
-  ?{ok:true,json:async()=>tpa}:{ok:false};
- w.eval(read('public/vitrine/sde-accueil-premium.js'));
- await new Promise(resolve=>setTimeout(resolve,30));
- const url=new URL(d.querySelector('#sde-tpa-calendar').href);
- assert.equal(url.hostname,'calendar.google.com');
- assert.equal(url.searchParams.get('action'),'TEMPLATE');
- assert.equal(url.searchParams.get('dates').split('/')[0],'20261218T200000Z');
- assert.match(url.searchParams.get('details'),/indicative/);
- assert.match(d.querySelector('#ap-countdown').textContent,/jours \d+ h \d+ min \d+ s/);
- dom.window.close();
+test('Rassemblement : fichier calendrier avec rappels, cohérent avec la fiche centrale',async()=>{
+ const p=await pageBraises('programmes.html',{evenements:[{...tpa,id:'tpa-2026',titre:tpa.titre,debut:'2099-12-18T20:00:00+00:00',fin:'2099-12-18T23:00:00+00:00',enLigne:true,lieu:tpa.lieu}]});
+ try{
+  const ics=read('public/vitrine/tpa-2026.ics');
+  assert.match(ics,/TRIGGER:-P1D/);assert.match(ics,/TRIGGER:-PT1H/);
+  assert.ok(p.d.querySelector('#tpa-2026 a[href="/vitrine/tpa-2026.ics"]'));
+  assert.match(read('public/vitrine/braises/braises.js'),/TRIGGER:-P1D[\s\S]*TRIGGER:-PT1H/,'le calendrier généré après inscription porte les deux rappels');
+  assert.match(p.d.querySelector('[data-b-decompte]').getAttribute('aria-label'),/Commence dans \d+ jours/);
+ }finally{p.fermer();}
 });
-
 test('SDE 2+3 : hero typographique adaptatif à 960 et 390 pixels',()=>{
  const css=read('public/vitrine/sde-citadelle-celeste-2027.css');
  assert.match(css,/\.ap-hero h1#titre-accueil\s*\{/);
@@ -97,17 +78,11 @@ test('SDE 2+3 : hero typographique adaptatif à 960 et 390 pixels',()=>{
  assert.match(css,/clamp\(2\.8rem,10vw,3\.7rem\)/);
  assert.match(css,/prefers-reduced-motion:reduce/);
 });
-
-test('Nouvelle maquette : trois expressions et Soldiers Academy remplacent les anciens chemins',()=>{
- const d=new JSDOM(home).window.document;
- assert.equal(d.querySelectorAll('section.sde-master-access').length,0,'ancienne section supprimée');
- const panel=d.querySelector('.sde-2027-expressions');
- assert.ok(panel,'nouvelle section ivoire présente');
- const links=[...panel.querySelectorAll('a.sde-2027-pillar-link')];
- assert.deepEqual(links.map(a=>a.getAttribute('href')),['/priere','/gouvernance','/missions-humanitaires']);
- assert.ok(links.every(a=>a.querySelector('strong')&&a.querySelector('.sde-pillar-icon')));
- assert.equal(panel.querySelector('a.sde-2027-academy-feature')?.getAttribute('href'),'/academy');
- const css=read('public/vitrine/sde-accueil-officiel-2027.css');
- assert.match(css,/sde-2027-expressions/);
- assert.match(css,/@media\(max-width:650px\)/);
+test('Accueil : trois portes et Soldiers Academy remplacent les anciens chemins',()=>{
+ const d=documentDe('portail.html');
+ assert.equal(d.querySelectorAll('section.sde-master-access,.sde-2027-expressions').length,0,'anciennes sections supprimées');
+ const portes=[...d.querySelectorAll('#engagement .b-porte .b-btn')].map(a=>a.getAttribute('href'));
+ assert.deepEqual(portes,['/rejoindre','/priere','/soutenir']);
+ assert.ok(d.querySelector('#b-tiroir a[href="/academy"]'));
+ assert.match(CSS_BRAISES(),/\.b-portes \{ display: grid;/);
 });

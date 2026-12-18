@@ -9,17 +9,17 @@ const accueil=lire("public/vitrine/portail.html");
 const dynamique=lire("public/vitrine/portail-unifie.js");
 const direct=lire("public/vitrine/portail-direct.js");
 const style=lire("public/vitrine/portail-direct.css");
-
-test("Accueil SDE : portail unique visible et deux espaces conservés",()=>{
- const d=new JSDOM(accueil).window.document;
- const liens=[...d.querySelectorAll(".site-access-top a")];
- assert.equal(liens.length,1);assert.match(liens[0].textContent,/Mon Portail S.D.E/);
+import {documentDe} from "./helpers/braises.mjs";
+test("Accueil SDE : portail unique visible, sans accès d'administration public",()=>{
+ const d=documentDe("portail.html");
+ const liens=[...d.querySelectorAll("header.b-entete a[href^='/portail']")];
+ assert.equal(liens.length,1,"un seul accès au portail dans l'en-tête");
+ assert.match(liens[0].textContent,/Mon espace/);
  assert.equal(liens[0].getAttribute("href"),"/portail");
- assert.equal(d.querySelectorAll(".private-access-card").length,1,'un seul accès au portail en bas de page');
- assert.ok(d.querySelector('.site-portal-cta[href="/portail"]'));
- assert.ok(!/administration|commandement|finances/i.test(d.querySelector("#espaces-prives").textContent),"aucune mention de l'administration dans l'accès public");
+ assert.ok(d.querySelector('#b-tiroir a[href="/portail"]'),"accès répété dans le menu mobile");
+ assert.ok(!/administration|commandement|finances/i.test(d.querySelector("main").textContent),"aucune mention de l'administration dans l'accès public");
  assert.ok(!accueil.includes('href="/administration"'));
- assert.match(dynamique,/site-access-top/);
+ assert.match(dynamique,/site-access-top/,"les pages historiques gardent leur accès");
  assert.match(dynamique,/Mon Portail S.D.E/);
 });
 function interfacePrivee(path,niveau){
@@ -42,6 +42,7 @@ function interfacePrivee(path,niveau){
  return {dom,w,clicks,main,nav};
 }
 const tick=()=>new Promise(r=>setTimeout(r,20));
+
 test("Espace membre : parcours et titres accessibles dans la même surface",async()=>{
  const ctx=interfacePrivee("/mon-espace",0);await tick();
  const d=ctx.w.document;

@@ -8,10 +8,17 @@ const pages=['portail','programmes','mouvement','projets','rejoindre',
   'ressources','plus','academy','boutique','prieres','missions-humanitaires',
   'soldiers-voice','soldiers-award','temoignages','404','formulaire'];
 const html=page=>readFileSync('public/vitrine/'+page+'.html','utf8');
-
-test('Identité SDE : seize pages portent uniquement la direction 2+3',()=>{
+import {estBraises,documentDe,CSS_BRAISES,sansModules} from './helpers/braises.mjs';
+test('Identité SDE : les pages historiques portent la direction 2+3, les pages refaites le champ de braises',()=>{
  for(const page of pages){
   const source=html(page),doc=new JSDOM(source).window.document;
+  if(estBraises(page)){
+   const links=[...doc.querySelectorAll('head link[rel=stylesheet]')].map(el=>el.getAttribute('href')).filter(x=>x.startsWith('/vitrine/'));
+   assert.deepEqual(sansModules(links).map(x=>x.split('?')[0]),['/vitrine/braises/braises.css'],page);
+   assert.ok(doc.body.classList.contains('b-page'),page);
+   assert.ok(!source.includes('SDE DIGITAL — MILITAIRE PREMIUM'),page);
+   continue;
+  }
   const links=[...doc.querySelectorAll('head link[rel=stylesheet]')].map(el=>el.getAttribute('href'));
   assert.equal(links.filter(x=>x.includes('sde-sitewide-2026.css')).length,1,page+' : infrastructure commune conservée');
   assert.equal(links.filter(x=>x.includes('sde-citadelle-celeste-2027.css')).length,1,page+' : thème unique 2+3');
@@ -30,13 +37,13 @@ test('Identité SDE : routes publiques réelles couvertes et espaces privés non
     '/formulaire':'formulaire','/boutique':'boutique',
     '/mouvement':'mouvement','/programmes':'programmes',
     '/academy':'academy','/enseignements':'ressources',
-    '/missions':'projets','/priere':'prieres','/contact':'rejoindre',
+    '/missions':'projets','/priere':'prieres','/contact':'contact','/rejoindre':'rejoindre',
     '/temoignages':'temoignages','/soldiers-voice':'soldiers-voice','/soldiers-award':'soldiers-award',
     '/missions-humanitaires':'missions-humanitaires','/rubriques':'plus'
   };
   for(const [route,page] of Object.entries(mapping)){
     assert.ok(worker.includes('"'+route+'": "/vitrine/'+page+'.html"'),route);
-    assert.match(html(page),/sde-sitewide-2026\.css/,route);
+    assert.match(html(page),estBraises(page)?/braises\/braises\.css/:/sde-sitewide-2026\.css/,route);
   }
   assert.ok(worker.includes('assetPortail("/vitrine/portail.html")'));
   assert.ok(!css.includes('.ref-toolbar'),'Styles privés inchangés');
@@ -61,9 +68,10 @@ test('Identité SDE : Agenda, Programmes, IN FIRE, parcours et pied de page coh�
   assert.match(css,/background:#fffdf8!important/);
   assert.match(css,/color:#fff8e7!important/);
   assert.match(css,/color:#f1d690!important/);
-  assert.match(html('programmes'),/IN FIRE 2026/);
-  assert.match(html('programmes'),/Les prochains rendez-vous/);
-  assert.match(html('portail'),/SDE - Mouvement/i);
+  assert.match(documentDe('programmes.html').getElementById('infire').textContent,/IN FIRE[\s\S]*2026/);
+  assert.match(html('programmes'),/Les prochains rassemblements/);
+  assert.match(html('portail'),/Mouvement SDE/);
+  assert.match(CSS_BRAISES(),/\.b-pied \{/);
 });
 test('Identité SDE : formulaires et interactions préservés',()=>{
   for(const page of ['programmes','prieres','rejoindre','formulaire']){

@@ -19,7 +19,7 @@ function fixture(evenements=[]) {
   return {dom,w,d:w.document};
 }
 const visibles=d=>[...d.querySelectorAll("#parcours-sde .sde-parcours-card")].filter(x=>!x.hidden);
-
+import {estBraises} from "./helpers/braises.mjs";
 test("parcours : amélioration progressive et filtres accessibles",()=>{
   const {dom,d}=fixture();
   assert.equal(d.querySelectorAll("#parcours-sde .sde-parcours-card").length,12);
@@ -36,7 +36,6 @@ test("parcours : amélioration progressive et filtres accessibles",()=>{
   assert.equal(visibles(d).length,12);
   dom.window.close();
 });
-
 test("recherche : couvre tous les parcours, ignore les accents et annonce l'état vide",()=>{
   const {dom,d,w}=fixture();
   const input=d.getElementById("sde-dyn-search");
@@ -54,7 +53,6 @@ test("recherche : couvre tous les parcours, ignore les accents et annonce l'éta
   assert.equal(visibles(d).length,12);
   dom.window.close();
 });
-
 test("agenda : uniquement l'API publique, textes encodés sans insertion HTML",async()=>{
   const {dom,d}=fixture([{titre:"Conférence <IN FIRE>",date:"2026-10-31",heure:"08:30",lieu:"Abidjan"}]);
   await new Promise(resolve=>setTimeout(resolve,0));
@@ -66,7 +64,6 @@ test("agenda : uniquement l'API publique, textes encodés sans insertion HTML",a
   assert.equal(encart.querySelector("a").getAttribute("href"),"/vitrine/programmes#agenda");
   dom.window.close();
 });
-
 test("progression : bouton retour masqué avant défilement et accessible",()=>{
   const {dom,d}=fixture();
   assert.equal(d.querySelector(".sde-dyn-retour").hidden,true);
@@ -74,19 +71,20 @@ test("progression : bouton retour masqué avant défilement et accessible",()=>{
   assert.equal(d.querySelectorAll(".sde-dyn-progression").length,1);
   dom.window.close();
 });
-
 test("chargement : toutes les rubriques publiques disposent du design et de la navigation communs",()=>{
   for(const page of pages){
     const code=readFileSync("public/vitrine/"+page+".html","utf8");
+    if(estBraises(page)){assert.ok(code.includes("/vitrine/braises/braises.css")&&code.includes("/vitrine/braises/braises.js"),page);continue;}
     assert.ok(code.includes('/vitrine/'+(page==='index'?'sde-dynamique':'portail-unifie')+'.css'));
     assert.ok(code.includes('/vitrine/'+(page==='index'?'sde-dynamique':'portail-unifie')+'.js'));
   }
 });
-
 test("confidentialité : collecte en base déclarée sur l'accueil et l'inscription",()=>{
   for(const page of ["index","rejoindre"]){
     const html=readFileSync("public/vitrine/"+page+".html","utf8");
-    const section=html.slice(html.indexOf('id="confidentialite"'),html.indexOf("</section>",html.indexOf('id="confidentialite"')));
+    const debut=html.indexOf('id="confidentialite"');
+    assert.ok(debut>0,page);
+    const section=html.slice(debut,html.indexOf(estBraises(page)?"</p>":"</section>",debut));
     assert.match(section,/enregistrées dans la base de données/);
     assert.match(section,/demander l'accès, la rectification ou l'effacement/);
   }

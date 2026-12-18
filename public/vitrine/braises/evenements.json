@@ -1,0 +1,33 @@
+{
+  "_aide": "Rassemblements affichés dans le bandeau et l'agenda. Un rassemblement disparaît automatiquement après sa date de fin. lienEnLigne : lien Google Meet affiché dès l'inscription (laisser vide s'il n'est pas encore créé). Dates au format ISO avec fuseau (+00:00 = heure d'Abidjan).",
+  "groupeWhatsApp": "https://chat.whatsapp.com/EoI9QvyDSqHGTfJzpa1rJT",
+  "evenements": [
+    {
+      "id": "tpa-2026",
+      "titre": "Traversée Prophétique Annuelle 2026",
+      "sigle": "TPA",
+      "debut": "2026-12-18T20:00:00+00:00",
+      "fin": "2026-12-18T23:59:00+00:00",
+      "lieu": "En ligne · Google Meet",
+      "enLigne": true,
+      "lienEnLigne": "",
+      "resume": "Une nuit de prière, de consécration et de communion pour passer de 2026 à 2027 dans la foi.",
+      "image": "/vitrine/illus/tpa-2026.webp",
+      "page": "/programmes#tpa-2026"
+    },
+    {
+      "id": "alpha-12-2027",
+      "titre": "Alpha 12 · Jeûne et prière",
+      "sigle": "Alpha 12",
+      "debut": "2027-01-04T00:00:00+00:00",
+      "fin": "2027-01-15T23:59:00+00:00",
+      "lieu": "En ligne et dans les points SDE",
+      "enLigne": true,
+      "lienEnLigne": "",
+      "resume": "Douze jours de jeûne et de prière pour ouvrir l'année 2027 sur le thème « La Présence de Dieu ».",
+      "image": "/vitrine/photos/intercession.jpg",
+      "page": "/aleph-12",
+      "plusieursJours": true
+    }
+  ]
+}

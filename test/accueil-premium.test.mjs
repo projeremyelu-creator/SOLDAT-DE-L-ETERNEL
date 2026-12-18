@@ -7,81 +7,60 @@ const html=lire('public/vitrine/portail.html');
 const worker=lire('src/worker.js');
 const phare=JSON.parse(lire('public/vitrine/evenement-phare.json'));
 
-test('Accueil : témoignages publics réels et prière rapide sans publication automatique',async()=>{
- const dom=new JSDOM(html,{url:'https://mouvement-sde.org/',runScripts:'outside-only'}),w=dom.window,d=w.document;
- w.fetch=async url=>String(url).includes('temoignages-publics')?{ok:true,json:async()=>({temoignages:[{auteur:'Soldat A',texte:'Un parcours approuvé'},{auteur:'Soldat B',texte:'Autre témoignage'}]})}:{ok:false};
- w.eval(lire('public/vitrine/sde-accueil-engagement.js'));
- d.dispatchEvent(new w.Event('DOMContentLoaded'));
- await new Promise(r=>setTimeout(r,20));
- assert.deepEqual([...d.querySelectorAll('.sde-home-testimonial p')].map(p=>p.textContent),['Un parcours approuvé','Autre témoignage']);
- assert.equal(d.getElementById('sde-home-testimonials').hidden,false);
- assert.equal(d.querySelectorAll('.sde-home-testimonial-controls button').length,2);
- assert.ok(d.querySelector('#sde-prayer-dialog form[method=post] textarea[name=sujet][required]'));
- assert.ok(d.querySelector('#sde-prayer-dialog a[href="/confidentialite"]'));
- assert.ok(d.querySelector('#sde-video-ambience[aria-pressed="false"]'));
- assert.ok(d.querySelector('.sde-visionnaires img[src="/vitrine/photos/jeremy-glazai.jpg"]'));
- assert.ok(d.querySelector('.sde-visionnaires img[src="/vitrine/photos/amy-glazai.jpg"]'));
- dom.window.close();
+import {documentDe,pageBraises,CSS_BRAISES,sansModules} from './helpers/braises.mjs';
+test('Accueil : prière et témoignages publiés sur leurs pages validées, sans publication automatique ni contenu inventé',()=>{
+ const d=documentDe('portail.html');
+ assert.ok(d.querySelector('#engagement a[href="/priere"]'),'prière : page dédiée avec son formulaire');
+ assert.ok(d.querySelector('#engagement a[href="/temoignages"]'),'témoignages : page des textes validés');
+ assert.doesNotMatch(d.getElementById('engagement').innerHTML,/<blockquote/,'aucun témoignage rédigé à la place des membres');
+ assert.ok(d.querySelector('#leaders img[src="/vitrine/photos/jeremy-glazai.jpg"]'));
+ assert.ok(d.querySelector('#leaders img[src="/vitrine/photos/amy-glazai.jpg"]'));
+ assert.equal(d.querySelectorAll('video[autoplay], audio').length,0,'aucun son ni vidéo automatique');
 });
-
-test('Accueil premium : sections 01 à 08 dans l’ordre demandé',()=>{
- const repères=[
-  ['01 en-tête','class="site-header"'],['02 hero','class="ap-hero"'],['03 programmes','id="programmes-accueil"'],
-  ['04 pôles','id="poles-accueil"'],['05 missions et impact','id="impact-accueil"'],['06 prières et témoignages','id="priere-temoignages"'],
-  ['07 galerie','id="galerie-accueil"'],['08 soutenir et rejoindre','id="rejoindre-accueil"'],['pied de page','class="site-footer']
- ];
+test('Accueil : huit sections dans l’ordre retenu par la refonte',()=>{
+ const repères=[['en-tête','class="b-entete"'],['1 héros','class="b-heros"'],['2 prochain rassemblement','data-b-bandeau'],['3 vision','id="vision"'],['4 visages','id="visages"'],
+  ['5 leaders','id="leaders"'],['6 rassemblements','id="rassemblements"'],['7 pôles','id="poles"'],['8 rejoindre, prier, soutenir','id="engagement"'],['pied de page','class="b-pied"']];
  let précédent=-1;
- for(const [nom,clé] of repères){
-  const position=html.indexOf(clé);
-  assert.ok(position>précédent,`${nom} absent ou hors ordre`);
-  précédent=position;
- }
- assert.doesNotMatch(html,/<span class="ap-num">\d+<\/span>/,'les grandes sections ne reprennent pas la numérotation des trois expressions');
+ for(const [nom,clé] of repères){const position=html.indexOf(clé);assert.ok(position>précédent,`${nom} absent ou hors ordre`);précédent=position;}
+ assert.equal(documentDe('portail.html').querySelectorAll('main > section').length,8);
 });
-
-test('Accueil premium : en-tête avec logo, menu compact, recherche et connexion',()=>{
- const header=html.slice(html.indexOf('<header class="site-header"'),html.indexOf('</header>'));
- for(const part of ['class="site-brand"','class="site-menu"','href="/rechercher"','class="site-portal-cta"','Mon Portail S.D.E<span','class="site-burger"'])assert.ok(header.includes(part),part);
- assert.match(header,/Mon Portail S\.D\.E/);
+test('Accueil : en-tête avec logo, navigation, Mon espace et Soutenir',()=>{
+ const d=documentDe('portail.html'),h=d.querySelector('header.b-entete');
+ assert.ok(h.querySelector('a.b-logo[href="/"] img[src="/vitrine/logo-96.webp"]'));
+ assert.equal(h.querySelectorAll('.b-nav a').length,5);
+ assert.ok(h.querySelector('a[href="/portail"]')&&h.querySelector('a.b-btn[href="/soutenir"]')&&h.querySelector('#b-menu-bouton'));
+ assert.ok(d.querySelector('.b-pied a[href="/rechercher"]'),'la recherche reste joignable depuis le pied de page');
 });
-
-test('Accueil premium : hero 2+3 cinématique, quatre accès et une seule annonce TPA compacte',()=>{
- const hero=html.slice(html.indexOf('class="ap-hero"'),html.indexOf('id="programmes-accueil"'));
- assert.match(hero,/<h1[^>]*>UN PEUPLE ALIGNÉ<br>POUR L’IMPACT<br><span>DU ROYAUME<\/span><\/h1>/i);
- assert.match(hero,/DISCIPLINE[\s\S]*UNITÉ[\s\S]*IMPACT/i);
- assert.ok(html.includes('logo-96.webp'),'le logo officiel reste présent dans la navigation commune');
- assert.equal((hero.match(/class="ap-btn[^"]*"/g)||[]).length,2,'deux accès principaux Citadelle');
- for(const libellé of ['Découvrir','Rejoindre','Exode 33:14'])assert.ok(hero.includes(libellé),libellé);
- assert.equal((html.match(/<img[^>]+tpa-2026\.webp/g)||[]).length,0,'affiche non chargée sur l’accueil compact');
- assert.equal((html.match(/<link rel="preload" as="image" href="\/vitrine\/illus\/tpa-2026\.webp"/g)||[]).length,0,'plus de préchargement de l’affiche cachée');
- assert.ok(!html.includes('infire-takeover'),'plus de bandeau doublon');
- assert.ok(!html.includes('sde-event-root'),'plus de second bloc TPA à l’accueil');
+test('Accueil : héros champ de braises, deux accès, Ézéchiel 37 et une seule annonce du prochain rassemblement',()=>{
+ const d=documentDe('portail.html'),hero=d.querySelector('.b-heros');
+ assert.equal(hero.querySelectorAll('h1').length,1);
+ assert.match(hero.querySelector('h1').textContent,/Un réveil se lève/);
+ assert.ok(hero.querySelector('canvas.b-braises[aria-hidden="true"]')&&hero.querySelector('.b-braises-fixe'),'braises animées avec repli fixe');
+ assert.equal(hero.querySelectorAll('.b-actions a').length,2);
+ assert.match(hero.textContent,/Ézéchiel 37:9/);
+ assert.ok(hero.querySelector('img[src="/vitrine/logo-sde.webp"]'),'logo officiel');
+ assert.equal((html.match(/<link rel="preload" as="image"/g)||[]).length,0,'aucune affiche préchargée');
+ assert.ok(!html.includes('infire-takeover')&&!html.includes('sde-event-root'),'aucun second bloc d’annonce');
+ assert.equal(d.querySelectorAll('[data-b-bandeau]').length,1);
 });
-
-test('Accueil premium : la fiche événement centrale alimente l’accueil sans valeur divergente',()=>{
- assert.equal(phare.id,'tpa-2026');
+test('Accueil : la source des rassemblements alimente l’accueil sans valeur divergente',()=>{
+ const evts=JSON.parse(lire('public/vitrine/braises/evenements.json')).evenements;
+ const tpa=evts.find(e=>e.id===phare.id);
+ assert.equal(tpa.debut,phare.debut,'même date que la fiche centrale');
  assert.ok(html.includes('datetime="'+phare.debut+'"'),'date et heure TPA vérifiées');
- assert.ok(html.includes(phare.lieu),'lieu');
- assert.ok(html.includes(phare.titreCourt),'titre de la carte TPA cohérent');
- assert.ok(html.includes(phare.inscription),'lien d’inscription');
- assert.ok(html.includes(phare.debut),'horodatage');
- assert.ok(existsSync('public'+phare.affiche),'affiche présente');
- assert.ok(existsSync('public/vitrine/photos/hero-sde-1280.webp'),'image de fond discrète');
+ assert.ok(html.includes('href="'+tpa.page+'"'),'fiche du rassemblement');
+ for(const e of evts)assert.ok(existsSync('public'+e.image),'image présente : '+e.image);
+ assert.ok(existsSync('public/vitrine/photos/hero-sde-1280.webp'),'photo de la famille SDE');
 });
-
-test('Accueil premium : cinq pôles, missions, témoignages sans contenu inventé, galerie harmonisée',()=>{
- const poles=html.slice(html.indexOf('id="poles-accueil"'),html.indexOf('id="impact-accueil"'));
- assert.equal((poles.match(/class="sde-pole-officiel-lien"/g)||[]).length,5);
- const galerie=html.slice(html.indexOf('id="galerie-accueil"'),html.indexOf('id="rejoindre-accueil"'));
- assert.match(galerie,/class="ap-galerie"/);
- assert.ok((galerie.match(/<img /g)||[]).length>=3);
- assert.ok(!/class="ap-card"[^>]*>[^<]*<img[^>]*src="[^"]*(avatar|portrait)/i.test(html));
- const témoignages=html.slice(html.indexOf('id="priere-temoignages"'),html.indexOf('id="galerie-accueil"'));
- assert.ok(témoignages.includes('/temoignages'),'les témoignages renvoient à la page validée');
- const panneau=témoignages.slice(témoignages.indexOf('<h3>Témoignages</h3>'));
- assert.doesNotMatch(panneau,/<blockquote|«/,'aucun témoignage rédigé à la place des membres : seuls les textes validés sont publiés sur la page dédiée');
+test('Accueil : cinq pôles, missions réelles, galerie de vraies photos, aucun contenu inventé',()=>{
+ const d=documentDe('portail.html');
+ const poles=[...d.querySelectorAll('#poles a.b-pole')].map(a=>a.getAttribute('href'));
+ assert.deepEqual(poles,['/pole-reveil','/pole-social','/pole-logistique','/pole-medias','/pole-formation']);
+ const photos=[...d.querySelectorAll('#visages .b-mosaique img')];
+ assert.ok(photos.length>=6);
+ for(const img of photos){assert.ok(img.alt.length>10,'texte alternatif descriptif');assert.ok(existsSync('public'+img.getAttribute('src')),img.getAttribute('src'));}
+ assert.ok(!/avatar|portrait-generique|stock/i.test(d.getElementById('visages').innerHTML));
 });
-
 test('Accueil premium : indicateurs issus de /api/impact, agrégats seulement, aucune donnée personnelle',()=>{
  assert.match(worker,/p === "\/api\/impact" && req\.method === "GET"/);
  const fonction=worker.slice(worker.indexOf('async function apiImpact'),worker.indexOf('async function apiImpact')+1600);
@@ -94,30 +73,22 @@ test('Accueil premium : indicateurs issus de /api/impact, agrégats seulement, a
  assert.ok(!script.includes('innerHTML'),'texte brut uniquement');
  assert.ok(script.includes('Number(d[t[0]]) > 0'),'les valeurs nulles ne sont pas affichées');
 });
-
-test('Accueil SDE 2+3 : le thème officiel remplace réellement les anciennes feuilles',()=>{
+test('Accueil : le système braises remplace réellement les anciennes feuilles, sans script en ligne',()=>{
  const feuilles=[...html.matchAll(/<link rel="stylesheet" href="([^\"]+)"/g)].map(m=>m[1]);
- assert.ok(feuilles.some(f=>f.includes('sde-citadelle-reference-v4.css')),'socle Citadelle V4 conservé');
- assert.ok(feuilles.some(f=>f.includes('sde-reference-maquette-2026.css')),'socle maquette 14 novembre conservé');
-  assert.ok(feuilles.at(-1).includes('sde-maquettes-integrales.css'),'la charte intégrale reste la dernière couche graphique');
- assert.ok(feuilles.includes('/vitrine/sde-accueil-premium.css?v=405b772b7a5d')||feuilles.some(f=>f.includes('sde-accueil-premium.css')),'structure de l\'accueil conservée');
- for(const ancien of ['sde-fusion.css','sde-v5-complet.css','sde-six-maquettes-2027.css','sde-maquette-hero.css','accueil-maquette.css'])
-   assert.ok(!feuilles.some(f=>f.includes(ancien)),'ancienne feuille encore chargée : '+ancien);
- assert.ok(html.includes('sde23-native')&&html.includes('sde-accueil-premium.js'));
+ assert.deepEqual(sansModules(feuilles.filter(f=>f.startsWith('/vitrine/'))).map(f=>f.split('?')[0]),['/vitrine/braises/braises.css'],'une seule feuille de thème');
+ for(const ancien of ['sde-fusion.css','sde-citadelle','sde-reference-maquette','sde-maquettes-integrales','sde-accueil-premium.css','accueil-maquette.css'])
+  assert.ok(!html.includes(ancien),'ancienne feuille encore chargée : '+ancien);
  const inline=[...html.matchAll(/<script[^>]*>/g)].filter(([tag])=>!tag.includes('src=')&&!tag.includes('application/ld+json'));
  assert.equal(inline.length,0,'CSP : aucun script en ligne');
- const css=lire('public/vitrine/sde-citadelle-celeste-2027.css');
- for(const jeton of ['#071226','#f4ebdd','#d8b455','#3a245f','#405a45','prefers-reduced-motion'])assert.ok(css.includes(jeton),jeton);
- assert.ok(html.includes('ap-navy')&&html.includes('ap-mil')&&html.includes('ap-dark'),'les sections et parcours sont conservés');
+ const css=CSS_BRAISES();
+ for(const jeton of ['--nuit: #1e1330','--violet: #6b4fa0','--or: #d4af37','--braise: #8b3a3a','--cendre: #f6f1e7'])assert.ok(css.includes(jeton),jeton);
 });
-
 test('Accueil premium : identifiants uniques et un seul h1',()=>{
  const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
  const doublons=ids.filter((id,i)=>ids.indexOf(id)!==i);
  assert.deepEqual([...new Set(doublons)],[]);
  assert.equal((html.match(/<h1[\s>]/g)||[]).length,1);
 });
-
 test('/api/impact : totaux calculés sur de vraies fiches, doublons de pays fusionnés, rien de privé exposé',async()=>{
  const {default:app}=await import('../src/worker.js');
  const futur='2099-01-01';
@@ -136,17 +107,13 @@ test('/api/impact : totaux calculés sur de vraies fiches, doublons de pays fusi
  assert.deepEqual({...body,majLe:undefined},{ok:true,membresActifs:2,pays:2,formations:1,missionsEnCours:1,rendezVousAVenir:1,majLe:undefined});
  assert.ok(!JSON.stringify(body).match(/Secret|a@b\.c/));
 });
-
-
-test('Stabilité du titre premium à 1100 et 1280 px avant chargement de la police',()=>{
- const css=lire('public/vitrine/sde-accueil-premium.css');
- assert.ok(css.includes('@media(min-width:1000px)'));
- assert.match(css,/\.ap-hero \.ap-hero-copy h1\s*\{\s*min-height:3\.15em;/);
- assert.ok(html.includes('class="ap-hero-copy"'));
+test('Stabilité du titre avant chargement de la police : police de secours proche et hauteur du héros réservée',()=>{
+ const css=CSS_BRAISES();
+ assert.match(css,/--f-titre: "Cormorant Garamond", Georgia/);
+ assert.match(css,/\.b-heros \{[^}]*min-height: calc\(100svh - var\(--entete\) - var\(--barre-bas\)\)/);
+ assert.match(html,/family=Cormorant\+Garamond[^"]*display=swap/);
  assert.ok(html.includes('id="titre-accueil"'));
 });
-
-
 test('Stabilité de la vitrine à 1024 px : colonnes ancrées pendant le chargement des polices',()=>{
  const css=lire('public/vitrine/sde-accueil-premium.css');
  const anchor=css.slice(css.indexOf('Tablette paysage 1000–1099px'));
@@ -156,16 +123,9 @@ test('Stabilité de la vitrine à 1024 px : colonnes ancrées pendant le chargem
  assert.match(anchor,/\.ap-hero \.ap-hero-copy,\s*\.ap-hero \.ap-poster\{\s*align-self:start;/);
  assert.match(anchor,/\.ap-hero \.ap-hero-copy \.ap-lead\{\s*min-height:calc\(1\.65em \* 4\)/);
 });
-
-test('Accueil premium : 960 et 1100 px gardent les colonnes ancrées et la TPA sans saut de compteur',()=>{
- const css=lire('public/vitrine/sde-accueil-premium.css');
- const tablette=css.slice(css.indexOf('Recette Chromium 08/11'));
- assert.ok(tablette.startsWith('Recette Chromium 08/11'));
- assert.match(tablette,/@media \(min-width:861px\) and \(max-width:1199px\)/);
- assert.match(tablette,/\.ap-hero \.ap-hero-inner\{align-items:start;/);
- assert.match(tablette,/\.ap-hero \.ap-hero-copy,\s*\.ap-hero \.ap-poster\{align-self:start;/);
- assert.match(tablette,/@media \(min-width:861px\) and \(max-width:999px\)/);
- assert.match(tablette,/\.ap-hero \.ap-hero-copy h1\{min-height:3\.15em;/);
- assert.match(css,/\.ap-countdown\{[^}]*min-height:1\.5em;line-height:1\.5/);
- assert.match(html,/id="ap-countdown"/);
+test('Compte à rebours : cases de largeur fixe et chiffres tabulaires, sans saut à chaque minute',()=>{
+ const css=CSS_BRAISES();
+ assert.match(css,/\.b-decompte \{[^}]*font-variant-numeric: tabular-nums/);
+ assert.match(css,/\.b-decompte div \{[^}]*min-width: 52px/);
+ assert.match(html,/data-b-decompte role="timer"/);
 });

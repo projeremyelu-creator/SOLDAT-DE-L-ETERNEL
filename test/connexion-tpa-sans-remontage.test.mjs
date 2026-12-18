@@ -18,9 +18,9 @@ test('Connexion sans bandeau TPA ni navigation publique et sans remontage React'
 });
 test('Date TPA accessible sur la page Programmes sans Javascript',()=>{
  const d=new JSDOM(readFileSync('public/vitrine/programmes.html','utf8'));
- const clock=d.window.document.querySelector('#sde-event-root .event-clock');
- assert.ok(clock);
- assert.ok(clock.querySelector('time[datetime="2026-12-18T20:00:00Z"]'));
- assert.doesNotMatch(clock.textContent,/--/);
+ const time=d.window.document.querySelector('#tpa-2026 time[datetime="2026-12-18T20:00:00+00:00"]');
+ assert.ok(time);
+ assert.doesNotMatch(time.textContent,/--/);
+ assert.match(time.textContent,/18 décembre/);
  d.window.close();
 });

@@ -7,9 +7,9 @@ const html=readFileSync('public/vitrine/portail.html','utf8');
 const doc=new JSDOM(html).window.document;
 const css=readFileSync('public/vitrine/sde-citadelle-celeste-2027.css','utf8');
 const audit=readFileSync('scripts/audit-public-mobile.mjs','utf8');
-
+import {CSS_BRAISES} from './helpers/braises.mjs';
 test("PageSpeed : afficher une affiche TPA compacte sur mobile sans casser l'affiche officielle",()=>{
- assert.ok(doc.querySelector('.sde-shell-event a[href="/programmes#tpa-2026"]'),'bandeau compact vers la fiche officielle');
+ assert.ok(doc.querySelector('#rassemblements a[href="/programmes#tpa-2026"]'),'carte compacte vers la fiche officielle');
  assert.equal(doc.querySelectorAll('img[src="/vitrine/illus/tpa-2026.webp"]').length,0,'l’affiche lourde est évitée sur l’accueil');
  const preload=doc.querySelector('link[rel="preload"][as="image"]');
  assert.equal(preload,null);
@@ -17,23 +17,16 @@ test("PageSpeed : afficher une affiche TPA compacte sur mobile sans casser l'aff
  assert.ok(existsSync(old));
  const mobile='public/vitrine/illus/tpa-2026-mobile.webp';
  if(existsSync(mobile))assert.ok(statSync(mobile).size<=statSync(old).size);
- assert.ok(doc.querySelector('#prochain-rendez-vous time[datetime]'));
+ assert.ok(doc.querySelector('#rassemblements time[datetime]'));
 });
-
-test('Le thème est découvert directement, sans @import en cascade après les autres CSS',()=>{
- const link=[...doc.querySelectorAll('head link[rel=stylesheet]')].map(x=>x.getAttribute('href'));
- const premium=link.findIndex(x=>x.includes('/vitrine/sde-premium-public.css'));
- const accueil=link.findIndex(x=>x.includes('/vitrine/sde-accueil-premium.css'));
- assert.ok(premium>=0&&premium<accueil);
- assert.ok(link.includes(link.find(x=>x.includes('sde-shell-public.css'))),'navigation commune conservée');
- assert.ok(link.some(x=>x.includes('sde-citadelle-reference-v4.css')),'socle 2+3 responsive conservé');
- assert.ok(link.some(x=>x.includes('sde-reference-maquette-2026.css')),'charte du 14 novembre conservée comme socle');
- assert.ok(link.at(-1).includes('sde-maquettes-integrales.css'),'la couche intégrale responsive doit être chargée en dernier');
- for(const legacy of ['sde-maquette-hero.css','sde-six-maquettes-2027.css','sde-fusion.css'])assert.ok(!link.some(x=>x.includes(legacy)),'ancien style '+legacy);
- assert.doesNotMatch(html,/<style>[^<]*@import[^<]*sde-premium-public\.css/i);
- assert.ok(link.some(x=>x.includes('sde-citadelle-celeste-2027.css')),'composants visuels antérieurs couverts par la V4');
+test('Le thème est découvert directement, sans @import en cascade ni couches historiques',()=>{
+ const link=[...doc.querySelectorAll('head link[rel=stylesheet]')].map(x=>x.getAttribute('href')).filter(x=>x.startsWith('/vitrine/'));
+ assert.deepEqual(link.map(x=>x.split('?')[0]),['/vitrine/braises/braises.css','/vitrine/sde-media-archives.css'],'une feuille de thème, plus le module des vidéos transmises');
+ for(const legacy of ['sde-maquette-hero.css','sde-six-maquettes-2027.css','sde-fusion.css','sde-maquettes-integrales.css'])assert.ok(!link.some(x=>x.includes(legacy)),'ancien style '+legacy);
+ assert.doesNotMatch(CSS_BRAISES(),/@import/);
+ assert.doesNotMatch(html,/<style>[^<]*@import/i);
+ assert.ok(css.length>0,'les composants visuels antérieurs restent disponibles pour les autres pages');
 });
-
 test('Le contraste des cartes est explicite et les images de fond mobiles ne bloquent plus l’affichage',()=>{
  for(const name of ['ap-next','ap-upcoming','ap-mission','ap-panel','ap-indicateurs']){
   assert.ok(css.includes('.'+name),name);
@@ -47,7 +40,6 @@ test('Le contraste des cartes est explicite et les images de fond mobiles ne blo
  assert.ok(audit.includes('posterImageSource'));
  assert.ok(audit.includes('x.ratio<4.5'));
 });
-
 test('Le format mobile est produit par le pipeline sans dépendance réseau tierce',()=>{
  const packageJson=JSON.parse(readFileSync('package.json','utf8'));
  assert.ok(packageJson.scripts['prebuild:experience'].startsWith('node scripts/optimiser-affiche-mobile.mjs'));

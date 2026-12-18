@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-const file=p=>readFileSync(p,'utf8');
+const file=p=>readFileSync(p,'utf8');import {documentDe,CSS_BRAISES} from './helpers/braises.mjs';
 test('La vitrine, les espaces privés et les modules utilisent une charte réellement compilée',()=>{
  const css=file('frontend/business-mosaic.css'),entry=file('frontend/experience.css');
  assert.ok(entry.includes('@import "./business-mosaic.css"'));
@@ -52,21 +52,16 @@ test('Les entrées de consultation des dossiers privés restent des routes authe
  assert.ok(worker.includes('if (p.startsWith("/administration") && u.niveau < 1)'));
  assert.ok(worker.includes('return erreur("refuse", "Accès réservé aux responsables autorisés.", 403)'));
 });
-
-
-test('Accueil premium : hero Citadelle 2027, deux actions et bandeau TPA compact',()=>{
- const html=file('public/vitrine/portail.html');
- const css=file('public/vitrine/sde-accueil-premium.css');
- const hero=html.slice(html.indexOf('class="ap-hero"'),html.indexOf('id="programmes-accueil"'));
- assert.ok(hero.length>500,'Le hero précède l’agenda');
- assert.equal((html.match(/<img[^>]+src="\/vitrine\/illus\/tpa-2026\.webp"/g)||[]).length,0,'pas de grande affiche dans l’accueil compact');
+test('Accueil : héros braises, deux actions et prochain rassemblement compact',()=>{
+ const html=file('public/vitrine/portail.html'),d=documentDe('portail.html');
+ const hero=d.querySelector('.b-heros');
+ assert.ok(hero.compareDocumentPosition(d.getElementById('rassemblements'))&4,'Le héros précède les rassemblements');
+ assert.equal((html.match(/<img[^>]+src="\/vitrine\/illus\/tpa-2026\.webp"[^>]+fetchpriority/g)||[]).length,0,'pas de grande affiche prioritaire');
  assert.ok(html.includes('href="/programmes#tpa-2026"'));
  assert.ok(html.includes('datetime="2026-12-18T20:00:00+00:00"'));
- assert.ok(hero.includes('class="ap-actions sde-citadel-actions sde23-actions"'));
- assert.equal((hero.match(/class="ap-btn[^"]*"/g)||[]).length,2,'deux destinations visibles');
- for(const link of ['/calendrier','/contact#rejoindre','/mouvement#film'])assert.ok(hero.includes('href="'+link+'"'),'Action manquante '+link);
- assert.match(css,/\.ap-hero-inner\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
- assert.match(css,/@media\(max-width:860px\)/);
+ assert.deepEqual([...hero.querySelectorAll('.b-actions a')].map(a=>a.getAttribute('href')),['#vision','#rassemblements']);
+ const css=CSS_BRAISES();
+ assert.match(css,/@media \(max-width: 899px\)/);
  assert.match(css,/prefers-reduced-motion/);
 });
 test('Tableaux SDE : données réelles pour les barres, formations, rendez-vous, sans contenu simulé',()=>{
@@ -83,8 +78,6 @@ test('Tableaux SDE : données réelles pour les barres, formations, rendez-vous,
  assert.ok(css.includes(".sde-mosaic-bar-track"));
  assert.ok(css.includes(".sde-mosaic-course-list"));
 });
-
-
 test('Références tactiques SDE : trois écrans fonctionnels et styles responsives compilables',()=>{
  const ops=file('frontend/operations.jsx'),tac=file('frontend/tactical-panels.jsx');
  const css=file('frontend/tactical-panels.css'),entry=file('frontend/experience.css');
@@ -112,24 +105,14 @@ test('Terminal tactique : agrégats API, aucun GPS ni biométrie artificielle',(
  assert.ok(ops.includes("useData('/api/mon-parcours-academy'"));
  assert.ok(backend.includes('dashboardMetrics'));
 });
-
-
-test('Priorité 01 : accueil sans double affiche TPA, vision et trois actions maintenues',()=>{
- const home=file('public/vitrine/portail.html');
- const sitecss=file('public/vitrine/sde-sitewide-2026.css');
- assert.match(home,/class="ap-hero"/);
- assert.match(home,/class="sde-shell-event sde-tpa-hero-card"/);
+test('Priorité 01 : accueil sans double affiche, vision et trois portes maintenues',()=>{
+ const d=documentDe('portail.html'),home=file('public/vitrine/portail.html');
+ assert.equal(d.querySelectorAll('[data-b-bandeau]').length,1);
  assert.ok(!home.includes('sde-community-band'),'plus de second bandeau');
- assert.equal((home.match(/<img[^>]+src="\/vitrine\/illus\/tpa-2026\.webp"/g)||[]).length,0);
- for(const href of ['/contact#rejoindre','/mouvement#film']){
-  const bloc=home.slice(home.indexOf('class="ap-hero"'),home.indexOf('id="programmes-accueil"'));
-  assert.ok(bloc.includes('href="'+href+'"'),href);
- }
- assert.ok(home.includes('class="sde-shell-event sde-tpa-hero-card"')&&home.includes('href="/programmes#tpa-2026"'));
- assert.ok(sitecss.includes('Refonte structurée 03/11/2026'));
- assert.ok(sitecss.includes('.sde-rail{'));
- assert.ok(sitecss.includes('display:none!important'));
- assert.ok(sitecss.includes('site-mega-panel'));
+ assert.ok(d.getElementById('vision'));
+ assert.deepEqual([...d.querySelectorAll('#engagement .b-porte .b-btn')].map(a=>a.getAttribute('href')),['/rejoindre','/priere','/soutenir']);
+ const sitecss=file('public/vitrine/sde-sitewide-2026.css');
+ assert.ok(sitecss.includes('Refonte structurée 03/11/2026')&&sitecss.includes('site-mega-panel'),'les autres pages gardent leur feuille commune');
 });
 test('Priorité 02 : onglets privés cohérents et registres accessibles sur mobile',()=>{
  const nav=file('frontend/reference-shell.jsx');
@@ -146,10 +129,14 @@ test('Priorité 02 : onglets privés cohérents et registres accessibles sur mob
 });
 test('Priorité 03 : galerie, soutien et pages publiques partagent les principes de navigation',()=>{
  const album=file('public/vitrine/album-infire.html');
- const don=file('public/vitrine/soutenir.html');
+ const don=file('public/vitrine/album-infire.html');
+ const soutien=documentDe('soutenir.html');
+ for(const href of ['/','/programmes','/rejoindre'])assert.ok(soutien.querySelector('.b-barre-bas a[href="'+href+'"]'),'Soutenir : '+href);
+ assert.ok(soutien.querySelector('form[method=post][data-b-soutien]'));
+ assert.match(soutien.body.textContent,/Paiement en ligne bientôt disponible/);
  const extras=file('public/vitrine/sde-standalone-clarte.css');
  const global=file('public/vitrine/sde-sitewide-2026.css');
- for(const page of [album,don]){
+ for(const page of [album]){
   assert.match(page,/sde-standalone-clarte\.css\?v=/);
   assert.match(page,/class="sde-standalone-bottom"/);
   for(const href of ['/','/contact#rejoindre','/programmes#agenda','/soutenir','/rubriques'])
@@ -158,14 +145,10 @@ test('Priorité 03 : galerie, soutien et pages publiques partagent les principes
  assert.match(album,/class="tab" type="button" role="tab" data-year="2024"/);
  assert.match(album,/class="tab" type="button" role="tab" data-year="2025"/);
  assert.match(album,/class="tab" type="button" role="tab" data-year="2026"/);
- assert.match(don,/Paiement en ligne en préparation/);
- assert.match(don,/data-sde-form/);
- assert.match(extras,/\.sde-standalone-bottom/);
+  assert.match(extras,/\.sde-standalone-bottom/);
  assert.match(extras,/@media\(max-width:900px\)/);
  for(const term of ['ressources-grille','hub-grid','sde-initiative-section','sde-public-bottom-nav'])assert.ok(global.includes(term));
 });
-
-
 test('Nouvelle étape : cinq pôles accessibles avec onglets, liens directs et sections existantes',()=>{
  const names=['pole-reveil','pole-social','pole-logistique','pole-medias','pole-formation'];
  for(const name of names){
@@ -216,12 +199,11 @@ test('Nouvelle étape : palette publique et poste de commandement premium access
   assert.ok(ops.includes("portal.selectionner('"+target+"')"),'Module '+target);
  assert.ok(ops.includes('portal.compte.niveau>=2'),'Finances direction toujours conditionnelles');
 });
-
 test('La refonte 2+3 remplace bien les structures et couleurs de l’ancienne mosaïque',()=>{
  const html=file('public/vitrine/portail.html');
- const hero=new JSDOM(html).window.document.querySelector('.sde23-actions');
- assert.ok(hero,'Hero 2+3 absent de la page publique');
- assert.deepEqual([...hero.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/contact#rejoindre','/calendrier']);
+ const hero=new JSDOM(html).window.document.querySelector('.b-heros .b-actions');
+ assert.ok(hero,'Héros de la refonte absent de la page publique');
+ assert.deepEqual([...hero.querySelectorAll('a')].map(a=>a.getAttribute('href')),['#vision','#rassemblements']);
  const shell=file('public/vitrine/sde-shell-public.css');
  assert.match(shell,/\.sde23-actions/);
  assert.match(shell,/@media\(max-width:390px\)/);

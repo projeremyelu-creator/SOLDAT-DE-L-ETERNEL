@@ -4,12 +4,12 @@ import {readFileSync,readdirSync,existsSync} from "node:fs";
 import {join} from "node:path";
 const root="public/vitrine";
 const read=(p)=>readFileSync(p,"utf8");
-const pages=readdirSync(root).filter(name=>name.endsWith(".html"));
+const pages=readdirSync(root).filter(name=>name.endsWith(".html"));import {estBraises} from "./helpers/braises.mjs";
 test("38 pages publiques : toutes les charte SDE chargées",()=>{
   assert.equal(pages.length>=38,true,"Ne pas retirer de page de la vitrine");
   for(const name of pages){
     const html=read(join(root,name));
-    const style=name.startsWith("tableau-")?"sde-premium-dashboards.css":"sde-premium-public.css";
+    const style=estBraises(name.replace(".html",""))?"braises/braises.css":name.startsWith("tableau-")?"sde-premium-dashboards.css":"sde-premium-public.css";
     assert.ok(html.includes("/vitrine/"+style),name+" : palette non chargée");
     assert.ok(html.includes("<head")&&html.includes("</head>"),name+" : en-tête manquant");
     assert.ok(html.indexOf("/vitrine/"+style)<html.indexOf("</head>"),name+" : lien placé hors head");
@@ -46,8 +46,6 @@ test("Liens métiers et confidentialité conservés",()=>{
  ];
  for(const [name,tokens] of documents){const html=read(join(root,name));for(const t of tokens)assert.ok(html.includes(t),name+" : "+t);}
 });
-
-
 test("Phase 2 : cinq accès publics mobiles, sans fuite des finances internes",()=>{
  const js=read("public/vitrine/portail-unifie.js");
  const css=read("public/vitrine/sde-premium-public.css");
@@ -85,8 +83,6 @@ test("Phase 2 : galerie IN FIRE premium, focus retenu et fermeture clavier",()=>
   assert.ok(html.includes('data-year="'+y+'"'));
  }
 });
-
-
 test("Fusion 03 + 04 : habillage cohérent public, membre, admin et OS",()=>{
  const pub=read("public/vitrine/sde-premium-public.css");
  const dash=read("public/vitrine/sde-premium-dashboards.css");
@@ -117,8 +113,6 @@ test("Navigation mobile privée : cinq raccourcis et respect de l'authentificati
   assert.match(html,/sde-premium-dashboards\.css\?v=[a-zA-Z0-9-]+/);
  }
 });
-
-
 test("CLS : Programmes et Mouvement ne doublent pas le verset et gardent l'intro stable",()=>{
  const css=read("public/vitrine/sde-declinaisons-fonctionnelles-2027.css");
  const js=read("public/vitrine/sde-versets.js");

@@ -929,7 +929,8 @@ async function injecterSite(reponse, env, page) {
     if (aRien) return reponse;
     let r = new HTMLRewriter();
     const banniere = bannierePourPage(page, site.banniere);
-    if (banniere) r = r.on("body", { element(e) { e.prepend(banniere, { html: true }); } });
+    /* La bannière administrable se place dans son emplacement réservé, sous le lien d'évitement. */
+    if (banniere) r = r.on("#site-banniere-slot", { element(e) { e.setInnerContent(banniere, { html: true }); } });
     if (site.contact.email) r = r.on("#c-mail", { element(e) { e.setInnerContent(site.contact.email); } });
     if (site.contact.telephone) r = r.on("#c-tel", { element(e) { e.setInnerContent(site.contact.telephone); } });
     if (page === "programmes" && site.programmes.length) r = r.on(".programmes", { element(e) { e.setInnerContent(htmlProgrammes(site.programmes), { html: true }); } });
@@ -1810,11 +1811,11 @@ async function traiter(req, env, ctx) {
       // L’ancien lien public d’adhésion mène au formulaire existant,
       // sans rediriger les routes privées authentifiées.
       if (p === "/nous-rejoindre" && (req.method === "GET" || req.method === "HEAD"))
-        return new Response(null, {status:301,headers:{location:url.origin+"/contact#rejoindre", "cache-control":"public, max-age=300"}});
+        return new Response(null, {status:301,headers:{location:url.origin+"/rejoindre", "cache-control":"public, max-age=300"}});
       // Ancien lien public d’adhésion : formulaire de contact canonique.
       // Ne pas altérer /mon-espace ni /administration (routes protégées).
       if (p === "/nous-rejoindre" && (req.method === "GET" || req.method === "HEAD"))
-        return new Response(null, {status:301,headers:{location:url.origin+"/contact#rejoindre", "cache-control":"public, max-age=300"}});
+        return new Response(null, {status:301,headers:{location:url.origin+"/rejoindre", "cache-control":"public, max-age=300"}});
       // L'ancien lien des coachs doit rester authentifié, sans page publique.
       if (p === "/academy-enseignants" && (req.method === "GET" || req.method === "HEAD"))
         return new Response(null, {status:302, headers:{
@@ -1838,7 +1839,8 @@ async function traiter(req, env, ctx) {
         "/missions": "/vitrine/projets.html",
         "/projets": "/vitrine/projets.html",
         "/priere": "/vitrine/prieres.html",
-        "/contact": "/vitrine/rejoindre.html",
+        "/contact": "/vitrine/contact.html",
+        "/rejoindre": "/vitrine/rejoindre.html",
         "/temoignages": "/vitrine/temoignages.html",
         "/squads": "/vitrine/squads.html",
   "/mot-de-passe": "/vitrine/mot-de-passe.html",

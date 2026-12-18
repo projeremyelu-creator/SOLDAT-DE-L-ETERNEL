@@ -4,54 +4,38 @@ import {readFileSync} from "node:fs";
 import {JSDOM} from "jsdom";
 
 const read = path => readFileSync(path,"utf8");
-
+import {documentDe,CSS_BRAISES} from "./helpers/braises.mjs";
+const PAGE_VERSETS="public/vitrine/academy.html";
 test("Direction artistique : palette royale et hiérarchie typographique",()=>{
- const css=read("public/vitrine/sde-shell-public.css");
- const home=read("public/vitrine/portail.html");
- for(const color of ["#0D1B38","#FAF7F0","#D9A72E","#B74624","#00644F"])assert.ok(css.includes(color),color);
- assert.match(css,/\.sde-premium-pillar-top small/);
- assert.match(css,/letter-spacing:\.2em/);
- assert.match(css,/\.ap-verset p/);
- const doc=new JSDOM(home).window.document;
- assert.equal(doc.querySelectorAll(".sde-2027-pillar-icon .sde-pillar-icon").length,3,"les trois emblèmes actifs ont un pictogramme SVG");
- assert.equal(doc.querySelectorAll(".sde-2027-pillar-icon[aria-hidden='true']").length,3);
- assert.equal(doc.querySelectorAll(".sde-premium-pillar-top").length,0,"anciens blocs remplacés");
- assert.equal(doc.querySelectorAll(".ap-hero .sde23-actions a").length,2,"deux destinations réelles de la direction Citadelle");
+ const css=CSS_BRAISES();
+ for(const color of ["#1e1330","#6b4fa0","#d4af37","#8b3a3a","#f6f1e7"])assert.ok(css.includes(color),color);
+ assert.match(css,/\.b-h1 \{ font-size: clamp\(2\.75rem, 7\.2vw, 5\.5rem\)/);
+ assert.match(css,/\.b-h2 \{ font-size: clamp\(2\.125rem, 4\.6vw, 3\.5rem\)/);
+ assert.match(css,/\.b-surtitre \{[^}]*letter-spacing: \.08em/);
+ const doc=documentDe("portail.html");
+ assert.equal(doc.querySelectorAll("main .b-surtitre").length,1,"une seule ligne d'accroche, pas de capitales en cascade");
+ assert.equal(doc.querySelectorAll(".b-heros .b-actions a").length,2,"deux destinations réelles");
 });
-
-test("Grille Bento des cinq pôles, médaillon pour les emblèmes et galerie lisible",()=>{
- const home=new JSDOM(read("public/vitrine/portail.html")).window.document;
- const css=read("public/vitrine/sde-shell-public.css");
- const logos=[...home.querySelectorAll("#poles-accueil .ap-poles img")];
- assert.equal(logos.length,5);
- assert.deepEqual(logos.map(img=>img.getAttribute("alt")),[
-  "Emblème officiel du pôle REV","Emblème officiel du pôle ISH",
-  "Emblème officiel du pôle LO","Emblème officiel du pôle CMR",
-  "Emblème officiel du pôle FDE"
- ]);
- assert.match(css,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)!important/);
- assert.match(css,/nth-child\(-n\+2\)/);
- assert.match(css,/grid-column:span 3/);
- assert.match(css,/grid-column:span 2/);
- assert.match(css,/backdrop-filter:blur\(8px\)/);
- assert.match(css,/scale\(1\.04\)/);
- assert.match(css,/rgba\(7,8,12,\.96\)/);
+test("Cinq pôles avec leurs emblèmes officiels et galerie lisible",()=>{
+ const home=documentDe("portail.html"),css=CSS_BRAISES();
+ const logos=[...home.querySelectorAll("#poles .b-pole img")];
+ assert.deepEqual(logos.map(img=>img.getAttribute("src")),[1,2,3,4,5].map(n=>"/vitrine/illus/pole-"+n+".webp"));
+ assert.ok(logos.every(img=>img.getAttribute("alt")===""&&img.closest("a").querySelector("b").textContent.length>10),"emblème décoratif, nom du pôle en texte");
+ assert.match(css,/\.b-mosaique \{ display: grid;[^}]*grid-auto-flow: dense/);
+ assert.match(css,/\.b-mosaique \.b-grand \{ grid-column: span 2; grid-row: span 2; \}/);
+ assert.match(css,/\.b-mosaique figure::after \{[^}]*rgba\(20,12,32,\.88\)/,"voile sous les légendes");
 });
-
-test("Vidéo sans son, menus SVG, micro-interactions et réduction du mouvement",()=>{
- const doc=new JSDOM(read("public/vitrine/portail.html")).window.document;
- const css=read("public/vitrine/sde-shell-public.css");
- assert.ok(doc.querySelector(".ap-presentation-cadre video[preload='metadata'][autoplay][muted][loop][controls]"));
- assert.ok(doc.querySelector(".sde-video-label svg"));
- assert.match(doc.querySelector(".sde-video-label").textContent,/1 min 13 · sans son/);
- assert.match(css,/sde-art-pop/);
- assert.match(css,/sde-art-shimmer/);
- assert.match(css,/prefers-reduced-motion:reduce/);
- assert.match(css,/sde-countdown-unit/);
+test("Vidéos sans lecture automatique, icônes SVG, micro-interactions et réduction du mouvement",()=>{
+ const tv=documentDe("soldiers-tv.html"),css=CSS_BRAISES();
+ assert.ok(tv.querySelector("video[preload='none'][controls]:not([autoplay])"));
+ assert.match(tv.getElementById("b-lecteur-desc").textContent,/sans son/);
+ assert.ok(documentDe("portail.html").querySelector(".b-barre-bas svg"),"icônes SVG de navigation");
+ assert.match(css,/\.b-lien-fleche:hover::after \{ transform: translateX\(3px\)/);
+ assert.match(css,/prefers-reduced-motion: reduce/);
+ assert.match(css,/\.b-decompte/);
 });
-
 test("Versets : seul un texte visible change par fondu toutes les sept secondes, la pause fonctionne",()=>{
- const dom=new JSDOM(read("public/vitrine/portail.html"),{
+ const dom=new JSDOM(read(PAGE_VERSETS),{
   url:"https://mouvement-sde.org/",runScripts:"outside-only",pretendToBeVisual:true
  });
  const w=dom.window,doc=w.document,intervals=[],timeouts=[];
@@ -85,9 +69,8 @@ test("Versets : seul un texte visible change par fondu toutes les sept secondes,
   assert.equal(verse.querySelector("q").textContent,avant,"la pause stoppe la rotation");
  }finally{dom.window.close();}
 });
-
 test("Préférence de mouvement réduit : affichage statique au chargement",()=>{
- const dom=new JSDOM(read("public/vitrine/portail.html"),{
+ const dom=new JSDOM(read(PAGE_VERSETS),{
   url:"https://mouvement-sde.org/",runScripts:"outside-only",pretendToBeVisual:true
  });
  const w=dom.window,doc=w.document,timers=[];
@@ -104,20 +87,13 @@ test("Préférence de mouvement réduit : affichage statique au chargement",()=>
   assert.equal(band.querySelector("q").textContent,before);
  }finally{dom.window.close();}
 });
-
-test("2+3 : la composition réellement servie remplace la domination de l'ancienne Citadelle",()=>{
- const html=read("public/vitrine/portail.html");
- const last=read("public/vitrine/sde-citadelle-celeste-2027.css");
- const shell=read("public/vitrine/sde-shell-public.css");
- const doc=new JSDOM(html).window.document;
- assert.ok(doc.querySelector(".ap-hero .sde23-arrival"),"arrivée Abidjan visible dans le vrai hero");
- assert.equal(doc.querySelectorAll(".ap-hero .sde23-actions>a").length,2);
- assert.match(last,/Citadelle Céleste/);
- assert.match(last,/\.ap-hero \.ap-hero-bg/);
- assert.match(last,/\.ap-hero h1#titre-accueil\s*\{[\s\S]*?clamp\(4rem,6\.2vw,7\.1rem\)/);
- assert.match(last,/grid-template-columns: repeat\(6/);
- assert.match(last,/url\("\/vitrine\/photos\/hero-sde-640\.webp"\)/);
- assert.match(last,/prefers-reduced-motion:reduce/);
- assert.match(shell,/body\.sde-unifie\[data-sde-page="programmes"\] \.infire-takeover/);
- assert.match(shell,/body\.sde-shell-mounted \.hub-hero/);
+test("Champ de braises : la composition servie remplace réellement l'ancienne Citadelle",()=>{
+ const html=read("public/vitrine/portail.html"),css=CSS_BRAISES();
+ const doc=documentDe("portail.html");
+ assert.ok(doc.querySelector(".b-heros canvas.b-braises"),"braises dans le vrai héros");
+ assert.equal(doc.querySelectorAll(".b-heros .b-actions>a").length,2);
+ assert.doesNotMatch(html,/Citadelle|sde-citadelle/);
+ assert.match(css,/\.b-heros-fond \{[^}]*radial-gradient/);
+ assert.match(css,/\.b-braises-actives \.b-braises-fixe \{ display: none; \}/,"image fixe de repli tant que l'animation n'est pas active");
+ assert.match(css,/prefers-reduced-motion: reduce/);
 });

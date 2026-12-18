@@ -9,7 +9,7 @@ const htmlFiles=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
  const path=join(dir,entry.name);
  return entry.isDirectory()?htmlFiles(path):entry.isFile()&&entry.name.endsWith('.html')?[path]:[];
 });
-
+import {estBraises} from './helpers/braises.mjs';
 test('1 — chaque formulaire HTML déclare POST, même si JavaScript ne démarre pas',()=>{
  for(const file of htmlFiles('public')){
   const source=read(file);
@@ -17,7 +17,6 @@ test('1 — chaque formulaire HTML déclare POST, même si JavaScript ne démarr
    assert.match(match[0],/\bmethod=["']post["']/i,`${file}: ${match[0].slice(0,100)}`);
  }
 });
-
 test('2 — la CSP générale est complète et une politique plus stricte est observée en Report-Only',()=>{
  const worker=read('src/worker.js');
  const security=worker.slice(worker.indexOf('const CSP_PUBLIQUE'),worker.indexOf('/* ───────── Migration'));
@@ -25,7 +24,6 @@ test('2 — la CSP générale est complète et une politique plus stricte est ob
   assert.ok(security.includes(directive),directive);
  assert.ok(security.includes('content-security-policy-report-only'));
 });
-
 test('3 — les points publics de collecte affichent une notice et la politique complète dans le formulaire',()=>{
  const pages=['academy.html','communaute.html','connexion-unifiee.html','formulaire.html','gouvernance.html','missions-humanitaires.html','newsletter.html','prieres.html','rejoindre.html','reseau.html','soldiers-voice.html','soutenir.html','temoignages.html'];
  for(const name of pages){
@@ -36,7 +34,6 @@ test('3 — les points publics de collecte affichent une notice et la politique 
   }
  }
 });
-
 test('4 — les actifs versionnés sont immuables et les pages simples ne téléchargent plus React',()=>{
  const worker=read('src/worker.js');
  assert.match(worker,/public, max-age=31536000, immutable/);
@@ -44,11 +41,12 @@ test('4 — les actifs versionnés sont immuables et les pages simples ne télé
  for(const name of lightweight){
   const source=read('public/vitrine/'+name);
   assert.doesNotMatch(source,/sde-experience\.js/,name);
+  if(estBraises(name.replace('.html',''))){assert.match(source,/braises\/braises\.js\?v=/,name);assert.doesNotMatch(source,/react|sde-public-ui-lite/i,name);continue;}
   assert.match(source,/sde-public-ui-lite\.js\?v=/,name);
  }
  assert.ok(read('public/vitrine/sde-public-ui-lite.js').length<12000,'le contrôleur public doit rester léger');
+ assert.ok(read('public/vitrine/braises/braises.js').length<40000,'le script des pages refaites reste léger (sans framework)');
 });
-
 test('5 — les cibles tactiles et la recette 360/390 px sont explicites',()=>{
  const css=read('public/vitrine/sde-sitewide-2026.css');
  assert.match(css,/\.sde-privacy-note[\s\S]*color:\s*#f5f0e4/i);
@@ -58,7 +56,6 @@ test('5 — les cibles tactiles et la recette 360/390 px sont explicites',()=>{
  assert.match(audit,/\[360,\s*390\]/);
  assert.match(audit,/touchTargets/);
 });
-
 test('6 — chaque URL indexée expose canonical, Open Graph, Twitter et WebPage JSON-LD',()=>{
  const sitemap=read('public/sitemap.xml');
  const routes=[...sitemap.matchAll(/<loc>https:\/\/mouvement-sde\.org(\/[^<]*)?<\/loc>/g)].map(x=>x[1]||'/');

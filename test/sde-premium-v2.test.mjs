@@ -3,38 +3,21 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const read=path=>readFileSync(path,'utf8');
-
-test('Accueil premium : trois univers reliés aux vraies rubriques publiques',()=>{
- const html=read('public/vitrine/portail.html');
- const dom=new JSDOM(html,{url:'https://mouvement-sde.org/'});
- try{
-  const doc=dom.window.document;
-  const pillars=doc.querySelectorAll('.sde-premium-pillars-grid .sde-premium-pillar');
-  assert.equal(pillars.length,3);
-  assert.ok(doc.querySelector('.sde-premium-commandement a[href="/gouvernance"]'),"Lien organisation vers la gouvernance réelle");
-  for(const [selector,label,path] of [
-   ['.sde-premium-spiritualite','Vie de l’Esprit','/priere'],
-   ['.sde-premium-commandement','Gouvernance & Ordre','/gouvernance'],
-   ['.sde-premium-missions','Terrain & Compassion','/missions-humanitaires']
-  ]){
-   const panel=doc.querySelector(selector);
-   assert.ok(panel,selector);
-   assert.ok(panel.textContent.includes(label));
-   assert.ok(panel.querySelector('a[href="'+path+'"]'),path);
-  }
- assert.ok(doc.querySelector('.ap-hero'),"Nouvelle vitrine immersive préservée");
- assert.ok(doc.querySelector('.ap-agenda'),"Agenda dynamique préservé");
- assert.ok(doc.querySelector('.ap-indicateurs'),"Indicateurs vérifiés préservés");
-  const actions=doc.querySelector('.ap-hero .ap-actions');
-  assert.ok(actions,'Actions d’accueil présentes');
-  assert.equal(actions.querySelectorAll('a').length,2,'deux accès officiels de la Citadelle');
-  assert.deepEqual([...actions.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/contact#rejoindre','/calendrier']);
-  assert.ok(doc.querySelector('a[href="/contact#rejoindre"]'),"Accès à l'adhésion disponible");
-  assert.ok(doc.querySelector('.sde-shell-event a[href="/programmes#tpa-2026"]'));
-  assert.equal(doc.querySelectorAll('.sde-premium-pillars img[src="/vitrine/illus/tpa-2026.webp"]').length,0);
- }finally{dom.window.close()}
+import {documentDe} from './helpers/braises.mjs';
+test('Accueil : trois portes d’engagement et les univers reliés aux vraies rubriques publiques',()=>{
+ const doc=documentDe('portail.html');
+ const portes=[...doc.querySelectorAll('#engagement .b-porte')];
+ assert.equal(portes.length,3);
+ assert.deepEqual(portes.map(x=>x.querySelector('.b-btn').getAttribute('href')),['/rejoindre','/priere','/soutenir']);
+ for(const path of ['/priere','/gouvernance','/missions-humanitaires'])assert.ok(doc.querySelector('a[href="'+path+'"]'),path);
+ assert.ok(doc.querySelector('.b-heros'),'héros présent');
+ assert.ok(doc.querySelector('#rassemblements [data-b-agenda], #rassemblements .b-carte'),'rassemblements présents');
+ assert.equal(doc.querySelectorAll('.ap-indicateurs,[data-compteur]').length,0,'aucun indicateur non vérifié');
+ assert.deepEqual([...doc.querySelectorAll('.b-heros .b-actions a')].map(a=>a.getAttribute('href')),['#vision','#rassemblements']);
+ assert.ok(doc.querySelector('a[href="/rejoindre"]'),"accès à l'adhésion disponible");
+ assert.ok(doc.querySelector('#rassemblements a[href="/programmes#tpa-2026"]'));
+ assert.equal(doc.querySelectorAll('img[src="/vitrine/illus/tpa-2026.webp"][fetchpriority="high"]').length,0);
 });
-
 test('Charte publique : contraste et grilles responsive pour les trois univers',()=>{
  const css=read('public/vitrine/sde-premium-public.css');
  const site=read('public/vitrine/sde-sitewide-2026.css');
@@ -45,7 +28,6 @@ test('Charte publique : contraste et grilles responsive pour les trois univers',
  assert.ok(site.includes('--sde-page-accent'));
  assert.match(site,/@media\(max-width:680px\)/);
 });
-
 test('Poste de commandement : décisions en haut, accès autorisés et données réelles',()=>{
  const ops=read('frontend/operations.jsx');
  const start=ops.indexOf('function Command({portal})'),end=ops.indexOf('function EventCountdown(',start);
@@ -60,7 +42,6 @@ test('Poste de commandement : décisions en haut, accès autorisés et données 
  assert.ok(command.indexOf('ref-command-focus')<command.indexOf('<OfficialTpaCard/>'));
  assert.equal(command.split('className="ref-priority"').length-1,1,'Aucune duplication des accès rapides');
 });
-
 test('Navigation privée : regroupements et cinq onglets dont Plus, sans extension des rôles',()=>{
  const src=read('frontend/reference-shell.jsx'),entry=read('frontend/experience.css');
  const ui=read('frontend/sde-premium-v2.css');
@@ -75,8 +56,6 @@ test('Navigation privée : regroupements et cinq onglets dont Plus, sans extensi
  assert.ok(ui.includes('@media(max-width:620px)'));
  assert.ok(ui.includes('prefers-reduced-motion:reduce'));
 });
-
-
 test('Audit mobile : contrôler le hero premium et la TPA compacte sans affiche redondante',()=>{
  const audit=read('scripts/audit-public-mobile.mjs');
  assert.ok(audit.includes("'.ap-hero'"),'Le nouvel accueil doit être détecté');
@@ -86,7 +65,6 @@ test('Audit mobile : contrôler le hero premium et la TPA compacte sans affiche 
  assert.ok(audit.includes("row.premiumHeroHeight>=280"),'Le nouvel accueil conserve un contrôle de hauteur');
  assert.ok(audit.includes("!row.tpaCompact||!row.tpaCompactVisible||row.tpaPosters!==0"),"Le bandeau compact absent ou doublé reste critique");
 });
-
 test('Les priorités des espaces SDE restent reliées aux vrais parcours',async()=>{
  const dashboard=read('frontend/operations.jsx').split('function Command({portal})')[1].split('function EventCountdown')[0];
  assert.ok(dashboard.indexOf('>À traiter</h2>')<dashboard.indexOf('<CommandPrograms'));
@@ -133,7 +111,6 @@ const homeRatio = (a, b) => {
   const [lo, hi] = [homeLuminance(a), homeLuminance(b)].sort((x,y) => x-y);
   return (hi + 0.05) / (lo + 0.05);
 };
-
 test('accueil : les couples de couleurs corrigés atteignent les seuils AA', () => {
   for (const [foreground, background, threshold] of [
     ['ink','ivory',4.5], ['light','night',4.5], ['gold','night',4.5],
@@ -143,9 +120,9 @@ test('accueil : les couples de couleurs corrigés atteignent les seuils AA', () 
       foreground + '/' + background + ' sous le seuil ' + threshold);
   }
 });
-
-test('accueil : même titre, image officielle et voile réservé aux écrans larges', () => {
-  assert.match(homeContrastHtml, /id="titre-accueil"[^>]*>UN PEUPLE ALIGNÉ<br>POUR L’IMPACT<br><span>DU ROYAUME<\/span>/);
-  assert.match(homeContrastHtml, /data-sde-original-image="\/vitrine\/maquettes\/citadelle-celeste-sde\.png"/);
-  assert.match(homeContrastCss, /@media\s*\(min-width:\s*721px\)\s*\{[^{}]*#titre-accueil[^{}]*::before\s*\{/);
+test('accueil : titre lisible sur le fond braises, voile assuré par la surface nuit', () => {
+  const doc=documentDe('portail.html');
+  assert.match(doc.getElementById('titre-accueil').textContent,/Un réveil se lève/);
+  assert.equal(doc.querySelector('.b-heros').dataset.surface,'nuit');
+  assert.match(homeContrastCss, /@media\s*\(min-width:\s*721px\)\s*\{[^{}]*#titre-accueil[^{}]*::before\s*\{/,'règle conservée pour les pages historiques');
 });

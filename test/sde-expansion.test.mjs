@@ -2,14 +2,14 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fixture} from './helpers/d1.mjs';
-
+import {estBraises} from './helpers/braises.mjs';
 test('Huit pages du développement SDE 4.2 sont présentes, accessibles et documentées',()=>{
  const map=['soutenir','transparence','reseau','communaute','gouvernance','calendrier','rechercher','newsletter'];
  const code=readFileSync('src/worker.js','utf8');
  for(const p of map){
   const html=readFileSync('public/vitrine/'+p+'.html','utf8');
   assert.match(html,/<main\b/i,p);
-  assert.match(html,new RegExp('href="/vitrine/sde-hub.css'),p);
+  assert.match(html,new RegExp('href="/vitrine/'+(estBraises(p)?'braises/braises.css':'sde-hub.css')),p);
   assert.ok(code.includes('"/'+p+'": "/vitrine/'+p+'.html"'),p);
  }
 });

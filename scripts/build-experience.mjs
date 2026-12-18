@@ -32,6 +32,8 @@ const screenshotScriptPath = '/vitrine/sde-reference-maquette-2026.js';
 const integralStylePath = '/vitrine/sde-maquettes-integrales.css';
 const integralScriptPath = '/vitrine/sde-maquettes-integrales.js';
 function installerCitadelleFinale(html){
+ // Pages « champ de braises » : système autonome, aucune couche historique injectée.
+ if(/<html\b[^>]*data-sde-braises=/i.test(html)) return html;
  const nativeHead = /^\s*<!doctype html>\s*<html[^>]*>\s*<meta/i.test(html) && html.includes('<div class="sde-splash"');
  if (!/<html\b/i.test(html) || (!/(<\/head>|<body\b)/i.test(html) && !nativeHead)) return html;
  html=html.replace(/<link\b[^>]*href=["']\/vitrine\/sde-citadelle-celeste-2027\.css[^"']*["'][^>]*>\s*/gi,'');
