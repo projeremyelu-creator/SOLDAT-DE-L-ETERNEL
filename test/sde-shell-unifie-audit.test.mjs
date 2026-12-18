@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {JSDOM} from "jsdom";
-import {PAGES_BRAISES,documentDe,pageBraises} from "./helpers/braises.mjs";
+import {PAGES_BRAISES,documentDe,pageBraises,PAGES_INTERNES,estBraises} from "./helpers/braises.mjs";
 
 const read=p=>readFileSync(p,"utf8");
 function render(name,path){
@@ -12,7 +12,7 @@ function render(name,path){
  return {dom,doc:dom.window.document,win:dom.window};
 }
 test("Navigation commune : même en-tête, menu, pied de page et barre mobile sur les pages refaites ; ancienne coque sur Rubriques",()=>{
- for(const nom of PAGES_BRAISES){
+ for(const nom of [...PAGES_BRAISES,...PAGES_INTERNES]){
   const d=documentDe(nom);
   assert.equal(d.querySelectorAll(".b-entete").length,1,nom);
   assert.equal(d.querySelectorAll("footer.b-pied").length,1,nom);
@@ -85,10 +85,11 @@ test("Un seul composant de navigation chargé sur les principales pages publique
  const anciennes=["plus","projets","academy","ressources","prieres","transparence","gouvernance","reseau","newsletter","communaute","calendrier","soldiers-voice","missions-humanitaires","temoignages","pole-reveil","pole-social","pole-logistique","pole-medias","pole-formation","boutique","soldiers-award","formulaire","rechercher","confidentialite"];
  for(const p of anciennes){
   const html=read("public/vitrine/"+p+".html");
+  if(estBraises(p))continue; // vérifiée ci-dessous avec les pages refaites
   assert.ok(html.includes("/vitrine/sde-shell-public.js"),p+" JS");
   assert.ok(html.includes("/vitrine/sde-shell-public.css"),p+" CSS");
  }
- for(const nom of PAGES_BRAISES){
+ for(const nom of [...PAGES_BRAISES,...PAGES_INTERNES]){
   const html=read("public/vitrine/"+nom);
   assert.ok(html.includes("/vitrine/braises/braises.js")&&!html.includes("sde-shell-public"),nom+" : uniquement la navigation braises");
  }

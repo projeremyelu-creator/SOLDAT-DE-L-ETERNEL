@@ -195,7 +195,7 @@ test("vitrine de la refonte, chargement et espaces privés",()=>{
 test("Ivoire · Treillis · Or sur les pages historiques, champ de braises sur les pages refaites",()=>{
  for(const p of ["mouvement","programmes","rejoindre","prieres","ressources","projets","academy"]){
   const h=read("public/vitrine/"+p+".html");
-  if(estBraises(p)){assert.match(h,/<body class="b-page">/,p);assert.ok(h.includes("Mouvement SDE"),p+" marque");continue;}
+  if(estBraises(p)){assert.match(h,/<body class="b-page[" ]/,p);assert.ok(h.includes("Mouvement SDE"),p+" marque");continue;}
   assert.ok(/<body class="[^"]*sde-ivoire/.test(h),p);assert.ok(h.includes("ivoire-pages.css"),p+" feuille");assert.ok(h.includes("SDE - Mouvement"),p+" marque");
  }
  assert.ok(read("public/vitrine/ivoire-pages.css").includes("--iv-treillis:"));

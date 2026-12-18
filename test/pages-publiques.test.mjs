@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,statSync,readdirSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-import {CSS_BRAISES,documentDe,estBraises,sansModules} from './helpers/braises.mjs';
+import {CSS_BRAISES,documentDe,estBraises,sansModules,PAGES_BRAISES,PAGES_INTERNES} from './helpers/braises.mjs';
 const lire=f=>readFileSync(f,'utf8');
 const page=n=>lire(`public/vitrine/${n}.html`);
 const PAGES={mouvement:'spi',programmes:'mis',soutenir:'cmd',temoignages:'spi',rejoindre:'cmd'};
@@ -168,7 +168,7 @@ test('Réseaux sociaux : TikTok, Facebook et WhatsApp officiels dans tous les pi
  const hub=readdirSync('public/vitrine').filter(f=>f.endsWith('.html')&&lire('public/vitrine/'+f).includes('class="hub-footer"'));
  for(const f of hub){const h=lire('public/vitrine/'+f),pied=h.slice(h.indexOf('class="hub-footer"'),h.indexOf('</footer>',h.indexOf('class="hub-footer"')));assert.ok(pied.includes(TT)&&pied.includes(FB)&&pied.includes(WA),f+' : réseaux dans le pied de page hub')}
  const braises=readdirSync('public/vitrine').filter(f=>f.endsWith('.html')&&lire('public/vitrine/'+f).includes('class="b-pied"'));
- assert.equal(braises.length,7,'les sept pages refaites ont le nouveau pied de page');
+ assert.equal(braises.length,PAGES_BRAISES.length+PAGES_INTERNES.length,'toutes les pages refaites ont le nouveau pied de page');
  for(const f of [...pages,...braises]){
   const h=lire('public/vitrine/'+f),pied=h.slice(h.indexOf('<footer'),h.indexOf('</footer>'));
   for(const [l,nom] of [[TT,'TikTok'],[FB,'Facebook'],[WA,'Chaîne WhatsApp']])assert.ok(pied.includes(lien(l)),f+' : '+nom);

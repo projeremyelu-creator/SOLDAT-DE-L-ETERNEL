@@ -13,11 +13,9 @@ test('Les cinq fiches publiques officielles existent avec URL canonique unique',
     assert.equal(d.querySelector('link[rel="canonical"]')?.href,'https://mouvement-sde.org/'+paths[i]);
     assert.ok(d.querySelector('main#contenu h1'),paths[i]);
     assert.ok(d.querySelector('form[data-pole-engager]'),paths[i]);
-    assert.ok(d.querySelector('link[href*="pole-page.css"]'),paths[i]);
-    assert.ok(d.querySelector('script[src*="pole-page.js"]'),paths[i]);
-    assert.ok(d.querySelector('footer.site-footer'),paths[i]);
-    assert.ok(d.querySelector('link[href*="sde-sitewide-2026.css?v="]'),paths[i]);
-    assert.ok(d.querySelector('link[href*="ivoire-pages.css?v="]'),paths[i]);
+    assert.ok(d.querySelector('script[src*="pole-page.js"]'),paths[i]+' : envoi du formulaire conservé');
+    assert.ok(d.querySelector('footer.b-pied'),paths[i]);
+    assert.ok(d.querySelector('link[href*="braises/braises.css?v="]'),paths[i]);
   });
 });
 test('Mouvement : les cinq cartes mènent directement aux fiches, sans renvoi intermédiaire',()=>{

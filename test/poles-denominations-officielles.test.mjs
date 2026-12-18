@@ -23,7 +23,7 @@ test("Les cinq fiches présentent leurs sigles et dénominations officiels",()=>
     const doc=dom.window.document;
     assert.ok(doc.title.toLowerCase().includes(pole.nom.toLowerCase()),pole.file);
     assert.ok((doc.querySelector("h1")?.textContent||"").toLowerCase().includes(pole.nom.toLowerCase()));
-    assert.ok((doc.querySelector(".sde-intro .sde-kicker")?.textContent||"").includes(pole.sigle));
+    assert.ok((doc.querySelector(".b-heros .b-heros-meta")?.textContent||"").includes(pole.sigle),pole.sigle+" dans l'en-tête de la fiche");
     assert.ok(doc.querySelector('a[href="/mouvement#poles"]'));
     dom.window.close();
   }

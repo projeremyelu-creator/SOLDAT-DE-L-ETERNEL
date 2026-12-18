@@ -528,3 +528,77 @@ body.b-tiroir-actif { overflow: hidden; }
 #tpa-affiche { display: block; border-radius: var(--r-carte); overflow: hidden; }
 #tpa-affiche img { display: block; width: 100%; height: auto; }
 .b-heros--page .b-heros-logo { width: 96px; height: 96px; padding: 12px; border-radius: 50%; background: #fffdf8; box-shadow: 0 0 0 3px rgba(212,175,55,.55); object-fit: contain; margin-bottom: var(--s3); }
+
+/* ============================================================
+   Pages internes (pôles, Prières, Alpha 12…) : contenus d'origine
+   habillés par le système braises. Portée : body.b-page--interne.
+   ============================================================ */
+.b-page--interne .b-heros--page { min-height: 0; padding-block: var(--s8) var(--s7); }
+.b-heros-sous-titre { font: 600 clamp(1.25rem, 2.2vw, 1.625rem)/1.3 var(--f-titre); color: var(--or-clair); margin-bottom: var(--s3); }
+.b-page--interne .b-section { padding-block: clamp(48px, 7vw, 96px); }
+.b-page--interne .b-section h2 { margin-bottom: var(--s4); }
+.b-page--interne .b-section h3 { font: 600 clamp(1.25rem, 1.9vw, 1.5rem)/1.2 var(--f-titre); color: var(--titre); margin-bottom: var(--s2); }
+.b-page--interne .b-section p { color: var(--texte-doux); line-height: 1.7; max-width: 70ch; }
+.b-page--interne .b-section p + p { margin-top: var(--s3); }
+.b-page--interne .b-section a:not(.b-btn) { color: var(--lien); font-weight: 600; }
+.b-page--interne .b-section ul:not([class]), .b-page--interne .b-section ol:not([class]) { padding-left: 1.25em; display: grid; gap: var(--s2); color: var(--texte-doux); margin-top: var(--s3); }
+.b-page--interne .b-section ul:not([class]) li::marker { color: var(--braise); }
+
+/* Sous-navigation (pôles, accès directs) */
+.b-sous-nav { border-bottom: 1px solid var(--trait); position: sticky; top: 64px; z-index: 20; }
+.b-sous-nav-liens { display: flex; gap: var(--s2); overflow-x: auto; padding-block: var(--s3); scrollbar-width: none; }
+.b-sous-nav-liens::-webkit-scrollbar { display: none; }
+.b-sous-nav-liens > div { display: flex; gap: var(--s2); }
+.b-sous-nav-liens a { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--trait); color: var(--texte) !important; font-weight: 600; font-size: .9375rem; text-decoration: none; white-space: nowrap; }
+.b-sous-nav-liens a[aria-current="page"] { background: var(--nuit); color: var(--cendre) !important; border-color: var(--nuit); }
+.b-sous-nav-liens a.sde-section-jumps-cta { background: var(--or); border-color: var(--or); color: var(--nuit) !important; }
+.b-sous-nav-liens a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sde-switcher-index { font-variant-numeric: tabular-nums; color: var(--braise); font-weight: 700; }
+.b-sous-nav-liens + .b-sous-nav-liens, .b-sous-nav .b-conteneur > nav + nav { border-top: 1px solid var(--trait); }
+@media (max-width: 899px) { .b-sous-nav { top: 56px; } }
+
+/* Grilles et cartes */
+.b-page--interne .sde-initiative-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s5); }
+.b-page--interne .sde-pole-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.b-page--interne .sde-initiative-card { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s5); background: var(--carte); border: 1px solid var(--trait); border-radius: var(--r-carte); color: var(--texte); min-width: 0; }
+.b-page--interne .sde-initiative-card p { font-size: .9688rem; }
+.b-page--interne .sde-initiative-card > a:last-child { margin-top: auto; }
+.b-page--interne a.sde-initiative-linkcard { text-decoration: none; transition: border-color .2s var(--ease), transform .2s var(--ease); }
+.b-page--interne a.sde-initiative-linkcard:hover { border-color: var(--or); transform: translateY(-2px); }
+.b-page--interne .sde-pole-kpi { border-top: 3px solid var(--braise); }
+.b-page--interne .sde-initiative-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
+.b-page--interne .sde-initiative-note, .b-page--interne .sde-pole-confidentialite { margin-top: var(--s5); padding: var(--s4) var(--s5); border-left: 3px solid var(--or); background: rgba(212,175,55,.08); border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0; font-size: .9375rem; }
+.b-page--interne .sde-pole-img { width: clamp(96px, 16vw, 160px); height: auto; margin-bottom: var(--s4); }
+.b-page--interne .sde-pole-verset, .b-page--interne .sde-pole-cri { font-family: var(--f-titre); font-style: italic; font-size: clamp(1.25rem, 2.4vw, 1.75rem); line-height: 1.3; color: var(--texte); }
+.b-page--interne .sde-pole-etapes { list-style: none; counter-reset: etape; display: grid; gap: var(--s3); margin-block: var(--s4); }
+.b-page--interne .sde-pole-etapes li { counter-increment: etape; position: relative; padding-left: 48px; color: var(--texte-doux); line-height: 1.6; }
+.b-page--interne .sde-pole-etapes li strong { display: block; color: var(--texte); }
+.b-page--interne .sde-pole-etapes li::before { content: "0" counter(etape); position: absolute; left: 0; top: 0; font: 600 1.25rem/1.4 var(--f-titre); color: var(--braise); }
+.b-page--interne .sde-initiative-lead { text-align: left; }
+.b-page--interne .sde-media-anchor { display: none; }
+@media (max-width: 899px) {
+  .b-page--interne .sde-initiative-grid, .b-page--interne .sde-pole-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .b-page--interne .sde-initiative-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 599px) { .b-page--interne .sde-initiative-grid, .b-page--interne .sde-pole-grid-2 { grid-template-columns: 1fr; } }
+
+/* Formulaires d'origine (envoyés par initiatives.js / pole-page.js) */
+.b-page--interne .sde-initiative-form { display: grid; gap: var(--s3); padding: clamp(20px, 3vw, 32px); background: #fff; color: var(--nuit); border: 1px solid rgba(30,19,48,.16); border-radius: var(--r-carte); }
+.b-page--interne .sde-initiative-form h3 { color: var(--nuit); }
+.b-page--interne .sde-initiative-form label { font-weight: 700; color: var(--nuit); font-size: .9688rem; }
+.b-page--interne .sde-initiative-form :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { width: 100%; min-height: 48px; padding: 12px 14px; border: 1.5px solid #8d82a0; border-radius: var(--r-ctrl); background: #fff; color: var(--nuit); font: 400 1rem/1.4 var(--f-texte); }
+.b-page--interne .sde-initiative-form textarea { min-height: 128px; resize: vertical; }
+.b-page--interne .sde-initiative-form :is(input, select, textarea, button):focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.b-page--interne .sde-initiative-form .sde-consent { display: flex; gap: var(--s3); align-items: flex-start; font-weight: 400; font-size: .9375rem; color: #4a3f58; }
+.b-page--interne .sde-initiative-form .sde-consent input { width: 22px; height: 22px; flex: none; accent-color: var(--violet); margin-top: 1px; }
+.b-page--interne .sde-initiative-form .sde-form-submit { width: 100%; }
+.b-page--interne .sde-initiative-form .sde-form-submit:disabled { opacity: .65; cursor: progress; }
+.b-page--interne .sde-form-feedback { min-height: 1.5em; font-size: .9375rem; color: #4a3f58; }
+.b-page--interne .sde-form-feedback[data-state="ok"] { color: #1d6b3f; font-weight: 700; }
+.b-page--interne .sde-form-feedback[data-state="error"] { color: #b3261e; font-weight: 700; }
+.b-page--interne .sde-privacy-note { font-size: .875rem; color: #4a3f58; }
+.b-page--interne .sde-initiative-form a { color: var(--violet-fonce); }
+.sde-hidden-trap { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; overflow: hidden !important; }
+.b-page--interne .pg-actions, .b-page--interne .sde-pole-lien { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+.b-page--interne section[id], .b-page--interne [id].b-section { scroll-margin-top: 140px; }
+.b-heros-meta { color: var(--or-clair); margin-bottom: var(--s3); }

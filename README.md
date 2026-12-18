@@ -213,3 +213,12 @@ Les deux entrées `/mon-espace` et `/administration` conservent les comptes, le 
 Les tables `portail_etat`, `portail_recuperations`, `portail_audit` sont créées au premier usage sans toucher aux tables existantes. Les API sont dans `src/portal-services.js` et leurs réponses privées sont `no-store`. Les données de compte viennent uniquement de la session serveur. Les témoignages soumis réutilisent `docs/temoignages_soumis`, avec des permissions serveur distinctes des membres simples.
 
 Validation : `npm test` inclut les tests SQLite de rôles et d'isolation, les écrans sous jsdom et les tests qui exécutent l'intégralité de l'application native avec une base locale. Aucune connexion aux comptes réels ni création de compte de test en production n'est effectuée.
+
+
+### Pages internes « champ de braises »
+
+`scripts/braises_interne.py` habille les pages secondaires (pôles, Prières, Alpha 12…) avec l'en-tête,
+le menu, le pied de page et la palette braises, sans toucher à leur contenu ni à leurs formulaires
+(les scripts `pole-page.js` et `initiatives.js` continuent d'envoyer les demandes).
+Les pages d'origine sont gardées dans `scripts/braises-sources/` : modifiez-les là, puis relancez
+`python3 scripts/braises_interne.py`.

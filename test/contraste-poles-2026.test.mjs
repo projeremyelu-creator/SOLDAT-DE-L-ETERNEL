@@ -6,27 +6,20 @@ import {JSDOM} from 'jsdom';
 const css=readFileSync('public/vitrine/sde-citadelle-celeste-2027.css','utf8');
 const audit=readFileSync('scripts/audit-public-mobile.mjs','utf8');
 const poles=['pole-reveil','pole-social','pole-logistique','pole-medias','pole-formation'];
-
-test('Cinq pôles : une même carte ivoire et une correction de contraste ciblée',()=>{
- const selecteur='html body.sde23-native.sde-unifie.sde-subpage.sde-ivoire.sde-pole #contenu .sde-initiative-card';
- assert.ok(css.includes(selecteur));
- assert.match(css,/background:#FAF7F0!important/);
- assert.match(css,/-webkit-text-fill-color:#2B3851!important/);
- assert.match(css,/-webkit-text-fill-color:#0D1B38!important/);
+test('Cinq pôles : cartes lisibles sur le système braises, sans couche historique',()=>{
+ assert.ok(css.includes('html body.sde23-native.sde-unifie.sde-subpage.sde-ivoire.sde-pole #contenu .sde-initiative-card'),'correctif conservé pour la charte historique');
+ const braises=readFileSync('public/vitrine/braises/braises.css','utf8');
+ assert.match(braises,/\.b-page--interne \.sde-initiative-card \{[^}]*background: var\(--carte\)/,'carte sur la couleur de la surface');
  for(const name of poles){
   const doc=new JSDOM(readFileSync('public/vitrine/'+name+'.html','utf8')).window.document;
-  assert.ok(doc.body.classList.contains('sde-pole'),name);
+  assert.ok(doc.body.classList.contains('b-page--interne'),name);
   assert.ok(doc.querySelector('#vision .sde-initiative-card p'),name);
   assert.equal(doc.querySelectorAll('#vision .sde-initiative-card').length,2,name);
+  assert.ok(doc.querySelector('#vision').dataset.surface,name+' : surface déclarée, couleur de texte assurée');
   const links=[...doc.querySelectorAll('head link[rel=stylesheet]')].map(x=>x.getAttribute('href'));
-  assert.equal(links.filter(x=>x.includes('sde-fusion.css')).length,0,name+' : style Fusion retiré');
-  assert.ok(links.some(x=>x.includes('sde-citadelle-reference-v4.css')),name+' : base 2+3 conservée');
-  assert.ok(links.some(x=>x.includes('sde-reference-maquette-2026.css')),name+' : charte 2026 conservée');
-  assert.ok(links.at(-1).includes('sde-maquettes-integrales.css'),name+' : couche finale intégrale');
-  assert.ok(links.some(x=>x.includes('sde-shell-public.css')),name+' : navigation commune conservée');
+  assert.equal(links.filter(x=>/sde-fusion|sde-citadelle|sde-maquettes-integrales|sde-shell-public/.test(x)).length,0,name+' : aucune couche historique');
  }
 });
-
 test('Contrôle Chromium : couleur réellement peinte et rapport de contraste AA',()=>{
  assert.ok(audit.includes('poleCardsContrast'));
  assert.ok(audit.includes('webkitTextFillColor'));
