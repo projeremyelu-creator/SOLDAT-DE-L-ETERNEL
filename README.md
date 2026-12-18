@@ -45,6 +45,16 @@ Les règles d’accès aux données sont vérifiées par le serveur (`REGLES` da
 
 ## Site vitrine
 
+### Refonte « Le champ de braises » (décembre 2026)
+
+Sept pages publiques suivent un système unique, sans les anciens calques : accueil (`portail.html`), `mouvement.html`, `programmes.html`, `rejoindre.html` (/rejoindre), `contact.html` (/contact), `soutenir.html` et `soldiers-tv.html`.
+
+- **Source unique** : `scripts/braises_pages.py` génère ces sept fichiers (en-tête, pied de page, barre mobile et dialogue d'inscription communs). Modifier le script, puis lancer `python3 scripts/braises_pages.py`.
+- **Style et comportements** : `public/vitrine/braises/braises.css` (jetons de couleur par surface : la couleur du texte dépend du fond) et `public/vitrine/braises/braises.js` (menu, braises du héros, agenda, formulaires).
+- **Rassemblements** : `public/vitrine/braises/evenements.json`. Un rassemblement disparaît automatiquement après sa date de fin. Renseigner `lienEnLigne` (lien Google Meet) pour qu'il s'affiche dès l'inscription.
+- **Build** : les pages marquées `data-sde-braises` ne reçoivent plus les couches Citadelle/maquettes, et `harmoniser-seo.mjs` ne réécrit pas leurs titres.
+- **Contrat** : `test/refonte-champ-de-braises.test.mjs`.
+
 `public/vitrine/index.html` est servi sur mouvement-sde.org. La section « Nos prochains rendez-vous » lit en direct les rassemblements de type Culte, Prière et intercession, Formation, Conférence et Évangélisation (route publique `/api/public`, sans données internes) ; elle reste masquée s’il n’y en a aucun.
 
 **Pôles** : chaque carte s’ouvre au toucher sur une fiche (mission, départements, projets, verset, bouton « Servir dans ce pôle » vers WhatsApp) ; on passe d’un pôle à l’autre par les flèches ou en glissant. Le contenu des fiches se modifie dans l’objet `POLES` du script de la page. Lien direct : `mouvement-sde.org/#pole-3`.

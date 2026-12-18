@@ -13,7 +13,7 @@ const poleTitles={
 const pages={
  '/':'public/vitrine/portail.html','/mouvement':'public/vitrine/mouvement.html','/programmes':'public/vitrine/programmes.html','/aleph-12':'public/vitrine/aleph-12.html',
  '/academy':'public/vitrine/academy.html','/academy-programme-24':'public/vitrine/academy-programme-24.html','/enseignements':'public/vitrine/ressources.html',
- '/missions':'public/vitrine/projets.html','/priere':'public/vitrine/prieres.html','/contact':'public/vitrine/rejoindre.html',
+ '/missions':'public/vitrine/projets.html','/priere':'public/vitrine/prieres.html','/contact':'public/vitrine/contact.html','/rejoindre':'public/vitrine/rejoindre.html',
  '/temoignages':'public/vitrine/temoignages.html','/soldiers-voice':'public/vitrine/soldiers-voice.html','/soldiers-award':'public/vitrine/soldiers-award.html',
  '/missions-humanitaires':'public/vitrine/missions-humanitaires.html','/confidentialite':'public/vitrine/confidentialite.html','/formulaire':'public/vitrine/formulaire.html',
  '/rubriques':'public/vitrine/plus.html','/boutique':'public/vitrine/boutique.html','/pole-reveil':'public/vitrine/pole-reveil.html',
@@ -29,6 +29,8 @@ const tag=(key,value)=>`<meta ${key} content="${esc(value)}">`;
 function upsert(html,pattern,replacement){return pattern.test(html)?html.replace(pattern,replacement):html.replace('</head>',replacement+'\n</head>')}
 
 for(const [route,file] of Object.entries(pages)){
+ // Pages « champ de braises » : titres, descriptions et données structurées écrits à la source.
+ if(/<html\b[^>]*data-sde-braises=/i.test(readFileSync(file,'utf8')))continue;
  let html=readFileSync(file,'utf8')
   .replaceAll('Mouvement Prophético-Apostolique Soldat de l’Éternel','Mouvement Prophético-Apostolique Soldats de l’Éternel')
   .replaceAll("Mouvement Prophético-Apostolique Soldat de l'Éternel","Mouvement Prophético-Apostolique Soldats de l'Éternel")

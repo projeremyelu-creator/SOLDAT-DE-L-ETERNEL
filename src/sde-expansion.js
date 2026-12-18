@@ -17,12 +17,14 @@ async function ensure(env){
 function normalize(body){
  const type=trim(body?.type,30),nom=trim(body?.nom,100),email=trim(body?.email,180).toLowerCase(),pays=trim(body?.pays,60),ville=trim(body?.ville,100);
  const message=trim(body?.message,1400),projet=trim(body?.projet,60),creneau=trim(body?.creneau,80);
+ const tel=trim(body?.tel,30),telOk=tel.replace(/\D/g,'').length>=8;
  const somme=Number(body?.montant||0);
  if(!kinds.has(type))return {error:'Type de demande invalide.'};
  if(!emailOk(email))return {error:'Adresse e-mail invalide.'};
  if(body?.consentement!==true)return {error:'Votre consentement est nécessaire pour transmettre cette demande.'};
  if(body?.site_web||body?.siteWeb)return {error:'Envoi refusé.'};
- if(type!=='signalement'&&!email)return {error:'Une adresse e-mail de contact est nécessaire.'};
+ if(tel&&!telOk)return {error:'Numéro WhatsApp incomplet.'};
+ if(type!=='signalement'&&!email&&!(type==='soutien'&&telOk))return {error:type==='soutien'?'Indiquez un numéro WhatsApp ou une adresse e-mail pour recevoir les modalités.':'Une adresse e-mail de contact est nécessaire.'};
  if(type==='implantation'&&(!pays||!ville||message.length<20))return {error:'Indiquez votre pays, votre ville et votre projet (20 caractères minimum).'};
  if(type==='intercession'&&(!pays||!creneau))return {error:'Indiquez le pays et le créneau souhaité.'};
  if(type==='signalement'&&message.length<20)return {error:'Précisez le signalement (20 caractères minimum).'};
@@ -30,7 +32,7 @@ function normalize(body){
  if(type==='newsletter'&&!email)return {error:'E-mail nécessaire.'};
  if(type!=='newsletter'&&type!=='intercession'&&message.length<8)return {error:'Merci de préciser votre demande.'};
  if(!countries.has(pays)&&pays)return {error:'Pays invalide.'};
- return {type,nom,email,pays,ville,message:message||'Demande de contact',details:JSON.stringify({projet:type==='soutien'?projet:null,montantIndicatif:type==='soutien'?somme:null,creneau:type==='intercession'?creneau:null}),consentement:1,statut:type==='newsletter'?'en_attente_confirmation':'a_traiter'};
+ return {type,nom,email,pays,ville,message:message||'Demande de contact',details:JSON.stringify({telephone:type==='soutien'&&telOk?tel:null,projet:type==='soutien'?projet:null,montantIndicatif:type==='soutien'?somme:null,creneau:type==='intercession'?creneau:null}),consentement:1,statut:type==='newsletter'?'en_attente_confirmation':'a_traiter'};
 }
 export async function sdeExpansionApi(req,env,u){
  const path=new URL(req.url).pathname;
