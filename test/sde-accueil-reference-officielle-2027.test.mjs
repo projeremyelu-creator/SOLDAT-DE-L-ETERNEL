@@ -8,101 +8,69 @@ const css=read("public/vitrine/sde-accueil-officiel-2027.css");
 const tpa=JSON.parse(read("public/vitrine/evenement-phare.json"));
 const missions=read("public/vitrine/missions-humanitaires.html");
 const page=()=>new JSDOM(html,{url:"https://mouvement-sde.org/"}).window.document;
-
-test("La capture officielle remplace les anciens panneaux sans doublon",()=>{
+import {documentDe,CSS_BRAISES,sansModules} from "./helpers/braises.mjs";
+test("L'accueil refait remplace les anciens panneaux sans doublon",()=>{
  const d=page();
- assert.ok(d.body.classList.contains("sde-2027-reference"));
- assert.equal(d.querySelectorAll(".ap-hero").length,1);
+ assert.ok(d.body.classList.contains("b-page"));
+ assert.equal(d.querySelectorAll(".b-heros").length,1);
  assert.equal(d.querySelectorAll("h1").length,1);
- assert.equal(d.querySelectorAll(".sde-premium-pillars").length,1);
- assert.equal(d.querySelectorAll(".sde-tpa-hero-card").length,1);
- assert.equal(d.querySelectorAll(".sde-rv").length,0,"ancienne scène immersive supprimée");
- assert.equal(d.querySelectorAll(".sde-master-access").length,0,"ancien panneau d'accès supprimé");
- assert.equal(d.querySelectorAll(".sde-rv-phone").length,0,"faux aperçu smartphone supprimé");
- assert.equal(d.querySelectorAll("[data-sde-real-map]").length,0,"carte géographique réelle dédiée à Missions");
- assert.equal(d.querySelectorAll('a[href="/academy"].sde-2027-academy-feature').length,1);
- assert.equal(d.querySelectorAll("#digital-universe").length,1,"les services existants restent accessibles en dessous");
- assert.ok(d.getElementById("reveil-des-nations"),"ancien lien d'ancrage fonctionne encore");
+ for(const ancien of [".ap-hero",".sde-premium-pillars",".sde-tpa-hero-card",".sde-rv",".sde-master-access",".sde-rv-phone","[data-sde-real-map]","#digital-universe"])
+  assert.equal(d.querySelectorAll(ancien).length,0,"ancien panneau encore présent : "+ancien);
+ assert.ok(d.querySelector('#b-tiroir a[href="/academy"]'),"Soldiers Academy reste accessible");
 });
-
-test("Accueil Citadelle : deux actions, texte biblique, film et TPA 2026 vérifiés",()=>{
- const d=page(),hero=d.querySelector(".ap-hero");
-  assert.match(hero.querySelector("h1").textContent,/UN PEUPLE ALIGNÉ\s*POUR L’IMPACT\s*DU ROYAUME/i);
-  assert.match(hero.querySelector(".sde-vision-wordmark").textContent,/SOLDATS DE L’ÉTERNEL/i);
-  assert.equal(d.querySelectorAll(".sde-pixel-showcase").length,1,"La couverture reste dans le HTML initial");
- assert.match(hero.querySelector(".sde-citadel-verse").textContent,/Exode 33:14/);
- assert.deepEqual([...hero.querySelectorAll(".sde-citadel-actions a")].map(a=>a.getAttribute("href")),["/contact#rejoindre","/calendrier"]);
- assert.equal(hero.querySelector('a[data-film-link]').getAttribute("href"),"/mouvement#film");
- assert.equal(hero.querySelector(".sde-tpa-hero-card time").getAttribute("datetime"),tpa.debut);
- assert.equal(hero.querySelector(".sde-shell-event-register").getAttribute("href"),tpa.inscription);
- assert.equal(hero.querySelector("#sde-tpa-calendar").getAttribute("target"),"_blank");
- assert.ok(hero.querySelector("#ap-countdown"),"compte à rebours réel conservé");
+test("Accueil : deux actions, texte biblique, film joignable et rassemblement vérifié",()=>{
+ const d=page(),hero=d.querySelector(".b-heros");
+ assert.match(hero.querySelector("h1").textContent,/Un réveil se lève/);
+ assert.match(hero.textContent,/Ézéchiel 37:9/);
+ assert.deepEqual([...hero.querySelectorAll(".b-actions a")].map(a=>a.getAttribute("href")),["#vision","#rassemblements"]);
+ assert.ok(documentDe("mouvement.html").getElementById("film"),"le film est sur la page Mouvement");
+ assert.equal(d.querySelector('#rassemblements time').getAttribute("datetime"),tpa.debut);
+ assert.ok(d.querySelector("[data-b-bandeau] [data-b-decompte]"),"compte à rebours réel conservé");
  assert.doesNotMatch(hero.textContent,/\b(?:3[,.]7\s?k|visiteurs en ligne)\b/i);
 });
-
-test("Refonte 2+3 : quatre portes d'engagement explicites et la palette SDE restent vérifiables",()=>{
+test("Trois portes d'engagement explicites et la palette SDE vérifiable",()=>{
  const d=page();
- const acces=[...d.querySelectorAll(".sde-citadelle-quicknav-items a")];
- assert.deepEqual(acces.map(a=>a.getAttribute("href")),["/mouvement","/contact#rejoindre","/programmes#agenda","/portail"]);
- assert.deepEqual(acces.map(a=>a.querySelector("strong")?.textContent.trim()),["Découvrir","Rejoindre","Programmes","Portail"]);
- const refonte=read("public/vitrine/sde-shell-public.css");
- for(const token of ["--sde23-night:#0D1B38","--sde23-ivory:#FAF7F0","--sde23-gold:#D9A72E","--sde23-earth:#B74624","--sde23-green:#00644F","Cormorant Garamond","Manrope"])
-  assert.ok(refonte.includes(token),token);
+ const portes=[...d.querySelectorAll("#engagement .b-porte")];
+ assert.deepEqual(portes.map(p=>p.querySelector("h3").textContent),["Rejoindre le mouvement","Prier avec nous","Soutenir la mission"]);
+ assert.deepEqual(portes.map(p=>p.querySelector(".b-btn").getAttribute("href")),["/rejoindre","/priere","/soutenir"]);
+ const css=CSS_BRAISES();
+ for(const token of ["--nuit: #1e1330","--violet: #6b4fa0","--or: #d4af37","--braise: #8b3a3a","--cendre: #f6f1e7","Cormorant Garamond","Source Sans 3"])assert.ok(css.includes(token),token);
 });
-
 test("Refonte 2+3 : les pages autonomes et le dernier calque d'accueil reçoivent la même direction",()=>{
  const shell=read("public/vitrine/sde-shell-public.css");
  const finalLayer=read("public/vitrine/sde-citadelle-celeste-2027.css");
  const script=read("public/vitrine/sde-shell-public.js");
- for(const page of ["gouvernance","calendrier","reseau","transparence","soutenir"])
+ assert.ok(read("public/vitrine/soutenir.html").includes("braises/braises.css"),"Soutenir suit la refonte");
+ for(const page of ["gouvernance","calendrier","reseau","transparence"])
   assert.ok(read("public/vitrine/"+page+".html").includes("sde-shell-public.css"),page);
  assert.ok(shell.includes("body:has(.sde-hub-head)"));
  assert.ok(script.includes("sde-2plus3-fonts"));
  assert.match(finalLayer,/--sde-citadel-navy: #071226/);
  assert.match(finalLayer,/--sde-citadel-title: Cinzel/);
 });
-
-test("Prier Organiser Agir : trois cartes accessibles et toutes les destinations officielles",()=>{
- const d=page(),p=d.querySelector(".sde-2027-expressions");
- assert.match(p.querySelector("h2").textContent,/Prier\.\s*Organiser\.\s*Agir\./);
- const items=[...p.querySelectorAll(".sde-2027-pillar-link")];
- assert.deepEqual(items.map(a=>a.getAttribute("href")),["/priere","/gouvernance","/missions-humanitaires"]);
- for(const item of items){
-  assert.ok(item.querySelector(".sde-2027-pillar-icon[aria-hidden] .sde-pillar-icon"));
-  assert.ok(item.querySelector(".sde-2027-pillar-copy strong"));
-  assert.ok(item.querySelector(".sde-2027-pillar-copy>span"));
- }
+test("Prier, organiser, agir : destinations officielles accessibles depuis l'accueil",()=>{
+ const d=page();
+ for(const r of ["/priere","/gouvernance","/missions-humanitaires"])assert.ok(d.querySelector('a[href="'+r+'"]'),r);
  const mapDoc=new JSDOM(missions).window.document;
  assert.ok(mapDoc.getElementById("sde-carte-missions"),"carte OpenStreetMap réelle maintenue sur Missions");
  assert.ok(mapDoc.querySelector("[data-sde-real-map]"));
- assert.ok(d.querySelector('a[href="/missions-humanitaires"]'));
 });
-
 test("Responsive PC/tablette/mobile, contraste, mouvement réduit et navigation partagée",()=>{
- const links=[...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(x=>x[1]);
- assert.ok(links.some(link=>/^\/vitrine\/sde-accueil-officiel-2027\.css\?v=[a-zA-Z0-9]+$/.test(link)),"charte officielle conservée");
- assert.ok(links.some(link=>/^\/vitrine\/sde-citadelle-reference-v4\.css\?v=[a-zA-Z0-9-]+$/.test(link)),"charte Citadelle V4 conservée comme base");
- assert.ok(links.some(link=>/^\/vitrine\/sde-reference-maquette-2026\.css\?v=[a-zA-Z0-9-]+$/.test(link)),"charte de référence 2026 conservée en base");
-  assert.match(links.at(-1),/^\/vitrine\/sde-maquettes-integrales\.css\?v=[a-zA-Z0-9-]+$/,"la reproduction intégrale est la dernière couche versionnée");
- for(const required of [
-  "@media(max-width:1000px)","@media(max-width:650px)","@media(max-width:800px)","@media(max-width:365px)",
-  "@media(prefers-reduced-motion:reduce)","grid-template-columns:repeat(3,minmax(0,1fr))",
-  "sde-shell-bottom","sde-shell-header","min-height:44px","-webkit-text-fill-color","#f9f2e7"
- ])assert.ok(css.includes(required),required);
- assert.ok(html.includes('sde-shell-public.js'),"menu mobile interactif réellement monté");
- assert.ok(!html.includes('sde-visuels-premium.js'),"ancien script carte/immersion inutile retiré");
- assert.ok(!html.includes('sde-reveil-immersif.js'),"ancien script Academy/film supprimé de l'accueil");
- assert.ok(!html.includes('sde-cartes-reelles.js'),"fonds cartographique chargé uniquement sur page Missions");
+ const links=sansModules([...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(x=>x[1]).filter(l=>l.startsWith("/vitrine/")));
+ assert.equal(links.length,1,"une seule feuille de thème");assert.match(links[0],/^\/vitrine\/braises\/braises\.css\?v=[a-zA-Z0-9-]+$/);
+ const b=CSS_BRAISES();
+ for(const required of ["@media (min-width: 900px)","@media (max-width: 899px)","@media (max-width: 599px)","@media (min-width: 720px)","prefers-reduced-motion: reduce","min-height: 44px","min-height: 48px",":focus-visible",".b-barre-bas"])
+  assert.ok(b.includes(required),required);
+ assert.ok(html.includes("braises/braises.js"),"menu mobile interactif réellement monté");
+ for(const ancien of ["sde-visuels-premium.js","sde-reveil-immersif.js","sde-cartes-reelles.js","sde-shell-public.js"])assert.ok(!html.includes(ancien),ancien);
 });
-
 test("Parcours public : calendrier filtrable, échéances et destinations distinctes",()=>{
  const home=page();
- assert.equal(home.querySelector(".sde-flow-agenda-link").getAttribute("href"),"/calendrier");
- const contact=new JSDOM(read("public/vitrine/rejoindre.html")).window.document;
- assert.deepEqual([...contact.querySelectorAll(".sde-flow-choices a")].map(a=>a.getAttribute("href")),[
-  "/calendrier","/contact?objet=Devenir%20membre#f-rejoindre","/portail"
- ]);
- assert.ok(contact.querySelector("#form-rejoindre select#f-objet"));
+ assert.ok(home.querySelector('a[href="/programmes#agenda"]'),"agenda depuis l'accueil");
+ assert.ok(documentDe("programmes.html").querySelector('a[href="/calendrier"]'),"calendrier mensuel depuis l'agenda");
+ const contact=documentDe("contact.html"),rejoindre=documentDe("rejoindre.html");
+ assert.ok(contact.querySelector("form#contact select#c-objet"),"contact : objet de la demande");
+ assert.ok(contact.querySelector('a[href="/rejoindre"]')&&rejoindre.querySelector('a[href="/portail"]'),"destinations distinctes : contact, adhésion, espace membre");
  const dom=new JSDOM(read("public/vitrine/calendrier.html"),{runScripts:"outside-only"});
  const {window}=dom, doc=window.document;
  window.Date.now=()=>Date.parse("2026-12-07T16:00:00Z");

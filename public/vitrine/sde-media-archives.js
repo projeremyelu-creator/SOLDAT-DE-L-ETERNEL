@@ -40,7 +40,7 @@ const views={
   ]
  },
  "/":{
-  selector:"#digital-universe",title:"SDE en mouvement",label:"Notre identité",
+  selector:"#visages, #digital-universe",title:"SDE en mouvement",label:"Notre identité",
   intro:"Une animation de présentation de la vision du mouvement.",
   items:[clip("identite-sde-expansion","SDE — Expansion et Conquête Divine","Présentation visuelle du mouvement Soldat De l'Éternel.")]
  }

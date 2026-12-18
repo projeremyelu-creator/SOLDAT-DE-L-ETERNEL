@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { JSDOM } from "jsdom";
 const lire = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
-
+import { documentDe, pageBraises, estBraises } from "./helpers/braises.mjs";
 test("Hachage : 100 000 itérations et recalcul des anciens hachages à la connexion", () => {
   const w = lire("src/worker.js");
   assert.match(w, /const ITERATIONS = 100000/);
@@ -34,14 +34,12 @@ test("Pages publiques : canonical et Open Graph", () => {
   assert.match(sitemap, /mouvement-sde\.org\/rubriques</);
   assert.doesNotMatch(sitemap, /mouvement-sde\.org\/plus</);
 });
-
 test("Générateur de QR servi par le site, plus par un CDN", () => {
   assert.ok(existsSync(new URL("../public/vitrine/vendor/qrcode-generator-1.4.4.js", import.meta.url)));
   const i = lire("public/index.html");
   assert.doesNotMatch(i, /jsdelivr/);
   assert.match(i, /\/vitrine\/vendor\/qrcode-generator-1\.4\.4\.js/);
 });
-
 test("Direction SDE 2+3 : la charte Fusion est archivée sans être chargée", () => {
  const legacy=lire("public/vitrine/sde-fusion.css");
  for(const token of ["--fu-gold","data-sde-palette=fusion",".fu-strip"])assert.ok(legacy.includes(token));
@@ -52,11 +50,10 @@ test("Direction SDE 2+3 : la charte Fusion est archivée sans être chargée", (
  for(const p of ["portail","mouvement","programmes","missions-humanitaires","ressources","rejoindre","prieres","tableau-administration","tableau-membre"]){
   const html=lire("public/vitrine/"+p+".html");
   assert.ok(!html.includes('href="/vitrine/sde-fusion.css'),p+" : ancienne charte encore branchée");
-  assert.ok(html.includes("sde-citadelle-celeste-2027.css"),p+" : direction 2+3 absente");
+  assert.ok(html.includes(estBraises(p)?"braises/braises.css":"sde-citadelle-celeste-2027.css"),p+" : direction absente");
  }
- assert.match(lire("public/vitrine/portail.html"), /class="ap-hero"/);
+ assert.match(lire("public/vitrine/portail.html"), /class="b-heros"/);
 });
-
 test("Refonte Fusion : espace membre et poste de commandement reconstruits sur des données réelles", () => {
   const ops = lire("frontend/operations.jsx");
   for (const k of ["function MemberDeck", "function PoleDonut", "function QuickActions", "function Spark", "function Ring"]) assert.ok(ops.includes(k), k);
@@ -70,7 +67,6 @@ test("Refonte Fusion : espace membre et poste de commandement reconstruits sur d
   const css = lire("frontend/reference.css");
   for (const k of [".fu-tile", ".fu-ring", ".fu-donut", ".fu-quick", ".fu-spark", "prefers-reduced-motion:reduce){.fu-tile", "@media(max-width:560px){.fu-tiles{grid-template-columns:repeat(3"]) assert.ok(css.includes(k), k);
 });
-
 test("Refonte Fusion : annuaire, pointages et finances reçoivent des tuiles de synthèse réelles", () => {
   const ops = lire("frontend/operations.jsx");
   assert.ok(ops.includes("function Stats("));
@@ -78,7 +74,6 @@ test("Refonte Fusion : annuaire, pointages et finances reçoivent des tuiles de 
   assert.ok((ops.match(/<Stats /g) || []).length >= 2);
   assert.ok(lire("frontend/reference.css").includes(".fu-stats"));
 });
-
 test("Refonte Fusion : Porte-Voix avec tuiles réelles et style Fusion", () => {
   const app = lire("public/index.html");
   const bloc = app.slice(app.indexOf("VUES.portevoix = function"), app.indexOf("Chambre Haute ═"));
@@ -86,13 +81,11 @@ test("Refonte Fusion : Porte-Voix avec tuiles réelles et style Fusion", () => {
   const css = lire("public/vitrine/sde-fusion.css");
   for (const k of [".annonce", ".msgbox", ".stat{", ".chip.gold"]) assert.ok(css.includes(k), k);
 });
-
 test("Refonte Fusion : bibliothèque, agenda et Academy reçoivent tuiles et anneau réels", () => {
   const ops = lire("frontend/operations.jsx");
   for (const k of ["Chiffres de la bibliothèque", "Chiffres de l’agenda", "Rencontres annoncées", "Progression collective : "]) assert.ok(ops.includes(k), k);
   assert.equal((ops.match(/<Stats /g) || []).length, 4);
 });
-
 test("Refonte Fusion : Chambre Haute avec tuiles réelles, cotisations et prières au style Fusion", () => {
   const app = lire("public/index.html");
   const bloc = app.slice(app.indexOf("VUES.chambre = function"), app.indexOf("function vueChaine"));
@@ -100,7 +93,6 @@ test("Refonte Fusion : Chambre Haute avec tuiles réelles, cotisations et prièr
   const css = lire("public/vitrine/sde-fusion.css");
   for (const k of [".cot-mois i.ok", ".cot-mois i.du", ".pr-row.urgent", ".cr-jour.auj", ".chip-btn.on"]) assert.ok(css.includes(k), k);
 });
-
 test("Refonte Fusion : agenda avec tuiles réelles, projets et fiche membre au style Fusion", () => {
   const app = lire("public/index.html");
   const bloc = app.slice(app.indexOf("VUES.agenda = function"), app.indexOf("Secrétariat ═"));
@@ -108,7 +100,6 @@ test("Refonte Fusion : agenda avec tuiles réelles, projets et fiche membre au s
   const css = lire("public/vitrine/sde-fusion.css");
   for (const k of [".subtab.on", ".day-h", ".bar i", ".ident{", ".ident h3"]) assert.ok(css.includes(k), k);
 });
-
 test("Palette Tactique et modules tactiques fondés sur des données réelles", () => {
   const shell = lire("frontend/reference-shell.jsx");
   assert.match(shell, /\['tactique','SDE officiel · Bleu nuit · Ivoire · Or'\]/);
@@ -123,7 +114,6 @@ test("Palette Tactique et modules tactiques fondés sur des données réelles", 
   const app = lire("public/index.html");
   assert.ok(app.includes("function radarPriere") && app.includes("out += radarPriere(enP)"));
 });
-
 test("Onglets : trois familles Commandement, Spiritualité, Missions, chaque module dans une seule famille", () => {
   const app = lire("public/index.html"), css = lire("public/vitrine/sde-fusion.css");
   for (const k of ["const FAMILLES", "const FAM_DE", 'cmd: { nom: "Commandement"', 'spi: { nom: "Spiritualité"', 'mis: { nom: "Missions"', 'data-fam="${famDe(o.id)}"', 'class="fam-h"']) assert.ok(app.includes(k), k);
@@ -133,67 +123,43 @@ test("Onglets : trois familles Commandement, Spiritualité, Missions, chaque mod
   for (const id of ids) assert.equal((bloc.match(new RegExp(`\\b${id}: "(cmd|spi|mis)"`, "g")) || []).length, 1, "famille de " + id);
   for (const k of ["--fam-cmd:#1b2f6b", "--fam-spi:#5b21b6", "--fam-mis:#3f6b34", ".tile[data-fam]", ".nav-btn[data-fam]"]) assert.ok(css.includes(k), k);
 });
-
 test("Portail React : les modules du menu portent leur famille de couleur", () => {
   const shell = lire("frontend/reference-shell.jsx"), css = lire("frontend/reference.css");
   assert.match(shell, /const FAM=\{[^}]*'rendezvous':'mis'[^}]*'academy-direction':'spi'[^}]*\};const famOf=/);
   assert.equal((shell.match(/data-fam=\{famOf\(module\)\}/g) || []).length, 2, "menu latéral et menu mobile");
   for (const k of ["--fam-cmd:#1b2f6b", "--fam-spi:#5b21b6", "--fam-mis:#3f6b34", 'button[data-fam="mis"]']) assert.ok(css.includes(k), k);
 });
-
-
-test("Navigation publique SDE : même header, footer et tiroir à cinq catégories",()=>{
- const html=lire("public/vitrine/portail.html");
- const dom=new JSDOM(html,{url:"https://mouvement-sde.org/",runScripts:"outside-only"});
+test("Navigation publique SDE : même en-tête, pied de page et menu sur l'accueil refait",async()=>{
+ const p=await pageBraises("portail.html");
  try{
-  const w=dom.window,d=w.document;
-  w.eval(lire("public/vitrine/sde-shell-public.js"));
-  d.dispatchEvent(new w.Event("DOMContentLoaded"));
-  const header=d.querySelector(".sde-shell-header");
-  assert.ok(header,"header unique monté");
-  assert.equal(d.querySelectorAll("header.site-header").length,1);
-  assert.equal(d.querySelectorAll("footer.site-footer").length,1);
-  assert.equal(header.querySelectorAll(".sde-shell-mega > a").length,6);
-  const headings=[...header.querySelectorAll(".sde-shell-mega > a")].map(x=>x.textContent);
-  assert.deepEqual(headings,["Accueil","Le Mouvement","Programmes","Nos 5 Pôles","Missions","Soutenir"]);
-  assert.ok(header.querySelector('.sde-shell-mega > a[href="/soutenir"]'));
-  assert.ok(header.querySelector('.sde-shell-portal[href="/portail"]'));
-  const nav=d.querySelector(".sde-shell-bottom");
-  assert.equal(nav.children.length,5);
-  assert.deepEqual([...nav.querySelectorAll("a")].map(a=>a.getAttribute("href")),
-    ["/","/programmes#agenda","/contact#rejoindre","/soutenir"]);
-  const toggle=nav.querySelector(".sde-shell-open"),overlay=d.querySelector(".sde-shell-overlay");
-  toggle.click();
-  assert.equal(overlay.hidden,false);
-  assert.equal(toggle.getAttribute("aria-expanded"),"true");
-  assert.equal(overlay.querySelectorAll(".sde-shell-drawer-group").length,5);
-  const search=overlay.querySelector('input[type="search"]');
-  search.value="formation";search.dispatchEvent(new w.Event("input",{bubbles:true}));
-  assert.ok([...overlay.querySelectorAll(".sde-shell-drawer-group a")].some(x=>!x.hidden&&/Formation/.test(x.textContent)));
-  overlay.querySelector(".sde-shell-close").click();
-  assert.equal(overlay.hidden,true);
- }finally{dom.window.close();}
+  const d=p.d,header=d.querySelector("header.b-entete");
+  assert.ok(header,"en-tête unique");
+  assert.equal(d.querySelectorAll("header.b-entete").length,1);
+  assert.equal(d.querySelectorAll("footer.b-pied").length,1);
+  assert.deepEqual([...header.querySelectorAll(".b-nav > a")].map(x=>x.textContent),["Le mouvement","Programmes","Rejoindre","Soldiers TV","Contact"]);
+  assert.ok(header.querySelector('a[href="/soutenir"]')&&header.querySelector('a[href="/portail"]'));
+  const nav=d.querySelector(".b-barre-bas");
+  assert.deepEqual([...nav.querySelectorAll("a")].map(a=>a.getAttribute("href")),["/","/programmes","/rejoindre","https://wa.me/2250778689573"]);
+  const bouton=d.getElementById("b-menu-bouton"),tiroir=d.getElementById("b-tiroir");
+  bouton.click();
+  assert.equal(tiroir.hidden,false);assert.equal(bouton.getAttribute("aria-expanded"),"true");
+  assert.ok([...tiroir.querySelectorAll("a")].some(a=>/Formation|Academy/.test(a.textContent)));
+  tiroir.querySelector(".b-tiroir-fermer").click();
+  assert.equal(tiroir.hidden,true);
+ }finally{p.fermer();}
 });
-
 test("Corrections UX : aucun indicateur ni compteur vide, contact avec un seul guichet, dons sûrs",()=>{
- const home=lire("public/vitrine/portail.html");
- const hero=home.slice(home.indexOf('class="ap-hero"'),home.indexOf("</section>",home.indexOf('class="ap-hero"')));
-  const buttons=hero.match(/<nav class="ap-actions[^"]*"[^>]*>[\s\S]*?<\/nav>/)?.[0]||"";
-  assert.equal((buttons.match(/<a /g)||[]).length,2,'deux accès de la refonte Citadelle');
-  for(const route of ['/contact#rejoindre','/calendrier'])assert.ok(buttons.includes('href="'+route+'"'),'Action de la maquette absente : '+route);
-  assert.ok(home.includes('href="/contact#rejoindre"'), 'L’adhésion doit rester disponible dans les accès du site');
- assert.match(home,/>Vie de l’Esprit<\/strong>/);
- assert.match(home,/>Gouvernance &amp; Ordre<\/strong>/);
- assert.match(home,/>Terrain &amp; Compassion<\/strong>/);
- assert.match(home,/class="ap-indicateurs"[^>]+hidden/);
+ const home=documentDe("portail.html");
+ assert.equal(home.querySelectorAll(".b-heros .b-actions a").length,2);
+ assert.ok(home.querySelector('a[href="/rejoindre"]'),"l'adhésion reste disponible");
+ assert.equal(home.querySelectorAll(".ap-indicateurs,[data-compteur]").length,0,"aucun indicateur ni compteur décoratif");
  const counters=lire("public/vitrine/sde-versets.js");
  assert.match(counters,/Number\.isSafeInteger/);
  assert.match(counters,/if \(!bloc\.isConnected\)/);
- const form=lire("public/vitrine/rejoindre.html");
- assert.match(form,/href="\/portail\?mode=inscription"/);
- assert.doesNotMatch(form,/href="\/mon-espace\?mode=inscription"/);
+ const rejoindre=documentDe("rejoindre.html");
+ assert.equal(rejoindre.querySelectorAll('main a[href^="/portail"]').length,1,"un seul accès membre");
+ assert.equal(rejoindre.querySelectorAll('a[href^="/mon-espace"]').length,0);
  const soutien=lire("public/vitrine/soutenir.html");
- assert.match(soutien,/class="sde-donation-overview"/);
  assert.match(soutien,/id="pay-liste" hidden/);
  assert.match(soutien,/id="formulaire"/);
  const login=lire("public/vitrine/connexion-unifiee.html");

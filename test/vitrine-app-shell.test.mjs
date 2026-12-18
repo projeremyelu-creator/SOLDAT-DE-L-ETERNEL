@@ -25,10 +25,11 @@ function open(name) {
   }
   dom.window.document.dispatchEvent(new dom.window.Event("DOMContentLoaded"));
   return dom;
-}
+}import {estBraises} from "./helpers/braises.mjs";
 test("interface publique : 13 pages chargent la navigation commune sans passerelle privée",()=>{
   for(const name of pages) {
     const html=read(path(name+".html"));
+    if(estBraises(name)){assert.ok(html.includes("/vitrine/braises/braises.css")&&html.includes("/vitrine/braises/braises.js"),name+" : socle refait");assert.ok(html.includes('href="/portail"'),name+" accès membre");assert.ok(!html.includes('src="/sde-bridge.js'),name);continue;}
     assert.ok(html.includes("/vitrine/"+(name==="index"?"sde-app-shell":"portail-unifie")+".css"),name+" CSS");
     assert.ok(html.includes("/vitrine/"+(name==="index"?"sde-app-shell":"portail-unifie")+".js"),name+" JS");
     if(name!=="index")assert.ok(html.includes('href="/portail"'),name+" accès membre");

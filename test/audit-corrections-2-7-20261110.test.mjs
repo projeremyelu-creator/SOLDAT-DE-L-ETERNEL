@@ -12,7 +12,7 @@ const homepage=read("public/vitrine/portail.html");
 const worker=read("src/worker.js");
 const sitemap=read("public/sitemap.xml");
 const recipe=read("scripts/recette-production.mjs");
-
+import {documentDe} from "./helpers/braises.mjs";
 test("2. Cache : HTML public revalidé, cache CDN désactivé, purge conditionnée par les autorisations",()=>{
  assert.match(worker,/Cloudflare-CDN-Cache-Control", "no-store"/);
  assert.match(worker,/CDN-Cache-Control", "no-store"/);
@@ -64,9 +64,10 @@ test("5. Performances : vignettes optimisées, originaux préservés, aucun pré
 });
 test("6. Référencement : métadonnées officielles, canonique et sitemap complet",()=>{
  const doc=new JSDOM(homepage).window.document;
- assert.match(doc.title,/Réveil Spirituel des Nations/);
- assert.match(doc.querySelector('meta[property="og:title"]')?.content||"",/Réveil Spirituel des Nations/);
- assert.match(doc.querySelector('meta[property="og:image"]')?.content||"",/hero-sde-1280.webp/);
+ assert.match(doc.title,/Soldats de l'Éternel \(SDE\)/);
+ assert.equal(doc.querySelector('meta[property="og:title"]')?.content,doc.title);
+ assert.match(doc.querySelector('meta[name="description"]')?.content||"",/Ézéchiel 37/);
+ assert.match(doc.querySelector('meta[property="og:image"]')?.content||"",/hero-sde-1280\.(webp|jpg)$/);
  assert.equal(doc.querySelector('link[rel="canonical"]')?.href,"https://mouvement-sde.org/");
  for(const route of ["/mediatheque","/soldiers-tv","/soldier-quest"]){
   assert.ok(sitemap.includes("<loc>https://mouvement-sde.org"+route+"</loc>"),route);
@@ -87,11 +88,10 @@ test("7. Recette : nouvelle vérification WebP et pages complémentaires sur les
  assert.match(read("scripts/audit-public-mobile.mjs"),/c\.name==='mediatheque-390'/);
  assert.match(read("scripts/verifier-archives-sde-publiees.mjs"),/originaux/);
 });
-
-test("CLS final : verset réservé sur la page Mouvement et en-têtes stables sur tablette",()=>{
- const page=read("public/vitrine/mouvement.html");
- const doc=new JSDOM(page).window.document;
- assert.ok(doc.querySelector("header.site-header + .sde-versets-slot"),"réserve immédiatement après l'en-tête");
+test("CLS final : verset écrit dans la page Mouvement et en-têtes stables sur tablette",()=>{
+ const doc=documentDe("mouvement.html");
+ assert.equal(doc.querySelector(".sde-versets-slot"),null,"plus de verset injecté après coup");
+ assert.ok(doc.querySelector("main blockquote.b-verset cite"),"verset écrit dans la page, sans décalage au chargement");
  const styles=read("public/vitrine/sde-six-maquettes-2027.css");
  assert.ok(styles.includes('data-sde-page="mouvement"] .sde-versets-slot'));
  assert.ok(styles.includes("max-width:860px"));

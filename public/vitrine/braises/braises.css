@@ -447,6 +447,20 @@ body.b-tiroir-actif { overflow: hidden; }
 #sde-published-content h2, #sde-published-content h3 { font-family: var(--f-titre); color: var(--titre); }
 #sde-published-content a { color: var(--lien); }
 
+/* ---------- Organigramme ---------- */
+.b-organigramme { margin-top: var(--s8); }
+.b-organigramme .organigramme { display: grid; gap: var(--s4); margin-top: var(--s5); justify-items: center; }
+.b-orga-niveau { display: flex; justify-content: center; width: 100%; position: relative; }
+.b-orga-niveau + .b-orga-niveau::before { content: ""; position: absolute; top: calc(-1 * var(--s4)); left: 50%; width: 1px; height: var(--s4); background: var(--trait); }
+.b-orga-branche { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.b-orga-carte { min-width: 220px; max-width: 360px; padding: var(--s4) var(--s5); border-radius: var(--r-carte); background: var(--carte); border: 1px solid var(--trait); text-align: center; cursor: pointer; display: grid; gap: 4px; }
+.b-orga-branche .b-orga-carte { min-width: 0; }
+.b-orga-carte small { font: 700 .75rem/1 var(--f-texte); letter-spacing: .1em; color: var(--texte-doux); }
+.b-orga-carte h4 { font: 600 1.375rem/1.15 var(--f-titre); }
+.b-orga-carte p { color: var(--texte-doux); font-size: .9375rem; }
+.b-orga-carte[aria-pressed="true"], .b-orga-carte.actif { border-color: var(--or); box-shadow: 0 0 0 1px var(--or); }
+.sde-org-detail { margin-top: var(--s4); text-align: center; }
+
 /* ---------- Divers ---------- */
 .b-separateur { height: 1px; background: var(--trait); border: 0; margin: var(--s7) 0; }
 .b-suite { padding-block: var(--s8); text-align: center; }
@@ -476,3 +490,41 @@ body.b-tiroir-actif { overflow: hidden; }
   .b-entete, .b-barre-bas, .b-wa-flottant, .b-braises, .b-pause, .b-tiroir { display: none !important; }
   body.b-page { background: #fff; color: #000; padding: 0; }
 }
+
+/* Vidéos transmises (module sde-media-archives) : mêmes couleurs et polices que le reste de la refonte. */
+.b-page .sde-archive-gallery { margin: 0; background: var(--violet-fonce); padding-block: var(--s8); }
+.b-page .sde-archive-gallery h2 { font-family: var(--f-titre); color: var(--cendre); }
+.b-page .sde-archive-eyebrow { color: var(--or-clair) !important; letter-spacing: .04em; text-transform: none; }
+.b-page .sde-archive-card { background: var(--nuit); border-color: rgba(212,175,55,.35); border-radius: var(--r-carte); box-shadow: none; }
+.b-page .sde-archive-card figcaption strong { color: var(--cendre); }
+@media (max-width: 899px) { .b-page .sde-archive-grid { grid-template-columns: 1fr; } }
+
+/* Feuille de route 2026–2028 (script sde-roadmap.js) */
+.sde-roadmap-timeline { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin-block: var(--s6) var(--s5); }
+.sde-roadmap-axis { position: absolute; left: 16.6%; right: 16.6%; top: 27px; width: 66.8%; height: 12px; z-index: 0; }
+.sde-roadmap-track { stroke: rgba(246,241,231,.25); stroke-width: 4; }
+.sde-roadmap-progress { stroke: var(--or); stroke-width: 4; transition: all .5s var(--ease); }
+.sde-roadmap-year { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; color: inherit; cursor: pointer; font: inherit; min-height: 44px; }
+.sde-roadmap-circle { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--violet-fonce); border: 2px solid rgba(212,175,55,.5); font: 700 1rem var(--f-texte); color: var(--cendre); transition: background .2s var(--ease), border-color .2s var(--ease); }
+.sde-roadmap-year.is-active .sde-roadmap-circle { background: var(--or); border-color: var(--or); color: var(--nuit); }
+.sde-roadmap-year-label { font-weight: 600; color: #e4dbef; }
+.sde-roadmap-year:focus-visible { outline: none; }
+.sde-roadmap-year:focus-visible .sde-roadmap-circle { outline: 3px solid var(--or-clair); outline-offset: 3px; }
+.sde-roadmap-card { display: grid; gap: var(--s5); padding: var(--s5); border-radius: var(--r-carte); background: var(--nuit); border: 1px solid rgba(212,175,55,.3); }
+@media (min-width: 900px) { .sde-roadmap-card { grid-template-columns: 1fr 1.4fr; padding: var(--s6); } }
+.sde-roadmap-status { display: inline-block; font-weight: 700; font-size: .875rem; color: var(--or-clair); }
+.sde-roadmap-vision h3 { font: 600 clamp(1.5rem, 2.6vw, 2rem)/1.15 var(--f-titre); color: var(--cendre); margin: var(--s2) 0 var(--s3); }
+.sde-roadmap-vision p { color: #e4dbef; }
+.sde-roadmap-verbs-label { display: block; margin-top: var(--s4); font-size: .875rem; color: #d9cfe6; }
+.sde-roadmap-vision strong { color: var(--or-clair); font-size: 1.0625rem; }
+.sde-roadmap-milestones { display: grid; gap: var(--s3); }
+.sde-roadmap-milestones article { padding: var(--s4); border-radius: var(--r-ctrl); background: rgba(246,241,231,.06); border-left: 3px solid var(--braise); }
+.sde-roadmap-milestones article span { font-size: .8125rem; font-weight: 700; color: var(--or-clair); }
+.sde-roadmap-milestones article h4 { margin: 4px 0; font: 600 1.25rem/1.2 var(--f-titre); color: var(--cendre); }
+.sde-roadmap-milestones article p { color: #e4dbef; font-size: .9375rem; }
+.sde-roadmap-note { margin-top: var(--s4); font-size: .9375rem; color: #d9cfe6; }
+.b-statut { display: inline-block; margin-bottom: var(--s2); padding: 4px 12px; border-radius: 999px; font-size: .8125rem; font-weight: 700; background: rgba(246,241,231,.12); color: var(--cendre); border: 1px solid rgba(246,241,231,.35); }
+[data-surface="cendre"] .b-statut { background: rgba(30,19,48,.06); color: var(--nuit); border-color: rgba(30,19,48,.25); }
+#tpa-affiche { display: block; border-radius: var(--r-carte); overflow: hidden; }
+#tpa-affiche img { display: block; width: 100%; height: auto; }
+.b-heros--page .b-heros-logo { width: 96px; height: 96px; padding: 12px; border-radius: 50%; background: #fffdf8; box-shadow: 0 0 0 3px rgba(212,175,55,.55); object-fit: contain; margin-bottom: var(--s3); }

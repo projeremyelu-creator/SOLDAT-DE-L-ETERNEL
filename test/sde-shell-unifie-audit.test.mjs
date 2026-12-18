@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {JSDOM} from "jsdom";
+import {PAGES_BRAISES,documentDe,pageBraises} from "./helpers/braises.mjs";
 
 const read=p=>readFileSync(p,"utf8");
 function render(name,path){
@@ -10,67 +11,67 @@ function render(name,path){
  dom.window.document.dispatchEvent(new dom.window.Event("DOMContentLoaded"));
  return {dom,doc:dom.window.document,win:dom.window};
 }
-test("Navigation commune : même en-tête et menu sur accueil, contact et soutien",()=>{
- for(const [name,path] of [["portail","/"],["rejoindre","/contact"],["soutenir","/soutenir"],["plus","/rubriques"]]){
-  const c=render(name,path);
-  try{
-   assert.equal(c.doc.querySelectorAll(".sde-shell-header").length,1,name);
-   assert.equal(c.doc.querySelectorAll(".sde-shell-footer").length,1,name);
-   assert.equal(c.doc.querySelectorAll(".sde-shell-bottom").length,1,name);
-   assert.deepEqual([...c.doc.querySelectorAll(".sde-shell-mega > a")].map(x=>x.textContent),["Accueil","Le Mouvement","Programmes","Nos 5 Pôles","Missions","Soutenir"]);
-   assert.ok(c.doc.querySelector('.sde-shell-mega > a[href="/soutenir"]'),name);
-   assert.equal(c.doc.querySelectorAll(".sde-shell-drawer-group").length,5,name+" : cinq catégories dans le tiroir Plus");
-   assert.ok(c.doc.querySelector('.sde-shell-head-actions>a[href="/portail"]'),name);
-   assert.equal(c.doc.querySelectorAll('.sde-shell-bottom-item').length,5,name);
-   assert.equal(c.doc.querySelectorAll('.sde-shell-footer-grid>div,.sde-shell-footer-grid>nav').length,4,name);
-  }finally{c.dom.window.close();}
+test("Navigation commune : même en-tête, menu, pied de page et barre mobile sur les pages refaites ; ancienne coque sur Rubriques",()=>{
+ for(const nom of PAGES_BRAISES){
+  const d=documentDe(nom);
+  assert.equal(d.querySelectorAll(".b-entete").length,1,nom);
+  assert.equal(d.querySelectorAll("footer.b-pied").length,1,nom);
+  assert.equal(d.querySelectorAll(".b-barre-bas").length,1,nom);
+  assert.deepEqual([...d.querySelectorAll(".b-nav > a")].map(x=>x.textContent),["Le mouvement","Programmes","Rejoindre","Soldiers TV","Contact"],nom);
+  assert.ok(d.querySelector('.b-entete a[href="/soutenir"]'),nom+" : Soutenir dans l'en-tête");
+  assert.ok(d.querySelector('.b-entete a[href="/portail"]'),nom+" : Mon espace");
+  assert.equal(d.querySelectorAll(".b-barre-bas a").length,4,nom);
+  assert.equal(d.querySelectorAll(".b-pied-grille>div,.b-pied-grille>form").length,4,nom);
  }
-});
-test("Le tiroir Plus s'ouvre, cherche les sous-rubriques et se ferme",()=>{
- const c=render("portail","/");
+ const c=render("plus","/rubriques");
  try{
-  const toggle=c.doc.querySelector(".sde-shell-open"), overlay=c.doc.querySelector(".sde-shell-overlay");
-  assert.ok(overlay.hidden);
-  toggle.click();assert.equal(overlay.hidden,false);assert.equal(toggle.getAttribute("aria-expanded"),"true");
-  const input=c.doc.querySelector(".sde-shell-filter");
-  input.value="soldiers voice";input.dispatchEvent(new c.win.Event("input",{bubbles:true}));
-  assert.equal(c.doc.querySelector('.sde-shell-drawer-groups a[href="/soldiers-voice"]').hidden,false);
-  assert.equal(c.doc.querySelector('.sde-shell-drawer-groups a[href="/pole-reveil"]').hidden,true);
-  overlay.dispatchEvent(new c.win.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
-  assert.equal(overlay.hidden,true);
+  assert.equal(c.doc.querySelectorAll(".sde-shell-header").length,1);
+  assert.equal(c.doc.querySelectorAll(".sde-shell-drawer-group").length,5,"cinq catégories dans le tiroir Plus");
  }finally{c.dom.window.close();}
 });
-test("Accueil : deux CTA Réveil Spirituel, intitulés métiers, TPA compact et états vides cachés",()=>{
- const c=render("portail","/");
+test("Le menu s'ouvre, garde le focus, se ferme par Échap et rend le focus au bouton",async()=>{
+ const p=await pageBraises("portail.html");
  try{
-  assert.equal(c.doc.querySelectorAll(".ap-hero .ap-actions a").length,2);
-  assert.match(c.doc.querySelector(".sde-premium-pillars").textContent,/Vie de l’Esprit/);
-  assert.match(c.doc.querySelector(".sde-premium-pillars").textContent,/Gouvernance & Ordre/);
-  assert.match(c.doc.querySelector(".sde-premium-pillars").textContent,/Terrain & Compassion/);
-  assert.ok(c.doc.querySelector(".ap-indicateurs").hidden);
-  assert.ok(c.doc.querySelector(".sde-shell-event a[href='/programmes#tpa-2026']"));
- }finally{c.dom.window.close();}
+  const bouton=p.d.getElementById("b-menu-bouton"),tiroir=p.d.getElementById("b-tiroir");
+  assert.ok(tiroir.hidden);
+  bouton.focus();bouton.click();
+  assert.equal(tiroir.hidden,false);assert.equal(bouton.getAttribute("aria-expanded"),"true");
+  assert.ok(p.d.body.classList.contains("b-tiroir-actif"),"le fond ne défile plus");
+  assert.equal(p.d.activeElement,tiroir.querySelector(".b-tiroir-fermer"));
+  assert.ok(tiroir.querySelector('a[href="/aleph-12"]')&&tiroir.querySelector('a[href="/priere"]'),"rubriques secondaires disponibles");
+  tiroir.dispatchEvent(new p.w.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+  assert.equal(tiroir.hidden,true);assert.equal(bouton.getAttribute("aria-expanded"),"false");
+  assert.equal(p.d.activeElement,bouton,"le focus revient au bouton Menu");
+ }finally{p.fermer();}
 });
-test("Soutenir : formulaire immédiatement accessible, aucun canal supposé activé",()=>{
- const c=render("soutenir","/soutenir");
+test("Accueil : deux actions, vision d'abord, prochain rassemblement unique et aucun état vide",async()=>{
+ const p=await pageBraises("portail.html");
  try{
-  const html=read("public/vitrine/soutenir.html");
-  assert.ok(html.indexOf('id="formulaire"')<html.indexOf('id="reglements"'));
-  assert.ok(c.doc.querySelector(".sde-donation-overview #formulaire form[method=post]"));
-  assert.ok(c.doc.getElementById("pay-liste").hidden);
-  assert.ok(c.doc.querySelectorAll(".hub-progress").length===3);
+  assert.equal(p.d.querySelectorAll(".b-heros .b-actions a").length,2);
+  assert.deepEqual([...p.d.querySelectorAll("#vision .b-verbes b")].map(b=>b.textContent),["Rassembler et Unir","Former","Réveiller","Restaurer","Équiper","Envoyer"],"les six axes officiels");
+  assert.equal(p.d.querySelectorAll(".b-vide").length,0,"aucun bloc vide affiché");
+  assert.ok(p.d.querySelector("[data-b-bandeau]:not([hidden]) [data-b-participer]"));
+ }finally{p.fermer();}
+});
+test("Soutenir : formulaire immédiatement accessible, aucun canal supposé activé",async()=>{
+ const html=read("public/vitrine/soutenir.html");
+ assert.ok(html.indexOf('id="formulaire"')<html.indexOf('id="reglements"'),"le formulaire vient avant les modalités");
+ const p=await pageBraises("soutenir.html");
+ try{
+  assert.ok(p.d.querySelector("#formulaire form[method=post][data-b-soutien]"));
+  assert.ok(p.d.getElementById("pay-liste").hidden,"aucun canal affiché comme actif sans confirmation du serveur");
+  assert.equal(p.d.querySelectorAll('input[name="canal"]:checked').length,0,"aucun canal présélectionné");
+  assert.equal(p.d.querySelectorAll("#missions .b-carte").length,3);
   assert.match(read("public/vitrine/sde-soutenir-statut.js"),/canauxActifs/);
- }finally{c.dom.window.close();}
+ }finally{p.fermer();}
 });
-test("Contact : prise de contact distincte de l'inscription ; un seul accès public",()=>{
- const c=render("rejoindre","/contact");
- try{
-  assert.equal(c.doc.querySelectorAll("#membres .carte-acces").length,1);
-  assert.ok(c.doc.querySelector('#membres a[href="/portail?mode=inscription"]'));
-  assert.ok(c.doc.querySelector('#membres a[href="/portail"]'));
-  assert.ok(c.doc.querySelector("#form-rejoindre"));
-  assert.match(c.doc.querySelector("#rejoindre").textContent,/ne crée pas de compte/i);
- }finally{c.dom.window.close();}
+test("Contact : prise de contact distincte de l'adhésion ; un seul accès membre",()=>{
+ const contact=documentDe("contact.html"),rejoindre=documentDe("rejoindre.html");
+ assert.ok(contact.querySelector("form#contact[data-b-engager]"));
+ assert.ok(contact.querySelector('#rejoindre a[href="/rejoindre"]'),"l'adhésion a sa propre page");
+ assert.equal(contact.querySelectorAll('main a[href="/portail"]').length,0,"pas de création de compte sur Contact");
+ assert.equal(rejoindre.querySelectorAll('main a[href="/portail"]').length,1,"un seul accès membre, discret");
+ assert.equal(rejoindre.querySelector('input[name="objet"]').value,"Devenir membre");
 });
 test("Connexion : ni double menu, ni images de maquette, ni écran interstitiel",()=>{
  const html=read("public/vitrine/connexion-unifiee.html");
@@ -81,41 +82,33 @@ test("Connexion : ni double menu, ni images de maquette, ni écran interstitiel"
  assert.ok(html.includes("form-inscription"));
 });
 test("Un seul composant de navigation chargé sur les principales pages publiques",()=>{
- const pages=["portail","rejoindre","soutenir","plus","mouvement","programmes","projets","academy","ressources","prieres","transparence","gouvernance","reseau","newsletter","communaute","calendrier","soldiers-voice","missions-humanitaires","temoignages","pole-reveil","pole-social","pole-logistique","pole-medias","pole-formation","boutique","soldiers-award","formulaire","rechercher","confidentialite"];
- for(const p of pages){
+ const anciennes=["plus","projets","academy","ressources","prieres","transparence","gouvernance","reseau","newsletter","communaute","calendrier","soldiers-voice","missions-humanitaires","temoignages","pole-reveil","pole-social","pole-logistique","pole-medias","pole-formation","boutique","soldiers-award","formulaire","rechercher","confidentialite"];
+ for(const p of anciennes){
   const html=read("public/vitrine/"+p+".html");
   assert.ok(html.includes("/vitrine/sde-shell-public.js"),p+" JS");
   assert.ok(html.includes("/vitrine/sde-shell-public.css"),p+" CSS");
  }
+ for(const nom of PAGES_BRAISES){
+  const html=read("public/vitrine/"+nom);
+  assert.ok(html.includes("/vitrine/braises/braises.js")&&!html.includes("sde-shell-public"),nom+" : uniquement la navigation braises");
+ }
 });
-
-test("Plus mobile et Rubriques en en-tête pilotent un même menu, accessible au clavier",()=>{
- const c=render("portail","/");
+test("Barre mobile et menu en en-tête : mêmes destinations, menu accessible au clavier",async()=>{
+ const p=await pageBraises("programmes.html");
  try{
-  const top=c.doc.querySelector(".sde-shell-rubriques");
-  const plus=c.doc.querySelector(".sde-shell-open");
-  const overlay=c.doc.getElementById("sde-shell-overlay");
-  assert.ok(top&&plus&&overlay);
-  assert.match(plus.textContent,/Plus/);
-  assert.equal(top.getAttribute("aria-controls"),overlay.id);
-  top.click();
-  assert.equal(overlay.hidden,false);
-  assert.equal(top.getAttribute("aria-expanded"),"true");
-  assert.equal(plus.getAttribute("aria-expanded"),"true");
-  const search=c.doc.querySelector(".sde-shell-filter");
-  search.value="aucune rubrique possible";
-  search.dispatchEvent(new c.win.Event("input",{bubbles:true}));
-  assert.equal(c.doc.querySelector(".sde-shell-no-results").hidden,false);
-  plus.click();
-  assert.equal(overlay.hidden,true);
-  plus.click();
-  assert.equal(overlay.hidden,false);
-  assert.equal(search.value,"","une nouvelle ouverture réinitialise le filtre");
-  assert.equal(c.doc.querySelector(".sde-shell-no-results").hidden,true);
-  overlay.dispatchEvent(new c.win.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
-  assert.equal(overlay.hidden,true);
-  assert.equal(plus.getAttribute("aria-expanded"),"false");
- }finally{c.dom.window.close();}
+  const bouton=p.d.getElementById("b-menu-bouton"),tiroir=p.d.getElementById("b-tiroir");
+  assert.equal(bouton.getAttribute("aria-controls"),tiroir.id);
+  assert.match(bouton.textContent,/Menu/);
+  const tiroirLiens=[...tiroir.querySelectorAll("nav a")].map(a=>a.getAttribute("href"));
+  for(const a of p.d.querySelectorAll(".b-barre-bas a:not(.b-barre-wa)"))assert.ok(tiroirLiens.includes(a.getAttribute("href")),a.textContent);
+  assert.equal(tiroir.querySelector('nav a[href="/programmes"]').getAttribute("aria-current"),"page");
+  bouton.click();
+  const focusables=[...tiroir.querySelectorAll("a[href],button")];
+  focusables.at(-1).focus();
+  tiroir.dispatchEvent(new p.w.KeyboardEvent("keydown",{key:"Tab",bubbles:true}));
+  tiroir.querySelector("[data-b-fermer-menu].b-tiroir-fermer").click();
+  assert.equal(tiroir.hidden,true);
+ }finally{p.fermer();}
 });
 test("Le pied de page commun est posé même si une page n'en possède pas",()=>{
  const html=read("public/vitrine/plus.html").replace(/<footer\b[\s\S]*?<\/footer>/i,"");
@@ -126,8 +119,9 @@ test("Le pied de page commun est posé même si une page n'en possède pas",()=>
   assert.equal(dom.window.document.querySelectorAll(".sde-shell-footer").length,1);
  }finally{dom.window.close();}
 });
-
 test("Lisibilité 2026 : chaque fond sombre ou ivoire a une encre WCAG AA",()=>{
+ const braises=read("public/vitrine/braises/braises.css");
+ assert.match(braises,/\.b-champ input, \.b-champ select, \.b-champ textarea \{[^}]*background: #fff; color: var\(--nuit\)/,"champs des pages refaites : encre nuit sur blanc");
  const css=read("public/vitrine/sde-shell-public.css");
  const contrast=(fg,bg)=>{
   const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)
@@ -158,14 +152,13 @@ test("Lisibilité 2026 : chaque fond sombre ou ivoire a une encre WCAG AA",()=>{
  }
  for(const name of ["rejoindre","soutenir"]){
   const source=read("public/vitrine/"+name+".html");
-  assert.match(source,/sde-shell-public\.css/);
+  assert.match(source,/braises\/braises\.css/);
  }
  const audit=read("scripts/audit-public-mobile.mjs");
  assert.match(audit,/LISIBILITE_SDE/);
  assert.ok(audit.includes('input[name="montant"]'));
  assert.ok(audit.includes('textarea[name="message"]'));
 });
-
 test("Recette Chromium : les règles haute priorité corrigent toutes les pages à notice",()=>{
  const css=read("public/vitrine/sde-shell-public.css");
  const hub=read("public/vitrine/sde-hub.js");
@@ -184,7 +177,6 @@ test("Recette Chromium : les règles haute priorité corrigent toutes les pages 
   assert.ok((radius*2*width/1000)>=44,width+"px");
  }
 });
-
 test("Pied de page : cibles mobiles 44px et case consentement associée",()=>{
  const css=read("public/vitrine/sde-shell-public.css");
  const js=read("public/vitrine/sde-shell-public.js");
@@ -195,7 +187,6 @@ test("Pied de page : cibles mobiles 44px et case consentement associée",()=>{
  assert.match(css,/label\.sde-shell-consent input\[type="checkbox"\]/);
  assert.match(js,/class="sde-shell-consent"/);
 });
-
 test("Le Bilan 2026 garde ses événements sans ancien bouton de thème",()=>{
  const dom=new JSDOM(read("public/vitrine/formulaire.html"),{
   url:"https://mouvement-sde.org/formulaire",runScripts:"outside-only",pretendToBeVisual:true
@@ -212,29 +203,21 @@ test("Le Bilan 2026 garde ses événements sans ancien bouton de thème",()=>{
   assert.ok(win.document.querySelector("form#formulaire"),"le formulaire de bilan est conservé");
  }finally{dom.window.close();}
 });
-test("Le bandeau TPA du Mouvement est présent avant JavaScript, sans changement de structure au chargement",()=>{
- const html=read("public/vitrine/mouvement.html");
- const doc=new JSDOM(html).window.document;
- const banner=doc.getElementById("sde-event-root");
- assert.ok(banner?.querySelector(".event-bar-inner.upcoming"));
- assert.equal(banner.querySelectorAll("a[href='/programmes#tpa-2026']").length,2);
- assert.equal(banner.querySelector(".event-bar-date")?.textContent,"Traversée Prophétique Annuelle · Vendredi 18 décembre · 20h00 · Google Meet");
- const script=read("public/vitrine/sde-public-ui-lite.js");
- assert.match(script,/host\.querySelector\("\.event-bar-inner\.upcoming"\)/);
+test("Le bandeau du prochain rassemblement du Mouvement : contenu présent avant JavaScript, rendu sans saut",()=>{
+ const doc=documentDe("programmes.html");
+ const fiche=doc.getElementById("tpa-2026");
+ assert.ok(fiche.querySelector('time[datetime="2026-12-18T20:00:00+00:00"]'),"date lisible sans JavaScript");
+ assert.ok(fiche.querySelector('[data-b-participer="tpa-2026"]'));
+ const bandeau=doc.querySelector("[data-b-bandeau]");
+ assert.ok(bandeau.hidden,"le bandeau n'apparaît qu'une fois la date confirmée, sans contenu provisoire");
+ assert.match(read("public/vitrine/braises/braises.css"),/\.b-bandeau \.b-conteneur \{ display: grid;/);
 });
-
-test("Soutenir réserve 73 px pour la navigation avant le remplacement du header sur ordinateur",()=>{
- const html=read("public/vitrine/soutenir.html");
- const doc=new JSDOM(html).window.document;
- assert.equal(doc.body.dataset.sdePage,"soutenir");
- const css=read("public/vitrine/sde-shell-public.css");
- const reserve=css.slice(css.lastIndexOf("Recette CLS 11/11/2026"));
- assert.match(reserve,/@media\(min-width:1100px\)/);
- assert.match(reserve,/body\[data-sde-page="soutenir"\]:not\(\.sde-shell-mounted\)>header\.sde-hub-head/);
- assert.match(reserve,/height:73px!important;min-height:73px!important;max-height:73px!important/);
- assert.match(reserve,/flex-wrap:nowrap!important;overflow:hidden!important/);
+test("L'en-tête a une hauteur réservée fixe sur toutes les pages refaites",()=>{
+ const css=read("public/vitrine/braises/braises.css");
+ assert.match(css,/--entete: 64px/);
+ assert.match(css,/\.b-entete \{[^}]*position: sticky; top: 0;[^}]*height: var\(--entete\)/);
+ for(const nom of PAGES_BRAISES)assert.equal(documentDe(nom).querySelectorAll("header.b-entete").length,1,nom);
 });
-
 test("Accès public unique et contrôle d'animations sans superposition mobile",()=>{
  const navigation=read("public/vitrine/portail-unifie.js");
  assert.ok(navigation.includes('membres:"/portail"'));
@@ -249,7 +232,6 @@ test("Accès public unique et contrôle d'animations sans superposition mobile",
  assert.ok(css.includes(".sde-motion-slot .sde-ambiance-ctl{margin:0"));
  assert.ok(css.includes("@media(max-width:900px)"));
 });
-
 test("Registre administrateur : noms et filtres contrastés, actions fiche mobile non superposées",()=>{
  const app=read("public/index.html");
  const css=read("public/vitrine/sde-command-v4.css");

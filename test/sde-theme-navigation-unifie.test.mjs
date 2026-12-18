@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const css=readFileSync("public/vitrine/sde-shell-public.css","utf8");
-const js=readFileSync("public/vitrine/sde-shell-public.js","utf8");
+const js=readFileSync("public/vitrine/sde-shell-public.js","utf8");import {documentDe,CSS_BRAISES} from "./helpers/braises.mjs";
 test("la charte SDE conserve les cinq couleurs avec leurs fonctions",()=>{
  for(const token of ["--sde-2027-night:","--sde-2027-ivory:","--sde-2027-gold:","--sde-2027-violet:","--sde-2027-green:"])assert.ok(css.includes(token),token);
  assert.match(css,/data-sde-page="prieres"/);
@@ -26,7 +26,6 @@ test("les styles privés ne sont pas ciblés par cette livraison",()=>{
  assert.doesNotMatch(section,/body\.sde-admin/);
  assert.doesNotMatch(section,/body\.sde-member/);
 });
-
 test("barre privée : cinq accès fixes sans exposition des finances administrateur",()=>{
  const shell=readFileSync("frontend/reference-shell.jsx","utf8");
  const design=readFileSync("frontend/reference.css","utf8");
@@ -43,8 +42,6 @@ test("barre privée : cinq accès fixes sans exposition des finances administrat
  assert.match(design,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
  assert.match(design,/prefers-reduced-motion:reduce/);
 });
-
-
 test("Capture Android : encre des pôles, FAQ et connexion visible sur fond nuit",()=>{
  const home=readFileSync("public/vitrine/portail.html","utf8");
  const fix=readFileSync("public/vitrine/sde-six-maquettes-2027.css","utf8");
@@ -76,11 +73,12 @@ test("Capture Android : encre des pôles, FAQ et connexion visible sur fond nuit
  assert.ok(fragment.includes("-webkit-text-fill-color"),"Android : corriger l'encre et pas seulement color");
  assert.match(fragment,/@media\(max-width:760px\)/);
  assert.match(fragment,/grid-template-columns:minmax\(0,1fr\)!important/);
- assert.equal((home.match(/class="m-pole sde-pole-officiel"/g)||[]).length,5);
- assert.ok(home.includes('id="espaces-prives"'));
- assert.ok(home.includes('class="home-faq-list"'));
+ const accueil=documentDe("portail.html");
+ assert.equal(accueil.querySelectorAll("#poles a.b-pole").length,5);
+ assert.ok(accueil.querySelector('header.b-entete a[href="/portail"]'),"accès à l'espace membre visible sur fond nuit");
+ assert.ok(documentDe("contact.html").querySelectorAll("details summary").length>=3,"FAQ conservée sur la page Contact");
+ assert.match(CSS_BRAISES(),/\[data-surface="nuit"\]/,"encre des textes fixée par la surface");
 });
-
 test("Capture Android : footer partagé en une colonne et newsletter lisible",()=>{
  const fix=readFileSync("public/vitrine/sde-shell-public.css","utf8");
  const fragment=fix.slice(fix.indexOf("/* SDE 2027 — correction lisibilite reelle du pied de page mobile (10-11-2026) */"));
@@ -94,7 +92,6 @@ test("Capture Android : footer partagé en une colonne et newsletter lisible",()
  assert.match(fragment,/\.sde-shell-subfooter/);
  assert.match(fragment,/-webkit-text-fill-color:#f4d997!important/);
 });
-
 test('Déconnexion accessible depuis le menu privé et le tiroir membre',()=>{
  const src=readFileSync('frontend/reference-shell.jsx','utf8');
  assert.equal((src.match(/<SessionExit\/>/g)||[]).length,2);

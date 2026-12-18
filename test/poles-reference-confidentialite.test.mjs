@@ -14,7 +14,7 @@ const noms=[
 const policy="/confidentialite";
 test("Les cinq pôles partagent les identifiants de l'adhésion sans perdre leurs titres officiels",()=>{
  const contact=new JSDOM(read("public/vitrine/rejoindre.html")).window.document;
- const select=contact.querySelector("#f-pole");
+ const select=contact.querySelector("#a-pole");
  assert.equal(select.options.length,6,"Cinq pôles et un choix vide");
  for(const [slug,sigle,reference] of noms){
   const dom=new JSDOM(read("public/vitrine/"+slug+".html"));
@@ -73,10 +73,10 @@ test("Un contact invalide ou un accord absent ne déclenche pas de demande",asyn
  assert.equal(form.querySelector(".sde-form-feedback").dataset.state,"error");
  dom.window.close();
 });
-test("La page Contact affiche la politique complète sans perdre son résumé",()=>{
+test("La page Rejoindre affiche la politique complète sans perdre son résumé",()=>{
  const doc=new JSDOM(read("public/vitrine/rejoindre.html")).window.document;
  assert.ok(doc.querySelector('#confidentialite a[href="/confidentialite"]'));
- assert.ok(doc.querySelector('.site-footer a[href="/confidentialite"]'));
+ assert.ok(doc.querySelector('.b-pied a[href="/confidentialite"]'));
  assert.match(doc.querySelector("#confidentialite").textContent,/rectification/);
  const worker=read("src/worker.js");
  assert.match(worker,/["']\/confidentialite["']:\s*["']\/vitrine\/confidentialite\.html["']/);

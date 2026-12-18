@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const read=f=>readFileSync(f,"utf8");
 const ops=read("frontend/operations.jsx"),shell=read("frontend/reference-shell.jsx"),css=read("frontend/reference.css"),direct=read("public/vitrine/portail-direct.js"),worker=read("src/worker.js");
+import {PAGES_BRAISES,estBraises,documentDe,CSS_BRAISES} from "./helpers/braises.mjs";
 test("maquette : menu administrateur, citation et sous-titre du poste de commandement",()=>{
  for(const l of ["'Vue générale'","'Membres'","'Pôles'","'Communication'"])assert.ok(shell.includes(l),l);
  assert.ok(shell.includes("Des outils au service d’une vision éternelle."));
@@ -57,14 +58,12 @@ test("refonte : accueil, textes du document de référence",()=>{
  for(const t of ["Une génération enracinée","Nos cinq engagements","Nos fondements","Nos programmes","Nos cinq pôles","Découvrir le programme","M’inscrire","Prière, intercession, annonce de l’Évangile et missions."])assert.ok(home.includes(t),t);
  assert.ok(home.includes('id="form-rejoindre"')&&home.includes('id="hero-decompte"'),"formulaire et compte à rebours conservés");
 });
-test("refonte étape 4 : Rejoindre, Soutenir et pied de page selon le document",()=>{
- const home=read("public/vitrine/index.html"),rej=read("public/vitrine/rejoindre.html"),proj=read("public/vitrine/projets.html"),sub=read("public/vitrine/subpage.js");
- for(const t of ["Votre parcours peut commencer ici","Commune ou ville","Pôle d’intérêt prioritaire","Programme souhaité","Envoyer ma demande","Merci pour votre démarche.","Votre demande a bien été transmise à l’équipe du Mouvement SDE."])assert.ok(home.includes(t),t);
- for(const t of ["Commune ou ville","Pôle d’intérêt prioritaire","Programme souhaité","Envoyer ma demande","Merci pour votre démarche.","Votre demande a bien été transmise à l’équipe du Mouvement SDE."])assert.ok(rej.includes(t),t);
- assert.ok(home.includes('name="pole"')&&rej.includes('name="pole"'));
- for(const h of [home,proj])for(const t of ["Contribuer à la mission","5 000 FCFA","10 000 FCFA","25 000 FCFA","Autre montant","Choisir mon mode de contribution"])assert.ok(h.includes(t),t);
- assert.ok(sub.includes('pole:g("pole")'),"le pôle est transmis à l'API");
- assert.ok(home.includes("Politique de confidentialité")&&home.includes("Mentions légales"));
+test("refonte étape 4 : Rejoindre, Soutenir et pied de page selon la refonte",()=>{
+ const rej=read("public/vitrine/rejoindre.html"),sout=read("public/vitrine/soutenir.html"),js=read("public/vitrine/braises/braises.js");
+ for(const t of ["Ville ou commune","Pôle qui vous attire","Programme qui vous intéresse","Envoyer ma demande","Votre demande est envoyée.","Le secrétariat vous écrit sur WhatsApp sous 48 heures"])assert.ok(rej.includes(t),t);
+ assert.ok(rej.includes('name="pole"')&&js.includes("data[c.name] = c.value.trim()"),"le pôle est transmis à l'API");
+ for(const t of ["5 000 FCFA","10 000 FCFA","25 000 FCFA","Autre montant","Moyen de paiement","Recevoir les modalités"])assert.ok(sout.includes(t),t);
+ for(const n of PAGES_BRAISES)assert.ok(read("public/vitrine/"+n).includes('href="/confidentialite">Confidentialité</a>'),n+" : lien de confidentialité dans le pied de page");
 });
 test("refonte étapes 5 et 6 : connexion par matricule ou e-mail, textes du document",()=>{
  const login=read("public/vitrine/connexion-unifiee.html");
@@ -82,16 +81,17 @@ test("refonte étape 6 : Anniversaires et Suivi des pôles réservés à l'admin
  assert.ok(read("src/operations.js").includes("anniv:str(m.data.anniv,10)"),"date d'anniversaire dans l'annuaire réservé");
  for(const t of ["Examiner les adhésions","Publier une annonce","Consulter le suivi des pôles","Vérifier les opérations financières"])assert.ok(ops.includes(t),t);
 });
-test("charte visuelle SDE 2+3 : palette canonique et fonctions conservées",()=>{
- const charte=read("public/vitrine/sde-citadelle-celeste-2027.css");
- for(const t of ["#071226","#f4ebdd","#d8b455","#3a245f","#405a45","Cinzel","Plus Jakarta Sans"])assert.ok(charte.includes(t),t);
+test("charte visuelle SDE : palette officielle violet, or et braise ; fonctions privées conservées",()=>{
+ const charte=CSS_BRAISES();
+ for(const t of ["#6b4fa0","#d4af37","#8b3a3a","#1e1330","#f6f1e7","Cormorant Garamond"])assert.ok(charte.includes(t),t);
  assert.ok(css.includes("url(/vitrine/illus/lion-sde.webp)"),"carte de membre au lion");
  assert.ok(ops.includes("function FeatureEvent")&&ops.includes("Événement phare"));
- for(const p of ["portail","mouvement","programmes","rejoindre","ressources"]){
+ for(const p of ["portail","mouvement","programmes","rejoindre"]){
   const h=read("public/vitrine/"+p+".html");
-  assert.ok(h.includes("sde-citadelle-celeste-2027.css"),p+" : source actuelle 2+3");
+  assert.ok(h.includes("/vitrine/braises/braises.css"),p+" : charte de la refonte");
   assert.ok(!h.includes('href="/vitrine/sde-maquette.css'),p+" : ancienne charte retirée");
  }
+ assert.ok(read("public/vitrine/ressources.html").includes("sde-citadelle-celeste-2027.css")||read("scripts/build-experience.mjs").includes("sde-citadelle-celeste-2027.css"),"les autres pages gardent la charte 2+3");
  assert.ok(read("public/vitrine/index.html").includes('document.documentElement.setAttribute("data-theme", "dark");'),"source historique non servie préservée pour compatibilité");
 });
 test("maquette fidèle : rail latéral, panneaux numérotés, logo monogramme",()=>{
@@ -101,7 +101,6 @@ test("maquette fidèle : rail latéral, panneaux numérotés, logo monogramme",(
  assert.ok(charte.includes("counter(panneau,decimal-leading-zero)"),"numérotation des sections");
  assert.ok(css.includes('content:"03"')&&css.includes('content:"02"'),"bandeaux 02 et 03 de l'application");
 });
-
 test("Palette officielle SDE, accessible et persistante dans les espaces privés",()=>{
  const shell=read("frontend/reference-shell.jsx");
  const css=read("frontend/palette-themes.css");
@@ -120,14 +119,12 @@ test("Palette officielle SDE, accessible et persistante dans les espaces privés
  assert.ok(css.includes('.soldier-qr'),"QR existant valorisé");
  assert.ok(css.includes('.ref-tabbar'),"navigation smartphone");
 });
-test("accueil réellement servi (portail.html) refait selon la maquette",()=>{
- const h=read("public/vitrine/portail.html");
- for(const t of ['class="ap-head"','LE RÉVEIL','Prochains programmes','Nos cinq pôles','Missions et impact','Prières et témoignages','Galerie IN FIRE','Espaces sécurisés','Nous rejoindre','sde-citadelle-celeste-2027.css','id="ap-next-title"','id="ap-next-register"','class="private-access-card private-login"'])assert.ok(h.includes(t),t);
- assert.equal((h.match(/class="private-access-card/g)||[]).length,1,'une seule carte de connexion');
- assert.equal((h.match(/class="site-access-top"/g)||[]).length,1);
- const js=read("public/vitrine/portail-unifie.js");assert.ok(js.includes("sde-rail")&&js.includes("--sde-rail-top"),"rail sur toutes les pages publiques");
+test("accueil réellement servi (portail.html) refait selon la refonte champ de braises",()=>{
+ const h=read("public/vitrine/portail.html"),d=documentDe("portail.html");
+ for(const t of ['class="b-heros"','Un réveil se lève','id="vision"','id="visages"','id="leaders"','id="rassemblements"','id="poles"','id="engagement"','data-b-bandeau'])assert.ok(h.includes(t),t);
+ assert.equal(d.querySelectorAll('.b-entete a[href="/portail"]').length,1,'une seule entrée de connexion');
+ assert.equal(d.querySelectorAll('.private-access-card,.site-access-top').length,0,'plus de carte de connexion sur la vitrine');
 });
-
 test("correctif mobile : le vrai accueil reste responsive, pas de bureau rétréci",()=>{
  const worker=read("src/worker.js");
  const html=read("public/vitrine/portail.html");
@@ -147,7 +144,6 @@ test("correctif mobile : le vrai accueil reste responsive, pas de bureau rétré
  assert.ok(legacy.includes(".hero-decompte")&&legacy.includes(".sde-shell-toolbar"),"compte à rebours et raccourcis adaptatifs");
  assert.ok(!css.includes("transform:scale(.5)"),"pas de réduction visuelle artificielle");
 });
-
 test("maquette récente : panneaux de l'accueil adaptés au format smartphone",()=>{
  const css=read("public/vitrine/accueil-maquette.css");
  assert.ok(css.includes("Responsive post-refonte"),"styles dédiés au nouvel accueil");
@@ -155,7 +151,6 @@ test("maquette récente : panneaux de l'accueil adaptés au format smartphone",(
    assert.ok(css.includes(s),s);
  assert.ok(css.includes("@media(max-width:360px)"),"écrans étroits");
 });
-
 test("fiche membre plein écran et cache mobile : accessibilité sans changement métier",()=>{
  const app=read("public/index.html");
  const appCss=read("public/app.css");
@@ -172,8 +167,8 @@ test("fiche membre plein écran et cache mobile : accessibilité sans changement
  assert.ok(appCss.includes('(pointer: coarse)'),"mode ordinateur Android traité");
  assert.ok(appCss.includes('.vy-grid'),"voyants adaptés");
  assert.ok(source.includes('Correctifs mobile 30 octobre 2026'),"nouvelle feuille publique");
- assert.ok(home.includes('/vitrine/portail-unifie.css?v='),"style principal public");
- assert.ok(home.includes('/vitrine/sde-citadelle-celeste-2027.css?v='),"charte SDE 2+3 active");
+ assert.ok(home.includes('/vitrine/braises/braises.css?v='),"style principal public de la refonte");
+ assert.ok(!home.includes('sde-citadelle-celeste-2027.css'),"accueil hors des anciens calques");
  assert.ok(!home.includes('/vitrine/sde-maquette.css?v='),"ancienne charte publique désactivée");
  assert.ok(oldHome.includes('/vitrine/sde-maquette.css?v='),"style ancienne vitrine");
  assert.ok(builder.includes("versionnerHtml('public')"),"invalidation des assets gérée automatiquement");
@@ -181,24 +176,30 @@ test("fiche membre plein écran et cache mobile : accessibilité sans changement
  assert.ok(app.includes('sheet.hidden = true'),"fermeture du dialogue conservée");
 });
 test("logo officiel et verset fondateur Ézéchiel 37",()=>{
- const h=read("public/vitrine/portail.html");
- assert.ok(h.includes('src="/vitrine/logo-96.webp"')&&h.includes('class="site-logo"'),"logo officiel en en-tête sans doublon dans le Hero");
- assert.ok(h.includes("Ézéchiel 37.10")&&h.includes("Ézéchiel 37.9"),"verset fondateur");
- assert.ok(read("public/vitrine/portail-unifie.js").includes('class="site-logo"'),"logo sur les pages intérieures");
+ const d=documentDe("portail.html");
+ assert.ok(d.querySelector('.b-entete img[src="/vitrine/logo-96.webp"]'),"logo officiel en en-tête");
+ assert.ok(d.querySelector('.b-heros img[src="/vitrine/logo-sde.webp"]'),"logo officiel dans le héros");
+ const texte=d.body.textContent;
+ assert.ok(texte.includes("Ézéchiel 37:9")&&texte.includes("Ézéchiel 37:10"),"verset fondateur");
+ for(const n of PAGES_BRAISES)assert.ok(documentDe(n).querySelector('.b-entete img[src="/vitrine/logo-96.webp"]'),"logo sur "+n);
 });
-test("maquette 02 Ivoire · Treillis · Or : vitrine, chargement, espaces privés",()=>{
- const h=read("public/vitrine/portail.html");
- for(const t of ["sde-ivoire","tpa-2026.webp","Bâtissons ensemble pour un plus grand impact","Connexion","SDE - Mouvement"])assert.ok(h.includes(t),t);
+test("vitrine de la refonte, chargement et espaces privés",()=>{
+ const d=documentDe("portail.html");
+ assert.ok(d.querySelector('html[data-sde-braises="1"]'));
+ assert.ok(d.querySelector('#rassemblements img[src="/vitrine/illus/tpa-2026-mobile.webp"][loading="lazy"][srcset*="tpa-2026.webp 900w"]'),"affiche TPA légère, chargement différé");
  const app=read("public/index.html");assert.ok(app.includes('id="sde-splash"')&&app.includes("La vision en marche")&&app.includes("Chargement de votre espace"),"écran de chargement");
  assert.ok(read("public/vitrine/sde-splash.css").includes("prefers-reduced-motion"),"mouvement réduit respecté");
  assert.ok(shell.includes("['tactique','SDE officiel · Bleu nuit · Ivoire · Or']"),"palette officielle disponible");
  for(const t of ["Mon espace personnel","Retrouvez votre carte, vos formations et vos missions.","Suivi, coordination et développement du mouvement.","Ajouter une prière"])assert.ok(ops.includes(t),t);
 });
-test("Ivoire · Treillis · Or sur tout le site public",()=>{
- for(const p of ["mouvement","programmes","rejoindre","prieres","ressources","projets","academy"]){const h=read("public/vitrine/"+p+".html");assert.ok(/<body class="[^"]*sde-ivoire/.test(h),p);assert.ok(h.includes("ivoire-pages.css"),p+" feuille");assert.ok(h.includes("SDE - Mouvement"),p+" marque");}
+test("Ivoire · Treillis · Or sur les pages historiques, champ de braises sur les pages refaites",()=>{
+ for(const p of ["mouvement","programmes","rejoindre","prieres","ressources","projets","academy"]){
+  const h=read("public/vitrine/"+p+".html");
+  if(estBraises(p)){assert.match(h,/<body class="b-page">/,p);assert.ok(h.includes("Mouvement SDE"),p+" marque");continue;}
+  assert.ok(/<body class="[^"]*sde-ivoire/.test(h),p);assert.ok(h.includes("ivoire-pages.css"),p+" feuille");assert.ok(h.includes("SDE - Mouvement"),p+" marque");
+ }
  assert.ok(read("public/vitrine/ivoire-pages.css").includes("--iv-treillis:"));
 });
-
 test("identité SDE - MOUVEMENT : marque lisible, logo officiel et en-tête sans chevauchement",()=>{
  const themes=read("frontend/palette-themes.css");
  const chrome=read("frontend/reference-shell.jsx");
@@ -232,15 +233,19 @@ test("fenêtres Voyants du soldat et Modifier la fiche fidèles à la maquette",
  for(const t of [":has(#f-eval)",":has(#f-membre)","#f-eval .eval-o.g span","#f-eval .ident","#8e1622"])assert.ok(css.includes(t),t);
  assert.ok(css.includes("prefers-reduced-motion"));
 });
-test("compteur de visites en temps réel et versets quotidiens défilants",async()=>{
- const js=read("public/vitrine/sde-versets.js"),css=read("public/vitrine/sde-versets.css");
+test("versets quotidiens sur les pages historiques ; pages refaites sans compteur de visites",async()=>{
+ const js=read("public/vitrine/sde-versets.js"),css2=read("public/vitrine/sde-versets.css");
  assert.ok(js.includes('"/api/visites"')&&js.includes("setInterval(signal, 45000)"),"signal périodique");
  assert.ok(js.includes("Ézéchiel 37.10")&&js.includes("Verset du jour"));
- assert.ok(css.includes("prefers-reduced-motion")&&js.includes("sde-versets-pause"),"pause et mouvement réduit");
+ assert.ok(css2.includes("prefers-reduced-motion")&&js.includes("sde-versets-pause"),"pause et mouvement réduit");
  assert.ok(worker.includes('if (p === "/api/visites") return apiVisites(req, env);'));
  const fn=worker.slice(worker.indexOf("async function apiVisites"),worker.indexOf("async function apiFormulaire"));
  assert.ok(fn.includes("/^[a-z0-9]{16,40}$/")&&fn.includes('bloque(env, cle, 30)'),"entrée validée et limitée");
- for(const p of ["portail","mouvement","programmes"])assert.ok(read("public/vitrine/"+p+".html").includes("sde-versets.js"),p);
+ for(const p of PAGES_BRAISES){
+  const h=read("public/vitrine/"+p);
+  assert.ok(!h.includes("sde-versets.js")&&!/en ligne maintenant|visites aujourd/.test(h),p+" : aucun compteur de visites");
+  assert.match(documentDe(p).body.textContent,/Ézéchiel 37/,p+" : verset fondateur présent");
+ }
 });
 test("fréquentation du site dans le poste de commandement",()=>{
  assert.ok(ops.includes("function VisitsGlance")&&ops.includes("'/api/visites?historique=1',30000")&&ops.includes("<VisitsGlance/>"));

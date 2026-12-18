@@ -18,7 +18,6 @@ function session(permissions){
  dom.window.document.dispatchEvent(new dom.window.Event("DOMContentLoaded"));
  return dom;
 }
-
 test("SDE privé : huit espaces de la maquette reliés aux vues autorisées et aux missions publiques",()=>{
  const routes=["academie","rendezvous","espace","priere","bibliotheque","portevoix","espace-soldat"];
  const dom=session(routes);
@@ -39,7 +38,6 @@ test("SDE privé : huit espaces de la maquette reliés aux vues autorisées et a
   assert.equal(doc.querySelectorAll(".sde-ref-member-shortcuts").length,1);
  }finally{dom.window.close();}
 });
-
 test("Les raccourcis non autorisés n'apparaissent pas et les comptes ne sont pas modifiés",()=>{
  const dom=session(["espace","priere"]);
  try{
@@ -52,7 +50,6 @@ test("Les raccourcis non autorisés n'apparaissent pas et les comptes ne sont pa
   assert.deepEqual([...doc.querySelectorAll(".sde-ref-member-shortcuts [data-vue]")].map(x=>x.dataset.vue),["espace","priere"],"la présence du routeur ne dévoile aucune vue absente du menu autorisé");
  }finally{dom.window.close();}
 });
-
 test("Mobile : cinq accès visibles dont Plus, sans supprimer la navigation métier",()=>{
  assert.ok(shell.includes("['espace-soldat','Accueil','home'],['academie','Academy','academy'],['rendezvous','Agenda','mission'],['espace','Profil','members']"));
  assert.ok(shell.includes("<span>Plus</span>"));
@@ -63,12 +60,11 @@ test("Mobile : cinq accès visibles dont Plus, sans supprimer la navigation mét
  assert.match(css,/prefers-reduced-motion:reduce/);
  assert.doesNotMatch(script,/\b(?:421|156|87)\b.*(?:membres|apprenants|intercessions)/i);
 });
-
 test("Site public : la maquette conserve les routes réelles, le verset et les albums",()=>{
  const home=read("public/vitrine/portail.html");
  for(const route of ["/academy","/soldiers-tv","/missions-humanitaires","/priere","/album-infire","/portail"])
   assert.ok(home.includes('href="'+route+'"'),"Accès absent : "+route);
  assert.match(home,/Ézéchiel 37/i);
- assert.match(home,/SOLDATS DE L’ÉTERNEL/);
+ assert.match(home,/Soldats de l['’]Éternel/i);
  assert.match(read("scripts/build-experience.mjs"),/integrerToutesPages\('public'\)/);
 });

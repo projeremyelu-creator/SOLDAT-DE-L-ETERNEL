@@ -161,7 +161,12 @@
       .catch(function () { return { evenements: [] }; })
       .then(function (d) {
         var maintenant = Date.now();
-        d.evenements = (d.evenements || []).filter(function (e) { return new Date(e.fin || e.debut).getTime() > maintenant; })
+        d = d && typeof d === "object" ? d : {};
+        d.evenements = (Array.isArray(d.evenements) ? d.evenements : []).filter(function (e) {
+          if (!e || typeof e !== "object" || !e.id || !e.titre || isNaN(Date.parse(e.debut))) return false;
+          var fin = Date.parse(e.fin || e.debut); if (isNaN(fin)) fin = Date.parse(e.debut);
+          return fin > maintenant;
+        })
           .sort(function (a, b) { return new Date(a.debut) - new Date(b.debut); });
         return d;
       });
@@ -209,7 +214,9 @@
   chargerEvenements().then(function (d) {
     $$("[data-b-prochaine]").forEach(function (n) {
       var e = d.evenements.filter(function (x) { return x.id.indexOf(n.getAttribute("data-b-prochaine")) === 0; })[0];
-      if (e) n.textContent = quand(e);
+      if (!e) return;
+      var t = n.querySelector("time");
+      if (t) { t.textContent = quand(e); t.setAttribute("datetime", e.debut); } else n.textContent = quand(e);
     });
   });
 
@@ -225,7 +232,8 @@
       var titres = items.map(function (x) { return x.titre.toLowerCase(); });
       (res[1].evenements || []).forEach(function (e) {
         if (!/^\d{4}-\d\d-\d\d$/.test(e.date || "")) return;
-        if (titres.some(function (t) { return t.indexOf(String(e.titre || "").toLowerCase().slice(0, 12)) >= 0; })) return;
+        var jourPhare = items.some(function (x) { return x.debut.toISOString().slice(0, 10) === e.date; });
+        if (jourPhare || titres.some(function (t) { return t.indexOf(String(e.titre || "").toLowerCase().slice(0, 12)) >= 0; })) return; /* doublon d'un rassemblement déjà présenté */
         var h = /^(\d{1,2})[h:](\d{2})?/.exec(e.heure || "");
         var d = new Date(e.date + "T" + (h ? ("0" + h[1]).slice(-2) + ":" + (h[2] || "00") : "12:00") + ":00Z");
         items.push({ debut: d, titre: e.titre, lieu: e.lieu || "Abidjan", texte: e.description, heure: !!h, type: e.type });
@@ -356,7 +364,12 @@
     var choixObjet = $("[name=objet]", form);
     if (objetParam && choixObjet && choixObjet.tagName === "SELECT") {
       var ok = $$("option", choixObjet).some(function (o) { return o.value === objetParam; });
-      if (!ok && /tpa|travers|rassembl|inscri/i.test(objetParam)) choixObjet.value = "Participer à un rassemblement";
+      if (!ok && /tpa|tpm|travers|rassembl|inscri|aleph|alpha|om[ée]ga|je[uû]ne|in fire|holy|brunch/i.test(objetParam)) choixObjet.value = "Participer à un rassemblement";
+      else if (!ok && /membre|adh[ée]sion|rejoindre/i.test(objetParam)) choixObjet.value = "Rejoindre le mouvement";
+      else if (!ok && /pri[èe]re|intercession/i.test(objetParam)) choixObjet.value = "Demande de prière";
+      else if (!ok && /don|soutien|soutenir/i.test(objetParam)) choixObjet.value = "Soutenir le mouvement";
+      var msgObjet = $("[name=message]", form);
+      if (msgObjet && !msgObjet.value && !ok) msgObjet.value = "Au sujet de : " + objetParam + "\n";
       else if (ok) choixObjet.value = objetParam;
     }
     form.addEventListener("submit", function (e) {

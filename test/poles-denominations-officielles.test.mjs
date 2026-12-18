@@ -16,7 +16,7 @@ const valeursHistoriques=[
  "Logistique & organisation",
  "Communication, médias & digital",
  "Formation & développement intégral"
-];
+];import {estBraises} from "./helpers/braises.mjs";
 test("Les cinq fiches présentent leurs sigles et dénominations officiels",()=>{
   for(const pole of poles){
     const dom=new JSDOM(lire("public/vitrine/"+pole.file+".html"));
@@ -33,7 +33,8 @@ test("Les noms publics des pôles sont alignés avec la page de présentation",(
     const dom=new JSDOM(lire("public/vitrine/"+file+".html"));
     const doc=dom.window.document;
     for(const pole of poles){
-      const carte=doc.querySelector('a[data-pole="'+pole.num+'"] .pole-titre');
+      const carte=estBraises(file)?doc.querySelector('a.b-pole[href="/'+pole.file+'"]'):doc.querySelector('a[data-pole="'+pole.num+'"] .pole-titre');
+      if(estBraises(file))assert.ok(carte?.textContent.includes(pole.sigle),pole.sigle+" sur "+file);
       assert.ok(carte,"Carte "+pole.sigle+" sur "+file);
       assert.ok(carte.textContent.toLowerCase().includes(pole.nom.toLowerCase()),pole.sigle);
     }
@@ -42,7 +43,7 @@ test("Les noms publics des pôles sont alignés avec la page de présentation",(
 });
 test("Le formulaire affiche les noms officiels en conservant les valeurs historiques de l'API",()=>{
   const doc=new JSDOM(lire("public/vitrine/rejoindre.html")).window.document;
-  const options=[...doc.querySelectorAll("#f-pole option")].slice(1);
+  const options=[...doc.querySelectorAll("#a-pole option")].slice(1);
   assert.equal(options.length,5);
   for(let i=0;i<5;i++){
     assert.equal(options[i].value,valeursHistoriques[i]);

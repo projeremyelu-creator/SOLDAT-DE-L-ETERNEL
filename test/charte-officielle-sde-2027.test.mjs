@@ -17,7 +17,7 @@ const contrast = (a,b) => {
  const x=luminance(a),y=luminance(b);
  return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 };
-
+import {estBraises,documentDe} from "./helpers/braises.mjs";
 test("Charte officielle 2027 : les cinq usages de couleur sont formalisés",()=>{
  assert.ok(charter.length>5000);
  const doc=read("docs/charte-visuelle-officielle-sde-2027.md");
@@ -49,6 +49,13 @@ test("Navigation : toutes les pages publiques standards et la page 404 utilisent
   "soldiers-award","temoignages","formulaire","soutenir","album-infire","404"];
  for(const page of pages){
   const html=read("public/vitrine/"+page+".html");
+  if(estBraises(page)){
+   const d=documentDe(page+".html");
+   assert.equal(d.querySelectorAll("header.b-entete").length,1,page);
+   assert.equal(d.querySelectorAll("footer.b-pied").length,1,page);
+   assert.equal(d.querySelectorAll(".b-barre-bas a").length,4,page);
+   continue;
+  }
   assert.match(html,/\/vitrine\/sde-shell-public\.css/,page+" CSS");
   assert.match(html,/\/vitrine\/sde-shell-public\.js/,page+" JS");
  }

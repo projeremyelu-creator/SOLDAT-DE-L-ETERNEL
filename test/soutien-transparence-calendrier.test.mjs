@@ -19,7 +19,7 @@ const boot=(markup,url,payload,clock)=>{
  dom.window.eval(hub);
  return dom;
 };
-
+import {documentDe,pageBraises} from "./helpers/braises.mjs";
 test("Calendrier : blocage des liens dangereux, échappement du HTML, HTTPS autorisé",async()=>{
  const today="2027-01-05";
  const events=[
@@ -43,7 +43,6 @@ test("Calendrier : blocage des liens dangereux, échappement du HTML, HTTPS auto
  assert.match(links[0].textContent,/Programme <img/);
  dom.window.close();
 });
-
 test("Transparence : une publication approuvée remplace le message d'attente, sans HTML exécuté",async()=>{
  const markup=read("public/vitrine/transparence.html");
  const payload={rapports:[{periode:"2026-Q3",texte:"Bilan approuvé <img src=x onerror=alert(1)>"}]};
@@ -59,7 +58,6 @@ test("Transparence : une publication approuvée remplace le message d'attente, s
  assert.ok(doc.querySelector('a[href="/confidentialite"]'));
  dom.window.close();
 });
-
 test("Transparence : sans données publiées, ne jamais inventer un bilan ou un montant",async()=>{
  const dom=boot(read("public/vitrine/transparence.html"),"https://mouvement-sde.org/transparence",{rapports:[]});
  await settle();
@@ -67,19 +65,29 @@ test("Transparence : sans données publiées, ne jamais inventer un bilan ou un 
  assert.equal(dom.window.document.querySelector(".hub-results"),null);
  dom.window.close();
 });
-
-test("Soutien : demande d'information et consentement, sans simulation de paiement",()=>{
- const doc=new JSDOM(read("public/vitrine/soutenir.html")).window.document;
- const note=[...doc.querySelectorAll(".hub-note")].map(e=>e.textContent).join(" ");
- assert.match(note,/Paiement en ligne en préparation/);
- assert.match(note,/Orange Money/);
- const form=doc.querySelector("form[data-sde-form]");
+test("Soutien : demande d'information et consentement, sans simulation de paiement",async()=>{
+ const doc=documentDe("soutenir.html");
+ assert.match(doc.body.textContent,/Paiement en ligne bientôt disponible/);
+ assert.match(doc.body.textContent,/Orange Money/);
+ const form=doc.querySelector("form[data-b-soutien][method=post]");
  assert.ok(form);
- assert.equal(form.querySelector('input[name="type"]').value,"soutien");
- assert.ok(form.querySelector('input[name="consentement"][required]'));
+ assert.ok(form.querySelector("#s-accord"));
  assert.ok(form.querySelector('a[href="/confidentialite"]'));
  assert.equal(form.querySelector('[name="numeroCarte"],[name="numeroCompte"],[name="codeOtp"]'),null);
- assert.deepEqual([...doc.querySelectorAll("[data-projet]")].map(e=>e.dataset.projet).sort(),
- ["in-fire-2027","missions-humanitaires","soldiers-academy"]);
+ assert.deepEqual([...form.querySelectorAll("#s-projet option")].map(o=>o.value).filter(v=>v!=="general").sort(),["in-fire-2027","missions-humanitaires","soldiers-academy"]);
  assert.ok(doc.querySelector('a[href="/transparence"]'));
+ const p=await pageBraises("soutenir.html");
+ try{
+  const f=p.d.querySelector("form[data-b-soutien]");
+  f.querySelector("#s-tel").value="+2250700112233";
+  f.dispatchEvent(new p.w.Event("submit",{bubbles:true,cancelable:true}));
+  await new Promise(r=>setTimeout(r,20));
+  assert.equal(p.envois.length,0,"aucun envoi sans consentement");
+  f.querySelector("#s-accord").checked=true;
+  f.dispatchEvent(new p.w.Event("submit",{bubbles:true,cancelable:true}));
+  await new Promise(r=>setTimeout(r,20));
+  assert.equal(p.envois[0].url,"/api/sde-demarches");
+  assert.equal(p.envois[0].corps.type,"soutien");
+  assert.equal(p.envois[0].corps.consentement,true);
+ }finally{p.fermer();}
 });

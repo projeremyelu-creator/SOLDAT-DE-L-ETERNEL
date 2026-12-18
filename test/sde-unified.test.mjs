@@ -6,12 +6,13 @@ import {createRequire} from "node:module";
 const {JSDOM}=createRequire(import.meta.url)("jsdom");
 const file=p=>readFileSync("public/"+p,"utf8");
 const pages=["index","mouvement","programmes","ressources","rejoindre","projets","plus","prieres","temoignages","soldiers-voice","missions-humanitaires","academy","formulaire","engagements"];
-
+import {estBraises} from "./helpers/braises.mjs";
 test("design commun SDE servi sur vitrine ET application privée",()=>{
  const privateHtml=file("index.html");
  for(const ref of ["/app.css","/sde-unified.css","/sde-private-ui.css","/sde-bridge.js"]) assert.ok(privateHtml.includes(ref),ref);
  for(const name of pages) {
   const html=file("vitrine/"+name+".html");
+  if(estBraises(name)){assert.ok(html.includes("/vitrine/braises/braises.css")&&html.includes("/vitrine/braises/braises.js"),name+" : socle refait");assert.ok(html.includes('href="/portail"'),name+" accès membre");assert.ok(!html.includes('src="/sde-bridge.js'),name);continue;}
   assert.ok(html.includes("/vitrine/"+(name==="index"?"sde-unified":"portail-unifie")+".css"),name);
   assert.ok(html.includes("/vitrine/"+(name==="index"?"sde-app-shell":"portail-unifie")+".js"),name);
   if(name!=="index")assert.ok(html.includes('href="/portail"'),name);
@@ -84,7 +85,6 @@ test("reduced motion et navigation PC/mobile des deux espaces",()=>{
  assert.ok(file("vitrine/modern-2026.css").includes("prefers-reduced-motion"));
  assert.ok(file("sde-private-ui.css").includes("max-width:720px"));
 });
-
 test("PWA publique : CSS et JS toujours actualisés, ressources privées hors cache",()=>{
  const sw=file("sw-public.js");
  assert.ok(sw.includes('await fetch(req)'),"le SW doit interroger le réseau");

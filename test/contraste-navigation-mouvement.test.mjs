@@ -9,37 +9,31 @@ const mouvement=readFileSync('public/vitrine/mouvement.html','utf8');
 const missions=readFileSync('public/vitrine/projets.html','utf8');
 const interaction=readFileSync('public/vitrine/organigramme-interactif.js','utf8');
 const dom=s=>new JSDOM(s,{url:'https://mouvement-sde.org/mouvement',runScripts:'outside-only'});
-
-test('Lisibilité : Accueil, slogan et verset conservent des couleurs contrastées',()=>{
- assert.match(home,/class="ap-hero"/);
- const rules=css.slice(css.indexOf('Correctif de lisibilité — accueil'));
- assert.ok(rules.length>4000);
- assert.match(rules,/\.m-welcome :is\(h1,\.m-italic,p:not\(\.m-kicker\)/);
- assert.match(rules,/\.m-welcome \.m-kicker\{/);
- assert.match(rules,/color:#f8f3e7!important;-webkit-text-fill-color:#f8f3e7!important/);
- assert.match(rules,/\.m-welcome \.m-verset p\{[\s\S]*?color:#29154a!important/);
+import {documentDe,CSS_BRAISES} from './helpers/braises.mjs';
+const braises=CSS_BRAISES();
+test('Lisibilité : Accueil, slogan et verset sur fond nuit en encre cendre et or',()=>{
+ const d=documentDe('portail.html');
+ assert.equal(d.querySelector('.b-heros').getAttribute('data-surface'),'nuit');
+ assert.match(braises,/\.b-heros \.b-h1 \{ color: var\(--cendre\); \}/);
+ assert.match(braises,/\.b-heros \.b-h1 em \{[^}]*color: var\(--or\)/);
+ assert.match(braises,/\.b-heros-verset \{[^}]*color: #e9dfc7/);
 });
-
-test('Lisibilité : citations, valeurs, axes, histoire, pôles et biographie sur le vert',()=>{
- const rules=css.slice(css.indexOf('Correctif de lisibilité — accueil'));
- for(const selector of ['#mouvement .nom-sde','#mouvement .tete-section h3','#axes .cinq-axes',
-  '#histoire .frise','#poles .intro-poles','#leadership .leadership-noms',
-  '#responsables .bio-invit'])assert.ok(rules.includes(selector),selector);
- assert.match(rules,/#mouvement \.nom-sde :is\(h3,blockquote\)\{[\s\S]*?color:#fff5df!important/);
- assert.match(rules,/#histoire \.frise \.frise-contenu :is\(h3,p\)\{[\s\S]*?color:#f6efdf!important/);
- assert.match(mouvement,/id="organigramme"/);
+test('Lisibilité : citations, valeurs, axes, histoire, pôles et biographie selon leur surface',()=>{
+ const d=documentDe('mouvement.html');
+ for(const [id,surface] of [['identite','cendre'],['fondement','cendre'],['valeurs','cendre'],['histoire','nuit'],['leaders','cendre'],['poles','nuit'],['presence','nuit']])
+  assert.equal(d.getElementById(id).getAttribute('data-surface'),surface,id);
+ assert.match(braises,/\[data-surface="nuit"\][^}]*--texte: var\(--cendre\)/);
+ assert.match(braises,/\[data-surface="cendre"\][^}]*--texte: var\(--nuit\)/);
+ assert.match(braises,/\[data-surface="cendre"\] \.b-verset cite \{ color: var\(--braise\); \}/);
+ assert.ok(d.getElementById('organigramme'));
 });
-
-test('Lisibilité : le pied de page reste contrasté même sans classe de palette',()=>{
- const rules=css.slice(css.indexOf('Correctif de lisibilité — accueil'));
- assert.match(rules,/html body\.sde-unifie footer\.site-footer/);
- assert.match(rules,/html body\.sde-unifie footer\.site-footer a,/);
- assert.match(rules,/background:#1c0f33!important/);
- assert.match(rules,/color:#f5f0e4!important/);
- assert.match(rules,/color:#f3d18a!important/);
- for(const s of [home,mouvement,missions])assert.match(s,/class="site-footer/);
+test('Lisibilité : le pied de page reste contrasté sur toutes les pages',()=>{
+ assert.match(braises,/\.b-pied \{ background: #140c20; color: #d9cfe6;/);
+ assert.match(braises,/\.b-pied a \{ color: var\(--cendre\) !important; \}/);
+ assert.match(braises,/\.b-pied h2 \{[^}]*color: var\(--or-clair\)/);
+ for(const n of ['portail.html','mouvement.html'])assert.ok(documentDe(n).querySelector('footer.b-pied'),n);
+ assert.match(missions,/class="site-footer/);
 });
-
 test('Missions : montants et message de trésorerie lisibles sur le fond vert',()=>{
  const doc=dom(missions).window.document;
  assert.equal(doc.querySelectorAll('#soutenir .montants li').length,4);
@@ -47,7 +41,6 @@ test('Missions : montants et message de trésorerie lisibles sur le fond vert',(
  assert.match(css,/color:#261445!important;-webkit-text-fill-color:#261445!important/);
  assert.match(css,/#soutenir \.enveloppe>div\[style\*="text-align:center"\]>p/);
 });
-
 test('Missions : IN FIRE et médiathèque ont des accès directs vers des pages existantes',()=>{
  const doc=dom(missions).window.document;
  const cards=[...doc.querySelectorAll('#projets .projet-carte')];
@@ -62,7 +55,6 @@ test('Missions : IN FIRE et médiathèque ont des accès directs vers des pages 
  assert.match(css,/\.sde-projet-cta\{[\s\S]*?min-height:44px/);
  assert.match(css,/\.sde-projet-cta\):focus-visible/);
 });
-
 test('Organigramme : les 8 niveaux fonctionnent au clic, avec sélection unique',()=>{
  const d=dom(mouvement);try{
   const {window:w}=d,document=w.document;
@@ -81,7 +73,6 @@ test('Organigramme : les 8 niveaux fonctionnent au clic, avec sélection unique'
   assert.match(document.querySelector('#sde-org-detail').textContent,/Pôle 4/);
  }finally{d.window.close()}
 });
-
 test('Organigramme : Entrée/Espace, retour vocal et mouvement réduit',()=>{
  const d=dom(mouvement);try{
   const {window:w}=d,document=w.document;
@@ -99,7 +90,6 @@ test('Organigramme : Entrée/Espace, retour vocal et mouvement réduit',()=>{
   assert.match(css,/body\[data-motion="paused"\]/);
  }finally{d.window.close()}
 });
-
 test('Modifications isolées : ni formulaires ni permissions privées modifiés',()=>{
  assert.ok(!css.includes('#sde-operations-nav'));
  assert.ok(!css.includes('.ref-toolbar'));
@@ -108,7 +98,6 @@ test('Modifications isolées : ni formulaires ni permissions privées modifiés'
  assert.ok(source.includes('aria-pressed="false"'));
  assert.ok(missions.includes('Contacter la trésorerie'));
 });
-
 test('Les surfaces ajoutées au contrôle public sont compilées et leurs paires gardent au moins 4,5:1',()=>{
  const source=readFileSync('public/vitrine/sde-declinaisons-fonctionnelles-2027.css','utf8');
  const build=readFileSync('scripts/build-experience.mjs','utf8');

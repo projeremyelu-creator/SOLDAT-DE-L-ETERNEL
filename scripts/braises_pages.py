@@ -87,7 +87,7 @@ def tete(p):
 <meta name="twitter:title" content="{p["titre"]}">
 <meta name="twitter:description" content="{p["description"]}">
 <meta name="twitter:image" content="{image}">
-<link rel="icon" href="/icone-192.png" type="image/png">
+<link rel="icon" href="{p.get("icone", "/icone-192.png")}" type="image/png">
 <link rel="apple-touch-icon" href="/icone-512.png">
 <link rel="manifest" href="/vitrine/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -143,8 +143,8 @@ def entete(p):
   <div class="b-tiroir-haut"><span class="b-logo"><img src="/vitrine/logo-96.webp" alt="" width="40" height="40"><span>Menu</span></span><button class="b-tiroir-fermer" type="button" data-b-fermer-menu>Fermer</button></div>
   <nav aria-label="Menu principal" data-b-nav>{liens_tiroir}</nav>
   <div class="b-tiroir-secondaire sde-shell-quick">
-   <a href="/aleph-12">Alpha 12 · Jeûne et prière</a><a href="/album-infire">IN FIRE · Albums</a><a href="/academy">Soldiers Academy</a>
-   <a href="/priere">Confier une prière</a><a href="/missions-humanitaires">Actions humanitaires</a><a href="/gouvernance">Gouvernance</a><a href="/transparence">Transparence</a>
+   <a href="/rubriques">Toutes les rubriques</a><a href="/aleph-12">Alpha 12 · Jeûne et prière</a><a href="/album-infire">IN FIRE · Albums</a><a href="/academy">Soldiers Academy</a>
+   <a href="/priere">Confier une prière</a><a href="/enseignements">Enseignements</a><a href="/mediatheque">Médiathèque</a><a href="/soldier-quest">Parcours d'engagement (Soldier Quest)</a><a href="/missions">Projets du mouvement</a><a href="/missions-humanitaires">Actions humanitaires</a><a href="/gouvernance">Gouvernance</a><a href="/transparence">Transparence</a>
   </div>
   <div class="b-actions"><a class="b-btn b-btn--principal" href="/soutenir">Soutenir le mouvement</a><a class="b-btn b-btn--secondaire" href="/portail">Mon espace membre</a></div>
  </div>
@@ -172,10 +172,10 @@ def pied(p):
     <ul>
      <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
      <li><a href="tel:{TEL_LIEN}">{TEL_AFFICHE}</a></li>
-     <li><a href="{WA}" target="_blank" rel="noopener">WhatsApp du secrétariat</a></li>
-     <li><a href="{WA_CHAINE}" target="_blank" rel="noopener">Chaîne WhatsApp</a></li>
-     <li><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok @mouvement.sde</a></li>
-     <li><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a></li>
+     <li><a href="{WA}" target="_blank" rel="noopener noreferrer">WhatsApp du secrétariat</a></li>
+     <li><a href="{WA_CHAINE}" target="_blank" rel="noopener noreferrer">Chaîne WhatsApp</a></li>
+     <li><a href="{TIKTOK}" target="_blank" rel="noopener noreferrer">TikTok @mouvement.sde</a></li>
+     <li><a href="{FACEBOOK}" target="_blank" rel="noopener noreferrer">Facebook</a></li>
     </ul>
    </div>
    <form class="b-newsletter" method="post" data-b-newsletter novalidate>
@@ -193,12 +193,12 @@ def pied(p):
   </div>
  </div>
 </footer>
-<a class="b-wa-flottant" href="{WA}" target="_blank" rel="noopener">{icone("whatsapp")}Écrire sur WhatsApp</a>
+<a class="b-wa-flottant" href="{WA}" target="_blank" rel="noopener noreferrer">{icone("whatsapp")}Écrire sur WhatsApp</a>
 <nav class="b-barre-bas" aria-label="Navigation rapide" data-b-nav>
  <a href="/">{icone("accueil")}Accueil</a>
  <a href="/programmes">{icone("agenda")}Agenda</a>
  <a href="/rejoindre">{icone("rejoindre")}Rejoindre</a>
- <a class="b-barre-wa" href="{WA}" target="_blank" rel="noopener">{icone("whatsapp")}WhatsApp</a>
+ <a class="b-barre-wa" href="{WA}" target="_blank" rel="noopener noreferrer">{icone("whatsapp")}WhatsApp</a>
 </nav>
 {DIALOGUE if p.get("dialogue") else ""}{p.get("pied_extra", "")}</body>
 </html>
@@ -240,7 +240,8 @@ def bandeau():
 </section>"""
 
 
-def heros_page(surtitre, titre, phrase, ariane):
+def heros_page(surtitre, titre, phrase, ariane, logo=None):
+    image = (f'<img class="b-heros-logo" src="{logo[0]}" alt="{logo[1]}" width="256" height="256">\n   ' if logo else "")
     fil = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in ariane[:-1])
     return f"""<section class="b-heros b-heros--page" data-surface="nuit" aria-labelledby="titre-page">
  <div class="b-heros-fond"></div><div class="b-braises-fixe"></div><canvas class="b-braises" aria-hidden="true"></canvas>
@@ -248,7 +249,7 @@ def heros_page(surtitre, titre, phrase, ariane):
   <nav class="b-ariane" aria-label="Fil d'Ariane"><ol>{fil}<li><span aria-current="page">{ariane[-1][1]}</span></li></ol></nav>
   <div class="b-heros-contenu">
    <span class="b-surtitre">{surtitre}</span>
-   <h1 class="b-h1" id="titre-page">{titre}</h1>
+   {image}<h1 class="b-h1" id="titre-page">{titre}</h1>
    <p class="b-heros-phrase">{phrase}</p>
   </div>
  </div>
@@ -273,7 +274,7 @@ POLES = [
 
 def grille_poles(niveau="h3"):
     cartes = "".join(
-        f'<a class="b-pole" href="/{slug}"><img src="/vitrine/illus/pole-{n}.webp" alt="" width="64" height="64" loading="lazy">'
+        f'<a class="b-pole" href="/{slug}" data-pole="{n}"><img src="/vitrine/illus/pole-{n}.webp" alt="" width="64" height="64" loading="lazy">'
         f'<small>Pôle {n} · {code}</small><b>{nom}</b><span>{desc}</span></a>' for slug, n, code, nom, desc in POLES)
     return f'<div class="b-grille b-grille--5">{cartes}</div>'
 
@@ -283,7 +284,7 @@ def grille_poles(niveau="h3"):
 # ---------------------------------------------------------------------------
 ACCUEIL = {
     "fichier": "portail.html", "chemin": "/", "dialogue": True, "evenements": True,
-    "titre": "Mouvement SDE · Soldats de l'Éternel — Un réveil se lève",
+    "titre": "Un réveil se lève | Soldats de l'Éternel (SDE)",
     "description": "Mouvement prophético-apostolique interconfessionnel né à Abidjan sur Ézéchiel 37 : rassembler, former, réveiller et envoyer une génération dans six pays.",
     "corps": f"""
 <section class="b-heros" data-surface="nuit" aria-labelledby="titre-accueil">
@@ -313,9 +314,11 @@ ACCUEIL = {
   </div>
   <div class="b-revele">
    <ol class="b-verbes">
-    <li><div><b>Rassembler</b><span>Unir des croyants de toutes les Églises autour de Jésus-Christ.</span></div></li>
+    <li><div><b>Rassembler et Unir</b><span>Unir des croyants de toutes les Églises autour de Jésus-Christ.</span></div></li>
     <li><div><b>Former</b><span>Enraciner des disciples dans la Parole avec Soldiers Academy et la Love School.</span></div></li>
     <li><div><b>Réveiller</b><span>Ranimer la flamme de l'Esprit par la prière et l'intercession.</span></div></li>
+    <li><div><b>Restaurer</b><span>Guérir, relever et rétablir les personnes et les familles.</span></div></li>
+    <li><div><b>Équiper</b><span>Armer chaque soldat pour le combat spirituel et le service.</span></div></li>
     <li><div><b>Envoyer</b><span>Servir les familles, les villes et les nations par l'Évangile et l'amour.</span></div></li>
    </ol>
    <p class="b-mention">Un mouvement, pas une église : vous gardez votre assemblée locale.</p>
@@ -357,8 +360,8 @@ ACCUEIL = {
   <div class="b-entete-section b-revele"><span class="b-surtitre">Les rassemblements</span><h2 class="b-h2" id="titre-rassemblements">Des rendez-vous pour rallumer le feu.</h2><p class="b-chapeau">En ligne ou à Abidjan, chaque rassemblement est ouvert à tous, gratuitement.</p></div>
   <div class="b-grille b-grille--3">
    <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/infire-2026/affiche-officielle.webp" alt="Affiche officielle d'IN FIRE 2026" width="640" height="400" loading="lazy"><div class="b-carte-corps"><p class="b-meta">Conférence internationale · chaque année</p><h3>IN FIRE</h3><p>Le grand rassemblement annuel pour le réveil spirituel des nations. Dernière édition : 31 octobre 2026, Église MADEG, Cocody.</p><a class="b-lien-fleche" href="/album-infire">Revivre IN FIRE</a></div></article>
-   <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/illus/tpa-2026.webp" alt="Affiche de la Traversée Prophétique Annuelle 2026" width="640" height="400" loading="lazy"><div class="b-carte-corps"><p class="b-meta" data-b-prochaine="tpa">18 décembre · 20h00 · en ligne</p><h3>Traversée Prophétique Annuelle (TPA)</h3><p>Une nuit de prière et de consécration pour passer d'une année à l'autre dans la foi.</p><a class="b-lien-fleche" href="/programmes#tpa-2026">Voir la fiche</a></div></article>
-   <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/photos/intercession.jpg" alt="Une femme en prière" width="640" height="400" loading="lazy" style="object-position:50% 25%"><div class="b-carte-corps"><p class="b-meta" data-b-prochaine="alpha-12">Du 4 au 15 janvier 2027</p><h3>Alpha 12 et Oméga 12</h3><p>Douze jours de jeûne et de prière pour ouvrir l'année, et douze pour la fermer.</p><a class="b-lien-fleche" href="/aleph-12">Voir la fiche</a></div></article>
+   <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/illus/tpa-2026-mobile.webp" srcset="/vitrine/illus/tpa-2026-mobile.webp 480w, /vitrine/illus/tpa-2026.webp 900w" sizes="(max-width: 899px) 92vw, 380px" alt="Affiche de la Traversée Prophétique Annuelle 2026" width="640" height="400" loading="lazy" decoding="async"><div class="b-carte-corps"><p class="b-meta" data-b-prochaine="tpa"><time datetime="2026-12-18T20:00:00+00:00">18 décembre · 20h00 · en ligne</time></p><h3>Traversée Prophétique Annuelle (TPA)</h3><p>Une nuit de prière et de consécration pour passer d'une année à l'autre dans la foi.</p><a class="b-lien-fleche" href="/programmes#tpa-2026">Voir la fiche</a></div></article>
+   <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/photos/intercession.jpg" alt="Une femme en prière" width="640" height="400" loading="lazy" style="object-position:50% 25%"><div class="b-carte-corps"><p class="b-meta" data-b-prochaine="alpha-12"><time datetime="2027-01-04">Du 4 au 15 janvier 2027</time></p><h3>Alpha 12 et Oméga 12</h3><p>Douze jours de jeûne et de prière pour ouvrir l'année, et douze pour la fermer.</p><a class="b-lien-fleche" href="/aleph-12">Voir la fiche</a></div></article>
   </div>
   <p style="margin-top:32px"><a class="b-btn b-btn--secondaire" href="/programmes#agenda">Tout l'agenda</a></p>
  </div>
@@ -374,7 +377,7 @@ ACCUEIL = {
   <div class="b-entete-section b-entete-section--centre b-revele"><span class="b-surtitre">Votre place</span><h2 class="b-h2" id="titre-engagement">Rejoindre, prier, soutenir.</h2></div>
   <div class="b-portes">
    <div class="b-porte b-revele"><h3>Rejoindre le mouvement</h3><p>Devenez Soldat de l'Éternel et servez dans un pôle, sans quitter votre assemblée locale.</p><a class="b-btn b-btn--principal" href="/rejoindre">Rejoindre le mouvement</a></div>
-   <div class="b-porte b-revele"><h3>Prier avec nous</h3><p>Confiez un sujet de prière ou rejoignez la chaîne d'intercession du mouvement.</p><a class="b-btn b-btn--secondaire" href="/priere">Rejoindre la chaîne de prière</a></div>
+   <div class="b-porte b-revele"><h3>Prier avec nous</h3><p>Confiez un sujet de prière ou rejoignez la chaîne d'intercession du mouvement.</p><a class="b-btn b-btn--secondaire" href="/priere">Rejoindre la chaîne de prière</a><a class="b-lien-fleche" href="/temoignages">Lire les témoignages</a></div>
    <div class="b-porte b-revele"><h3>Soutenir la mission</h3><p>IN FIRE, missions humanitaires, Soldiers Academy : recevez les modalités de soutien sur WhatsApp.</p><a class="b-btn b-btn--secondaire" href="/soutenir">Soutenir le mouvement</a></div>
   </div>
  </div>
@@ -386,7 +389,8 @@ ACCUEIL = {
 # ---------------------------------------------------------------------------
 MOUVEMENT = {
     "fichier": "mouvement.html", "chemin": "/mouvement",
-    "titre": "Le mouvement · vision, histoire et leaders | Mouvement SDE",
+    "pied_extra": f'<script defer src="/vitrine/organigramme-interactif.js?v={V}"></script>\n',
+    "titre": "Le mouvement : vision et leaders | Soldats de l'Éternel (SDE)",
     "description": "Vision d'Ézéchiel 37, histoire depuis 2014, leaders, cinq pôles et six points SDE dans le monde : découvrez le Mouvement des Soldats de l'Éternel.",
     "corps": heros_page("Le mouvement", "Un mouvement. Une vision. Une mission.",
                         "Mouvement chrétien prophético-apostolique interconfessionnel, fondé à Abidjan, au service du réveil spirituel des nations.",
@@ -401,7 +405,16 @@ MOUVEMENT = {
   </div>
  </div>
 </section>
-<section class="b-section" id="fondement" data-surface="nuit" aria-labelledby="titre-fondement">
+<section class="b-section" id="film" data-surface="nuit" aria-labelledby="titre-film">
+ <div class="b-conteneur b-deux-colonnes">
+  <div class="b-revele"><h2 class="b-h2" id="titre-film">Le mouvement en deux minutes</h2><p class="b-chapeau" style="margin-top:16px">Le Soldat intégral, les pôles, le leadership et les soldats engagés : le film de présentation officiel.</p></div>
+  <figure class="b-lecteur" style="margin:0">
+   <video controls preload="none" playsinline poster="/vitrine/media/presentation-sde-affiche.webp" width="1280" height="720" aria-describedby="film-description"><source src="/vitrine/media/presentation-sde.mp4" type="video/mp4">Votre navigateur ne lit pas cette vidéo. <a href="/vitrine/media/presentation-sde.mp4">Télécharger le film (MP4)</a>.</video>
+   <figcaption id="film-description"><p>Film de présentation du Mouvement SDE (2 min 04) : le Soldat intégral — spirituellement fort, missionnellement engagé, humainement équilibré, socialement utile, professionnellement compétent — puis les responsables et les groupes de soldats. La vidéo démarre uniquement à votre demande.</p></figcaption>
+  </figure>
+ </div>
+</section>
+<section class="b-section" id="fondement" data-surface="cendre" aria-labelledby="titre-fondement">
  <div class="b-conteneur b-deux-colonnes">
   <div class="b-revele"><span class="b-surtitre">Ézéchiel 37</span><h2 class="b-h2" id="titre-fondement">Le texte fondateur.</h2><p class="b-chapeau" style="margin-top:16px">Dieu conduit le prophète dans une vallée pleine d'ossements desséchés. À sa parole, l'Esprit souffle, les os se rejoignent et un peuple se tient debout. C'est l'image du réveil que porte le mouvement depuis 2014.</p></div>
   <div class="b-revele">
@@ -410,16 +423,16 @@ MOUVEMENT = {
   </div>
  </div>
 </section>
-<section class="b-section" id="valeurs" data-surface="cendre" aria-labelledby="titre-valeurs">
- <div class="b-conteneur">
-  <div class="b-entete-section b-revele"><span class="b-surtitre">Ce qui nous fonde</span><h2 class="b-h2" id="titre-valeurs">Six axes pour former un soldat.</h2><p class="b-chapeau">Jésus-Christ au centre, la Bible comme fondement, la prière persévérante, la formation des disciples, la fraternité et la solidarité.</p></div>
-  <ol class="b-chronologie b-revele">
-   <li><h3>Rassembler et unir</h3><p>Réunir les croyants autour de Jésus-Christ, au-delà des dénominations.</p></li>
-   <li><h3>Former</h3><p>Enraciner dans la Parole par l'enseignement et l'accompagnement.</p></li>
-   <li><h3>Réveiller</h3><p>Ranimer la flamme de l'Esprit dans la prière et l'adoration.</p></li>
-   <li><h3>Restaurer</h3><p>Guérir, relever et rétablir les personnes et les familles.</p></li>
-   <li><h3>Équiper</h3><p>Donner les outils du service et du combat spirituel.</p></li>
-   <li><h3>Envoyer</h3><p>Partir vers les villes et les nations avec l'Évangile.</p></li>
+<section class="b-section" id="valeurs" data-surface="cendre" aria-labelledby="titre-axes">
+ <div class="b-conteneur" id="axes">
+  <div class="b-entete-section b-revele"><h2 class="b-h2" id="titre-axes">Six axes pour former un soldat.</h2><p class="b-chapeau">Jésus-Christ au centre, la Bible comme fondement, la prière persévérante, la formation des disciples, la fraternité et la solidarité.</p></div>
+  <ol class="b-chronologie six-axes b-revele">
+   <li><h3>Rassembler et Unir</h3><p>Réunir les croyants autour de Jésus-Christ, au-delà des dénominations</p></li>
+   <li><h3>Former</h3><p>Enraciner dans la Parole</p></li>
+   <li><h3>Réveiller</h3><p>Ranimer la flamme de l'Esprit</p></li>
+   <li><h3>Restaurer</h3><p>Guérir, relever, rétablir</p></li>
+   <li><h3>Équiper</h3><p>Armer pour le combat</p></li>
+   <li><h3>Envoyer</h3><p>Partir vers les nations</p></li>
   </ol>
   <h3 class="b-h3" style="margin:48px 0 16px">Nos valeurs</h3>
   <ul class="b-valeurs"><li>Jésus-Christ</li><li>L'amour</li><li>La sainteté</li><li>L'honneur</li><li>Le service</li><li>L'excellence</li><li>La discipline</li><li>L'unité</li><li>La compassion</li><li>L'intégrité</li><li>L'impact</li><li>La redevabilité</li></ul>
@@ -438,6 +451,39 @@ MOUVEMENT = {
   </ol>
  </div>
 </section>
+<section class="b-section sde-roadmap" id="roadmap-sde" data-surface="violet" aria-labelledby="roadmap-title">
+  <div class="b-conteneur sde-roadmap-wrap">
+    <header class="b-entete-section sde-roadmap-heading">
+            <h2 class="b-h2" id="roadmap-title">Feuille de route 2026–2028</h2>
+      <p class="b-chapeau">Des fondations à Abidjan à l’horizon des nations. Sélectionnez une année pour explorer nos objectifs.</p>
+    </header>
+    <div class="sde-roadmap-timeline" role="group" aria-label="Choisir une année de la feuille de route">
+      <svg class="sde-roadmap-axis" viewBox="0 0 600 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="sde-roadmap-gold"><stop offset="0%" stop-color="#F3E5AB"/><stop offset="50%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#997A15"/></linearGradient></defs>
+        <line x1="0" y1="6" x2="600" y2="6" class="sde-roadmap-track"/>
+        <line id="roadmap-progress-line" x1="0" y1="6" x2="0" y2="6" class="sde-roadmap-progress"/>
+      </svg>
+      <button class="sde-roadmap-year is-active" type="button" data-roadmap-year="2026" aria-pressed="true" aria-controls="roadmap-card"><span class="sde-roadmap-circle">2026</span><span class="sde-roadmap-year-label">Fondations</span></button>
+      <button class="sde-roadmap-year" type="button" data-roadmap-year="2027" aria-pressed="false" aria-controls="roadmap-card"><span class="sde-roadmap-circle">2027</span><span class="sde-roadmap-year-label">Formation</span></button>
+      <button class="sde-roadmap-year" type="button" data-roadmap-year="2028" aria-pressed="false" aria-controls="roadmap-card"><span class="sde-roadmap-circle">2028</span><span class="sde-roadmap-year-label">Envoi</span></button>
+    </div>
+    <div class="sde-roadmap-card" id="roadmap-card">
+      <div class="sde-roadmap-vision">
+        <span class="sde-roadmap-status" id="rm-status" role="status" aria-live="polite">Phase actuelle · 2026</span>
+        <h3 id="rm-title">2026 · Structurer, réveiller et digitaliser</h3>
+        <p id="rm-desc">Structurer les cinq pôles, développer le portail des membres et ancrer les grands rendez-vous du mouvement.</p>
+        <span class="sde-roadmap-verbs-label">Verbes directeurs</span>
+        <strong id="rm-verbs">Réveiller · Restaurer · Organiser</strong>
+      </div>
+      <div class="sde-roadmap-milestones" id="rm-milestones">
+        <article><span>Rassemblements</span><h4>IN FIRE &amp; TPA 2026</h4><p>IN FIRE et Traversée Prophétique Annuelle, prévue le 18 décembre 2026.</p></article>
+        <article><span>Gouvernance</span><h4>Portail &amp; cinq pôles</h4><p>Développer les cartes de membre et la coordination des pôles REV, ISH, LO, CMR et FDE.</p></article>
+        <article><span>Réseau</span><h4>Liens entre les nations</h4><p>Renforcer les échanges entre Abidjan et les membres présents dans d’autres pays.</p></article>
+      </div>
+    </div>
+    <p class="sde-roadmap-note">Cette feuille de route présente des objectifs. Leur réalisation et leurs résultats seront communiqués au fil des projets.</p>
+  </div>
+</section>
 <section class="b-section" id="leaders" data-surface="cendre" aria-labelledby="titre-leaders">
  <div class="b-conteneur">
   <div class="b-entete-section b-revele"><span class="b-surtitre">Le couple leader</span><h2 class="b-h2" id="titre-leaders">Jérémy Octave et Amy Berté GLAZAÏ</h2><p class="b-chapeau">Mari et femme, ils ont cofondé le mouvement et le conduisent ensemble depuis Abidjan.</p></div>
@@ -453,19 +499,60 @@ MOUVEMENT = {
     <p>Secrétaire générale et trésorière générale, elle assure la coordination, la gestion des ressources et le lien entre la direction, les pôles et les points SDE dans les nations.</p>
    </div></article>
   </div>
-  <p class="b-alerte" style="margin-top:40px"><strong>Inviter le couple leader</strong>Pour une prédication, une conférence ou une rencontre, écrivez au secrétariat : <a href="mailto:{EMAIL}">{EMAIL}</a> ou sur <a href="{WA}" target="_blank" rel="noopener">WhatsApp</a>.</p>
+  <p class="b-alerte" style="margin-top:40px"><strong>Inviter le couple leader</strong>Pour une prédication, une conférence ou une rencontre, écrivez au secrétariat : <a href="mailto:{EMAIL}">{EMAIL}</a> ou sur <a href="{WA}" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
  </div>
 </section>
 <section class="b-section" id="poles" data-surface="nuit" aria-labelledby="titre-poles">
  <div class="b-conteneur">
   <div class="b-entete-section b-revele"><span class="b-surtitre">Organisation</span><h2 class="b-h2" id="titre-poles">Cinq pôles pour servir.</h2><p class="b-chapeau">Une direction apostolique, cinq pôles opérationnels et des points SDE dans les nations.</p></div>
   {grille_poles()}
-  <p style="margin-top:32px"><a class="b-lien-fleche" href="/gouvernance">Gouvernance et organigramme</a></p>
+  <div class="b-organigramme b-revele" id="organigramme" aria-labelledby="titre-organigramme">
+   <h3 class="b-h3" id="titre-organigramme">Comment le mouvement est structuré</h3>
+   <div class="organigramme">
+    <div class="b-orga-niveau"><div class="b-orga-carte" role="button" tabindex="0" aria-pressed="false" data-org-node="1"><small>DIR</small><h4>Couple leader</h4><p>Jérémy Octave et Amy Berté GLAZAÏ · direction apostolique</p></div></div>
+    <div class="b-orga-niveau"><div class="b-orga-carte" role="button" tabindex="0" aria-pressed="false" data-org-node="1"><small>SG</small><h4>Secrétariat général</h4><p>Coordination, administration et trésorerie</p></div></div>
+    <div class="b-orga-niveau b-orga-branche">
+     <div class="b-orga-carte" role="button" tabindex="0" aria-pressed="false" data-org-node="1"><small>REV</small><h4>Pôle 1</h4><p>Réveil et Évangélisation</p></div>
+     <div class="b-orga-carte" role="button" tabindex="0" aria-pressed="false" data-org-node="1"><small>ISH</small><h4>Pôle 2</h4><p>Impact Social et Humanitaire</p></div>
+     <div class="b-orga-carte" role="button" tabindex="0" aria-pressed="false" data-org-node="1"><small>LO</small><h4>Pôle 3</h4><p>Logistique et Organisation</p></div>
+     <div class="b-orga-carte" role="button" tabindex="0" aria-pressed="false" data-org-node="1"><small>CMR</small><h4>Pôle 4</h4><p>Communication, Médias et Relations Extérieures</p></div>
+     <div class="b-orga-carte" role="button" tabindex="0" aria-pressed="false" data-org-node="1"><small>FDE</small><h4>Pôle 5</h4><p>Formation, Développement et Entrepreneuriat</p></div>
+    </div>
+    <div class="b-orga-niveau"><div class="b-orga-carte" role="button" tabindex="0" aria-pressed="false" data-org-node="1"><small>PTS</small><h4>Points SDE</h4><p>6 nations · Côte d'Ivoire, Tunisie, Burkina Faso, Italie, Canada, États-Unis</p></div></div>
+   </div>
+   <p class="sde-org-detail b-aide" id="sde-org-detail" role="status" aria-live="polite">Sélectionnez un niveau de l'organigramme pour découvrir son rôle.</p>
+  </div>
+  <p style="margin-top:32px"><a class="b-lien-fleche" href="/gouvernance">Gouvernance et règles de vie commune</a></p>
  </div>
 </section>
-<section class="b-section" id="presence" data-surface="cendre" aria-labelledby="titre-presence">
+<section class="b-section" id="presence" data-surface="nuit" aria-labelledby="titre-presence">
  <div class="b-conteneur">
   <div class="b-entete-section b-revele"><span class="b-surtitre">Présence internationale</span><h2 class="b-h2" id="titre-presence">Six points SDE dans le monde.</h2><p class="b-chapeau">Le siège est à Abidjan. Chaque point SDE rassemble les soldats de son pays pour la prière, la formation et la mission.</p></div>
+  <div class="carte-monde b-revele" aria-label="Carte de la présence internationale SDE">
+        <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Carte du monde montrant les 6 points SDE">
+          <rect width="800" height="400" fill="#1e1330" rx="12"/>
+          <g class="continents" opacity=".6">
+            <path class="pays" d="M80,60 L160,45 L200,70 L210,100 L230,120 L210,150 L195,170 L170,175 L140,160 L110,170 L90,150 L70,120 L60,90Z"/>
+            <path class="pays" d="M140,160 L170,175 L175,195 L165,210 L155,215 L145,200 L130,180Z"/>
+            <path class="pays" d="M155,215 L175,210 L200,220 L215,250 L220,290 L210,330 L190,360 L170,370 L155,350 L145,310 L140,270 L145,240Z"/>
+            <path class="pays" d="M370,55 L410,48 L430,55 L445,70 L440,90 L425,100 L410,95 L395,100 L380,90 L370,75Z"/>
+            <path class="pays" d="M370,130 L410,120 L440,130 L460,160 L465,200 L460,240 L445,270 L430,290 L410,300 L390,295 L375,275 L365,240 L360,200 L365,160Z"/>
+            <path class="pays" d="M450,45 L520,35 L600,40 L660,55 L700,80 L710,120 L690,150 L650,160 L600,155 L550,140 L510,120 L480,100 L460,80 L450,60Z"/>
+            <path class="pays" d="M620,240 L680,230 L720,250 L730,280 L710,310 L670,315 L640,300 L620,270Z"/>
+          </g>
+          <g class="zones-sde"><ellipse class="pays-sde" cx="405" cy="165" rx="30" ry="25" opacity=".5"/></g>
+          <g class="pin" data-pays="Côte d'Ivoire" data-info="Siège · Abidjan, Cocody Deux-Plateaux" data-tag="PT-01 · SIÈGE" data-tel="+225 07 78 68 95 73"><circle class="halo" cx="383" cy="172" r="6"/><circle class="pt" cx="383" cy="172"/><text x="383" y="162">CI</text></g>
+          <g class="pin" data-pays="Tunisie" data-info="Point SDE · Tunis" data-tag="PT-02 · Maghreb" data-tel="infosoldat@gmail.com"><circle class="halo" cx="400" cy="120" r="6"/><circle class="pt" cx="400" cy="120"/><text x="400" y="110">TN</text></g>
+          <g class="pin" data-pays="Burkina Faso" data-info="Point SDE · Ouagadougou" data-tag="PT-03 · Sahel" data-tel="infosoldat@gmail.com"><circle class="halo" cx="376" cy="155" r="6"/><circle class="pt" cx="376" cy="155"/><text x="376" y="145">BF</text></g>
+          <g class="pin" data-pays="Italie" data-info="Point SDE · Rome" data-tag="PT-04 · Europe sud" data-tel="infosoldat@gmail.com"><circle class="halo" cx="415" cy="85" r="6"/><circle class="pt" cx="415" cy="85"/><text x="415" y="75">IT</text></g>
+          <g class="pin" data-pays="Canada" data-info="Point SDE · Trois-Rivières" data-tag="PT-05 · Amérique nord" data-tel="infosoldat@gmail.com"><circle class="halo" cx="155" cy="75" r="6"/><circle class="pt" cx="155" cy="75"/><text x="155" y="65">CA</text></g>
+          <g class="pin" data-pays="États-Unis" data-info="Point SDE · Washington, D.C." data-tag="PT-06 · Amérique nord" data-tel="infosoldat@gmail.com"><circle class="halo" cx="150" cy="115" r="6"/><circle class="pt" cx="150" cy="115"/><text x="150" y="105">US</text></g>
+          <g stroke="var(--or)" stroke-width=".6" stroke-dasharray="4 3" opacity=".35" fill="none">
+            <line x1="383" y1="172" x2="400" y2="120"/><line x1="383" y1="172" x2="376" y2="155"/><line x1="383" y1="172" x2="415" y2="85"/><line x1="383" y1="172" x2="155" y2="75"/><line x1="383" y1="172" x2="150" y2="115"/>
+          </g>
+        </svg>
+        <div class="pin-tooltip" id="pin-tooltip"></div>
+      </div>
   <ul class="b-pays b-revele">
    <li><b>Côte d'Ivoire</b><span>Siège · Abidjan, Cocody Deux-Plateaux</span></li>
    <li><b>Tunisie</b><span>Point SDE · Tunis</span></li>
@@ -486,7 +573,7 @@ MOUVEMENT = {
 # ---------------------------------------------------------------------------
 PROGRAMMES = {
     "fichier": "programmes.html", "chemin": "/programmes", "dialogue": True, "evenements": True,
-    "titre": "Programmes et agenda · IN FIRE, TPA, Alpha 12 | Mouvement SDE",
+    "titre": "Programmes et agenda | Soldats de l'Éternel (SDE)",
     "description": "Agenda des rassemblements du Mouvement SDE : Traversée Prophétique Annuelle, IN FIRE, Alpha 12 et Oméga 12, Holy Brunch, Holy Day. Inscription gratuite.",
     "og": "/vitrine/illus/tpa-2026.webp",
     "corps": heros_page("Programmes et agenda", "Des rendez-vous pour rallumer le feu.",
@@ -497,25 +584,26 @@ PROGRAMMES = {
  <div class="b-conteneur">
   <div class="b-entete-section"><span class="b-surtitre">Agenda</span><h2 class="b-h2" id="titre-agenda">Les prochains rassemblements</h2><p class="b-chapeau">Heures d'Abidjan (GMT). Les rassemblements passés disparaissent automatiquement.</p></div>
   <ul class="b-agenda" data-b-agenda aria-live="polite"><li class="b-vide">Chargement de l'agenda…</li></ul>
-  <div class="b-actions" style="margin-top:24px"><a class="b-btn b-btn--secondaire" href="/api/calendrier.ics">Ajouter tout l'agenda à mon calendrier</a><a class="b-btn b-btn--secondaire" href="{WA_CHAINE}" target="_blank" rel="noopener">Suivre la chaîne WhatsApp</a></div>
+  <div class="b-actions" style="margin-top:24px"><a class="b-btn b-btn--secondaire" href="webcal://mouvement-sde.org/api/agenda-public.ics">S'abonner à l'agenda</a><a class="b-btn b-btn--secondaire" href="/api/agenda-public.ics">Télécharger l'agenda (.ics)</a><a class="b-btn b-btn--secondaire" href="/calendrier">Calendrier du mois</a><a class="b-btn b-btn--secondaire" href="{WA_CHAINE}" target="_blank" rel="noopener noreferrer">Suivre la chaîne WhatsApp</a></div>
  </div>
 </section>
 <section class="b-section" data-surface="nuit" aria-labelledby="titre-fiches">
  <div class="b-conteneur">
   <div class="b-entete-section"><span class="b-surtitre">Les rassemblements</span><h2 class="b-h2" id="titre-fiches">Ce que vous allez vivre</h2></div>
   <article class="b-fiche" id="tpa-2026" aria-labelledby="titre-tpa">
-   <img src="/vitrine/illus/tpa-2026.webp" alt="Affiche officielle de la Traversée Prophétique Annuelle 2026" width="640" height="480" loading="lazy">
+   <a id="tpa-affiche" href="/vitrine/illus/tpa-2026.webp" aria-label="Ouvrir l'affiche officielle de la TPA 2026 en grand"><img src="/vitrine/illus/tpa-2026-mobile.webp" srcset="/vitrine/illus/tpa-2026-mobile.webp 480w, /vitrine/illus/tpa-2026.webp 900w" sizes="(max-width: 899px) 92vw, 480px" alt="Affiche officielle de la Traversée Prophétique Annuelle 2026" width="640" height="480" loading="lazy" decoding="async"></a>
    <div class="b-texte">
-    <p class="b-meta" data-b-prochaine="tpa">Vendredi 18 décembre 2026 · 20h00</p>
+    <p class="b-meta" data-b-prochaine="tpa"><time datetime="2026-12-18T20:00:00+00:00">Vendredi 18 décembre 2026 · 20h00 (heure d'Abidjan)</time></p>
     <h3 class="b-h2" id="titre-tpa">Traversée Prophétique Annuelle (TPA)</h3>
     <p>Une nuit de prière, de consécration et de communion pour terminer l'année dans la foi et entrer dans la suivante avec une parole.</p>
     <ul class="b-faits"><li><b>Où</b><span>En ligne, sur Google Meet</span></li><li><b>Pour qui</b><span>Ouvert à tous, gratuit</span></li><li><b>Après l'inscription</b><span>Lien de la réunion et rappels sur WhatsApp</span></li></ul>
-    <div class="b-actions"><button class="b-btn b-btn--principal" type="button" data-b-participer="tpa-2026">Je participe</button><a class="b-btn b-btn--secondaire" href="{WA_GROUPE}" target="_blank" rel="noopener">Groupe WhatsApp</a></div>
+    <div class="b-actions"><button class="b-btn b-btn--principal" type="button" data-b-participer="tpa-2026">Je participe</button><a class="b-btn b-btn--secondaire" href="/vitrine/tpa-2026.ics">Ajouter à mon calendrier</a><a class="b-btn b-btn--secondaire" href="{WA_GROUPE}" target="_blank" rel="noopener noreferrer">Groupe WhatsApp</a></div>
    </div>
   </article>
   <article class="b-fiche b-fiche--inverse" id="infire" aria-labelledby="titre-infire">
    <img src="/vitrine/infire-2026/affiche-officielle.webp" alt="Affiche officielle de la conférence IN FIRE 2026" width="640" height="480" loading="lazy">
    <div class="b-texte">
+    <p class="b-statut">Événement terminé · édition 2026</p>
     <p class="b-meta">Conférence internationale annuelle</p>
     <h3 class="b-h2" id="titre-infire">IN FIRE</h3>
     <p>Le grand rassemblement du mouvement pour le réveil spirituel des nations. L'édition 2026 s'est tenue le 31 octobre à l'Église MADEG, Cocody Deux-Plateaux Agban, avec Jérémy l'Élu et Samuel ZEREOUE.</p>
@@ -526,7 +614,7 @@ PROGRAMMES = {
   <article class="b-fiche" id="alpha-12" aria-labelledby="titre-alpha">
    <img src="/vitrine/photos/intercession.jpg" alt="Une femme en prière" width="640" height="480" loading="lazy" style="object-position:50% 25%">
    <div class="b-texte">
-    <p class="b-meta" data-b-prochaine="alpha-12">Du 4 au 15 janvier 2027</p>
+    <p class="b-meta" data-b-prochaine="alpha-12"><time datetime="2027-01-04">Du 4 au 15 janvier 2027</time></p>
     <h3 class="b-h2" id="titre-alpha">Alpha 12 et Oméga 12</h3>
     <p>Douze jours de jeûne et de prière pour ouvrir l'année (Alpha 12) et douze pour la fermer (Oméga 12). Thème 2027 : « La Présence de Dieu ».</p>
     <div class="b-actions"><button class="b-btn b-btn--principal" type="button" data-b-participer="alpha-12-2027">Je participe</button><a class="b-btn b-btn--secondaire" href="/aleph-12">Livret et programme</a></div>
@@ -567,13 +655,23 @@ PROGRAMMES_ADHESION = ["Traversée Prophétique Mensuelle", "IN FIRE", "Soldiers
 POLES_ADHESION = ["Réveil, évangélisation & missions", "Impact social & humanitaire", "Logistique & organisation", "Communication, médias & digital", "Formation & développement intégral"]
 
 
+POLES_LIBELLES = {
+    "Réveil, évangélisation & missions": "Pôle 1 · REV — Réveil et évangélisation",
+    "Impact social & humanitaire": "Pôle 2 · ISH — Impact social et humanitaire",
+    "Logistique & organisation": "Pôle 3 · LO — Logistique et organisation",
+    "Communication, médias & digital": "Pôle 4 · CMR — Communication, médias et relations extérieures",
+    "Formation & développement intégral": "Pôle 5 · FDE — Formation, développement et entrepreneuriat",
+}
+
+
 def options(liste, vide):
-    return f'<option value="">{vide}</option>' + "".join(f'<option value="{x}">{x}</option>' for x in liste)
+    # La valeur envoyée reste celle que l'API connaît ; le libellé affiche le nom officiel.
+    return f'<option value="">{vide}</option>' + "".join(f'<option value="{x}">{POLES_LIBELLES.get(x, x)}</option>' for x in liste)
 
 
 REJOINDRE = {
     "fichier": "rejoindre.html", "chemin": "/rejoindre",
-    "titre": "Rejoindre le mouvement · devenir Soldat de l'Éternel | Mouvement SDE",
+    "titre": "Rejoindre le mouvement | Soldats de l'Éternel (SDE)",
     "description": "Devenez Soldat de l'Éternel : une demande d'adhésion en quelques minutes, une réponse du secrétariat sur WhatsApp sous 48 heures.",
     "pied_extra": f'<script defer src="/vitrine/sde-suivi-demande.js?v={V}"></script>\n',
     "corps": heros_page("Rejoindre", "Devenez Soldat de l'Éternel.",
@@ -606,7 +704,8 @@ REJOINDRE = {
     </div>
     <div class="b-champ"><label for="a-motivation">Pourquoi voulez-vous rejoindre le mouvement ?</label><textarea id="a-motivation" name="motivation" maxlength="2000" data-b-requis="Écrivez quelques mots sur votre motivation." aria-describedby="a-motivation-erreur"></textarea><p class="b-erreur-champ" id="a-motivation-erreur"></p></div>
     <div class="b-piege" aria-hidden="true"><label for="a-site">Ne pas remplir</label><input id="a-site" name="piege" tabindex="-1" autocomplete="off"></div>
-    <label class="b-case" for="a-accord"><input id="a-accord" type="checkbox" data-b-requis="Votre accord est nécessaire pour que le secrétariat vous réponde." aria-describedby="a-accord-erreur"><span class="sde-privacy-note">J'accepte que le Mouvement SDE utilise ces informations pour répondre à ma demande (<a href="/confidentialite">confidentialité</a>).</span></label>
+    <label class="b-case" for="a-accord"><input id="a-accord" type="checkbox" data-b-requis="Votre accord est nécessaire pour que le secrétariat vous réponde." aria-describedby="a-accord-erreur"><span class="sde-privacy-note">J'accepte que le Mouvement SDE utilise ces informations pour répondre à ma demande.</span></label>
+    <p class="b-aide sde-privacy-note" id="confidentialite">Vos informations sont enregistrées dans la base de données du Mouvement SDE, réservée au secrétariat. Vous pouvez demander l'accès, la rectification ou l'effacement à tout moment (<a href="/confidentialite">politique de confidentialité</a>).</p>
     <p class="b-erreur-champ" id="a-accord-erreur"></p>
     <button class="b-btn b-btn--principal" type="submit">Envoyer ma demande</button>
     <p class="b-message-form" data-b-message role="status" aria-live="polite"></p>
@@ -615,7 +714,7 @@ REJOINDRE = {
     <h3>Votre demande est envoyée.</h3>
     <p>Le secrétariat vous écrit sur WhatsApp sous 48 heures. En attendant, suivez la vie du mouvement sur la chaîne WhatsApp.</p>
     <p data-b-conf-ref></p>
-    <div class="b-actions"><a class="b-btn b-btn--principal" href="{WA_CHAINE}" target="_blank" rel="noopener">Suivre la chaîne WhatsApp</a><a class="b-btn b-btn--secondaire" href="/programmes">Voir les rassemblements</a></div>
+    <div class="b-actions"><a class="b-btn b-btn--principal" href="{WA_CHAINE}" target="_blank" rel="noopener noreferrer">Suivre la chaîne WhatsApp</a><a class="b-btn b-btn--secondaire" href="/programmes">Voir les rassemblements</a></div>
    </div>
   </div>
  </div>
@@ -640,7 +739,7 @@ REJOINDRE = {
 
 CONTACT = {
     "fichier": "contact.html", "chemin": "/contact",
-    "titre": "Contact · secrétariat du Mouvement SDE à Abidjan",
+    "titre": "Contact et secrétariat | Soldats de l'Éternel (SDE)",
     "description": "Écrire au secrétariat du Mouvement SDE : WhatsApp, téléphone, e-mail et adresse à Cocody Deux-Plateaux, Abidjan. Réponse en général sous 48 heures.",
     "pied_extra": f'<script defer src="/vitrine/sde-suivi-demande.js?v={V}"></script>\n',
     "corps": heros_page("Contact", "Écrire au secrétariat.",
@@ -656,7 +755,15 @@ CONTACT = {
     <li><b>E-mail</b><a href="mailto:{EMAIL}" id="c-mail">{EMAIL}</a></li>
     <li><b>Siège</b><span>{ADRESSE}</span></li>
    </ul>
-   <div class="b-actions" style="margin-top:24px"><a class="b-btn b-btn--principal" href="{WA}" target="_blank" rel="noopener">Écrire sur WhatsApp</a><button class="b-btn b-btn--secondaire" type="button" data-b-copier="{ADRESSE}">Copier l'adresse pour Yango</button></div>
+   <div class="b-actions" style="margin-top:24px"><a class="b-btn b-btn--principal" href="{WA}" target="_blank" rel="noopener noreferrer">Écrire sur WhatsApp</a><button class="b-btn b-btn--secondaire" type="button" data-b-copier="{ADRESSE}">Copier l'adresse pour Yango</button></div>
+   <h3 class="b-h3" style="margin-top:40px">Suivre le mouvement</h3>
+   <ul class="b-liste-puces b-reseaux" style="margin-top:16px">
+    <li><a href="{WA_CHAINE}" target="_blank" rel="noopener noreferrer">Chaîne WhatsApp du mouvement</a></li>
+    <li><a href="{WA_GROUPE}" target="_blank" rel="noopener noreferrer">Groupe WhatsApp des rassemblements</a></li>
+    <li><a href="{WA}" target="_blank" rel="noopener noreferrer">Discussion WhatsApp avec le secrétariat</a></li>
+    <li><a href="{TIKTOK}" target="_blank" rel="noopener noreferrer">TikTok @mouvement.sde</a></li>
+    <li><a href="{FACEBOOK}" target="_blank" rel="noopener noreferrer">Page Facebook</a></li>
+   </ul>
    <p class="b-alerte" id="rejoindre" style="margin-top:32px"><strong>Vous voulez devenir membre ?</strong>La demande d'adhésion a sa propre page : <a href="/rejoindre">rejoindre le mouvement</a>.</p>
   </div>
   <div>
@@ -704,7 +811,8 @@ CONTACT = {
 # ---------------------------------------------------------------------------
 SOUTENIR = {
     "fichier": "soutenir.html", "chemin": "/soutenir",
-    "titre": "Soutenir le mouvement · IN FIRE, missions, Academy | Mouvement SDE",
+    "pied_extra": f'<script defer src="/vitrine/sde-soutenir-statut.js?v={V}"></script>\n',
+    "titre": "Soutenir le mouvement | Soldats de l'Éternel (SDE)",
     "description": "Soutenez IN FIRE, les missions humanitaires ou Soldiers Academy : choisissez une mission et recevez les modalités Wave, Orange Money, MTN ou Moov sur WhatsApp.",
     "og": "/vitrine/photos/veuves.jpg",
     "corps": heros_page("Soutenir", "Soutenir la mission.",
@@ -769,7 +877,12 @@ SOUTENIR = {
 <section class="b-section b-section--serree" id="transparence" data-surface="nuit" aria-labelledby="titre-transparence">
  <div class="b-conteneur b-deux-colonnes">
   <div><span class="b-surtitre">Transparence</span><h2 class="b-h2" id="titre-transparence">Chaque don est confirmé et suivi.</h2></div>
-  <ul class="b-liste-puces"><li>Un reçu est émis dès que le paiement est confirmé.</li><li>Les sommes collectées sont publiées après vérification, mission par mission.</li><li>Le secrétariat n'utilise que des numéros de paiement au nom du mouvement.</li><li><a href="/transparence">Lire nos engagements de transparence</a></li></ul>
+  <div>
+   <h3 class="b-h3" id="reglements" style="margin-bottom:16px">Moyens de paiement</h3>
+   <ul class="b-liste-puces pay-liste" id="pay-liste" hidden><li><span>Wave</span> · <span class="pay-etat" data-canal="Wave">En préparation</span></li><li><span>Orange Money</span> · <span class="pay-etat" data-canal="Orange Money">En préparation</span></li><li><span>MTN Mobile Money</span> · <span class="pay-etat" data-canal="MTN Mobile Money">En préparation</span></li><li><span>Moov Money</span> · <span class="pay-etat" data-canal="Moov Money">En préparation</span></li></ul>
+   <p class="b-aide" id="pay-note">Le paiement en ligne est en préparation. Le secrétariat vous communique les modalités vérifiées.</p>
+  </div>
+  <ul class="b-liste-puces" id="recus"><li>Aucun reçu n'est émis tant qu'un don n'est pas confirmé ; un reçu suit chaque paiement confirmé.</li><li>Les sommes collectées sont publiées après vérification, mission par mission.</li><li>Le secrétariat n'utilise que des numéros de paiement au nom du mouvement.</li><li><a href="/transparence">Lire nos engagements de transparence</a></li></ul>
  </div>
 </section>
 """,
@@ -780,12 +893,14 @@ SOUTENIR = {
 # ---------------------------------------------------------------------------
 SOLDIERS_TV = {
     "fichier": "soldiers-tv.html", "chemin": "/soldiers-tv",
-    "titre": "Soldiers TV · vidéos du Mouvement SDE",
+    "titre": "Soldiers TV, les vidéos | Soldats de l'Éternel (SDE)",
     "description": "Soldiers TV, les vidéos du Mouvement SDE : présentation du mouvement, IN FIRE, enseignements, louange avec Soldiers Voice et témoignages.",
     "og": "/vitrine/sde-presentation-2026-affiche.jpg",
-    "corps": heros_page("Soldiers TV", "Voir le feu se répandre.",
-                        "Présentation du mouvement, IN FIRE, enseignements et louange : les vidéos officielles des Soldats de l'Éternel.",
-                        [("/", "Accueil"), ("/soldiers-tv", "Soldiers TV")]) + """
+    "icone": "/vitrine/logo-soldiers-tv.png",
+    "corps": heros_page("Soldiers TV", "Soldiers TV, <em>voir le feu se répandre.</em>",
+                        "Présentation du mouvement, IN FIRE, enseignements et louange : la chaîne vidéo officielle des Soldats de l'Éternel.",
+                        [("/", "Accueil"), ("/soldiers-tv", "Soldiers TV")],
+                        logo=("/vitrine/logo-soldiers-tv.png", "Logo Soldiers TV, chaîne du Mouvement SDE")) + """
 <section class="b-section" id="a-la-une" data-surface="cendre" aria-labelledby="titre-une">
  <div class="b-conteneur">
   <div class="b-entete-section"><span class="b-surtitre">À la une</span><h2 class="b-h2" id="titre-une">Une parole, une vision, une mission</h2></div>
@@ -821,6 +936,17 @@ SOLDIERS_TV = {
 }
 
 PAGES = [ACCUEIL, MOUVEMENT, PROGRAMMES, REJOINDRE, CONTACT, SOUTENIR, SOLDIERS_TV]
+
+# Vidéos transmises par le secrétariat : le module existant ne les affiche que si le fichier est réellement en ligne.
+MEDIAS_TRANSMIS = (f'<link rel="stylesheet" href="/vitrine/sde-media-archives.css?v={V}">\n'
+                   f'<script defer src="/vitrine/sde-media-archives.js?v={V}"></script>\n')
+for _p in (ACCUEIL, SOLDIERS_TV):
+    _p["tete_extra"] = _p.get("tete_extra", "") + MEDIAS_TRANSMIS
+# Feuille de route 2026–2028 : même script que l'ancienne page, styles dans braises.css.
+MOUVEMENT["tete_extra"] = MOUVEMENT.get("tete_extra", "") + f'<script defer src="/vitrine/sde-roadmap.js?v={V}"></script>\n'
+# Globe interactif de la présence internationale, avec la carte SVG comme repli sans JavaScript.
+MOUVEMENT["tete_extra"] += (f'<link rel="stylesheet" href="/vitrine/globe-sde.css?v={V}">\n'
+                            f'<script defer src="/vitrine/globe-sde.js?v={V}"></script>\n')
 
 
 def main():

@@ -26,32 +26,53 @@ function dom(page) {
   d.window.document.dispatchEvent(new d.window.Event("DOMContentLoaded"));
   return d;
 }
-test("MPA: 6 URLs HTML distinctes avec titre et URL canonique",()=>{
+import {estBraises,documentDe,pageBraises} from "./helpers/braises.mjs";
+const anciennes=Object.keys(pages).filter(p=>!estBraises(p));
+test("MPA: URLs HTML distinctes avec titre et URL canonique",()=>{
   const canonical=new Set();
+  const routes={mouvement:"mouvement",programmes:"programmes",ressources:"enseignements",rejoindre:"rejoindre",projets:"missions",plus:"rubriques"};
   for(const page of Object.keys(pages)) {
-    const d=dom(page),document=d.window.document;
-    assert.equal(document.body.dataset.sdePage,page);
-    assert.ok(document.querySelector("main#contenu h1"));
-    assert.ok(document.querySelector(".site-menu"));
-    assert.equal(document.querySelectorAll(".site-menu").length,1);
-    const url=document.querySelector('link[rel="canonical"]')?.href;
-    assert.equal(url,"https://mouvement-sde.org/"+({mouvement:"mouvement",programmes:"programmes",ressources:"enseignements",rejoindre:"contact",projets:"missions",plus:"rubriques"})[page]);
+    let url;
+    if(estBraises(page)){
+      const document=documentDe(page+".html");
+      assert.ok(document.querySelector("main#contenu h1"),page);
+      assert.equal(document.querySelectorAll(".b-nav").length,1,page);
+      url=document.querySelector('link[rel="canonical"]')?.href;
+    }else{
+      const d=dom(page),document=d.window.document;
+      assert.equal(document.body.dataset.sdePage,page);
+      assert.ok(document.querySelector("main#contenu h1"));
+      assert.equal(document.querySelectorAll(".site-menu").length,1);
+      url=document.querySelector('link[rel="canonical"]')?.href;
+      d.window.close();
+    }
+    assert.equal(url,"https://mouvement-sde.org/"+routes[page]);
     canonical.add(url);
-    d.window.close();
   }
+  assert.equal(documentDe("contact.html").querySelector('link[rel="canonical"]').href,"https://mouvement-sde.org/contact");
   assert.equal(canonical.size,6);
 });
-test("MPA: trois groupes publics et portail unique",()=>{
- const d=dom("rejoindre"),doc=d.window.document;
- for(const route of ["/","/mouvement","/programmes","/academy","/enseignements","/missions","/priere","/portail"])
-   assert.ok(doc.querySelector('.site-header a[href="'+route+'"]'),route);
- const btn=doc.querySelector('.site-burger');assert.equal(btn.getAttribute('aria-controls'),'site-menu');
- btn.click();assert.equal(btn.getAttribute('aria-expanded'),'true');
- doc.querySelector('.site-menu a').click();assert.equal(btn.getAttribute('aria-expanded'),'false');d.window.close();
+test("MPA: groupes publics et portail unique depuis l'en-tête et le menu",async()=>{
+ const p=await pageBraises("rejoindre.html");
+ try{
+  const doc=p.d;
+  for(const route of ["/","/mouvement","/programmes","/academy","/enseignements","/missions","/priere","/portail"])
+    assert.ok(doc.querySelector('.b-entete a[href="'+route+'"], #b-tiroir a[href="'+route+'"]'),route);
+  const btn=doc.getElementById("b-menu-bouton");assert.equal(btn.getAttribute("aria-controls"),"b-tiroir");
+  btn.click();assert.equal(btn.getAttribute("aria-expanded"),"true");
+  doc.querySelector("#b-tiroir [data-b-fermer-menu].b-tiroir-fermer").click();assert.equal(btn.getAttribute("aria-expanded"),"false");
+ }finally{p.fermer();}
 });
 test("MPA: les sections éditoriales existantes sont reprises sans altérer leurs textes",()=>{
   const source=new JSDOM(home).window.document;
   for(const [name,ids] of Object.entries(pages)){
+    // Les pages refaites en décembre 2026 portent un texte réécrit : leurs sections sont vérifiées par leur propre contrat.
+    if(estBraises(name)){
+      const t=documentDe(name+".html");
+      const attendues={mouvement:["identite","histoire","presence","leaders","poles"],programmes:["agenda","tpa-2026","infire"],rejoindre:["rejoindre","suivi"]}[name];
+      for(const id of attendues)assert.ok(t.getElementById(id),name+"/"+id);
+      continue;
+    }
     const target=new JSDOM(read("public/vitrine/"+name+".html")).window.document;
     for(const id of ids){
       const a=source.getElementById(id),b=target.getElementById(id);
@@ -154,14 +175,12 @@ test("MPA: les sections éditoriales existantes sont reprises sans altérer leur
     }
   }
 });
-test("MPA: les formulaires sont conservés et reliés à la même API",async()=>{
-  const d=dom("rejoindre"),document=d.window.document;
-  const form=document.querySelector("#form-rejoindre");
+test("MPA: le formulaire d'adhésion garde les champs attendus par la même API",()=>{
+  const form=documentDe("rejoindre.html").querySelector("form[data-b-engager]");
   assert.ok(form);
-  const source=new JSDOM(home).window.document.querySelector("#form-rejoindre");
-  assert.deepEqual([...form.elements].map(x=>x.getAttribute("name")),[...source.elements].map(x=>x.getAttribute("name")));
-  assert.ok(read("public/vitrine/subpage.js").includes('fetch("/api/engager"'));
-  d.window.close();
+  assert.deepEqual([...form.elements].map(x=>x.getAttribute("name")).filter(Boolean),["objet","nom","tel","email","ville","pole","programme","motivation","piege"]);
+  assert.ok(read("public/vitrine/braises/braises.js").includes('envoyer("/api/engager", data)'));
+  assert.ok(read("src/worker.js").includes('objet === "Devenir membre"'),"les règles d'adhésion du serveur s'appliquent");
 });
 test("MPA: recherche et galerie restent utilisables sur la page ressources",()=>{
   const d=dom("ressources"),document=d.window.document;
@@ -185,13 +204,12 @@ test("Enseignements : les ressources publiées sont téléchargeables directemen
   const card=d.window.document.querySelector("#ressources-grille .ressource-carte:not([data-sde-officiel])");assert.equal(card.querySelector("h3").textContent,"Livre SDE");
   assert.equal(card.querySelector(".res-download").getAttribute("href"),"/api/ressources-publiques/livre/telecharger");assert.match(d.window.document.getElementById("res-compteur").textContent,/2 ressources/);d.window.close();
 });
-test("MPA: programmation — calendrier futur et archive IN FIRE présents",()=>{
-  const d=dom("programmes"),document=d.window.document;
+test("MPA: programmation — agenda futur et archive IN FIRE présents",()=>{
+  const document=documentDe("programmes.html");
   assert.equal(document.querySelector("#f-venue"),null);
-  assert.ok(document.querySelector("#agenda-liste"));
+  assert.ok(document.querySelector("[data-b-agenda]"));
   assert.ok(document.querySelector('#infire a[href="/album-infire"]'));
-  assert.ok(document.querySelector("#if-prog"));
-  d.window.close();
+  assert.match(document.getElementById("infire").textContent,/31 octobre/);
 });
 test("MPA: base CSS mutualisée plutôt que dupliquée sur six HTML",()=>{
   const source=new JSDOM(home).window.document;
@@ -201,7 +219,7 @@ test("MPA: base CSS mutualisée plutôt que dupliquée sur six HTML",()=>{
   assert.equal(read("public/vitrine/mpa-base.css").replace(/\r\n/g,"\n"),fromHome?.replace(/\r\n/g,"\n"));
   for(const name of Object.keys(pages)){
     const html=read("public/vitrine/"+name+".html");
-    assert.ok(html.includes("/vitrine/portail-subpage.css"),name);
+    assert.ok(html.includes(estBraises(name)?"/vitrine/braises/braises.css":"/vitrine/portail-subpage.css"),name);
     assert.ok(!html.includes("<style>"),"CSS dupliqué sur "+name);
   }
 });
@@ -217,25 +235,21 @@ test("MPA: galerie média conserve photo précédente et suivante",()=>{
   document.querySelector(".sde-modal-close").click();
   d.window.close();
 });
-test("MPA: formulaire d'adhésion utilise /api/engager (simulation hors production)",async()=>{
-  const d=dom("rejoindre"),document=d.window.document,w=d.window;
-  let sent=null;
-  w.fetch=async(path,options)=>{
-    sent={path,data:JSON.parse(options.body)};
-    return {ok:true,json:async()=>({ok:true})};
-  };
-  const form=document.querySelector("#form-rejoindre");
-  form.querySelector('[name="nom"]').value="Test Usage";
-  form.querySelector('[name="tel"]').value="+2250700000000";
-  form.querySelector('[name="ville"]').value="Abidjan";
-  form.querySelector('[name="accord"]').checked=true;
-  form.dispatchEvent(new w.Event("submit",{bubbles:true,cancelable:true}));
-  await new Promise(resolve=>setTimeout(resolve,10));
-  assert.equal(sent?.path,"/api/engager");
-  assert.equal(sent?.data?.nom,"Test Usage");
-  assert.equal(sent?.data?.ville,"Abidjan");
-  assert.equal(document.querySelector("#envoi").hidden,false);
-  d.window.close();
+test("MPA: formulaire d'adhésion envoyé à /api/engager (simulation hors production)",async()=>{
+  const p=await pageBraises("rejoindre.html");
+  try{
+    const form=p.d.querySelector("form[data-b-engager]");
+    const remplir={nom:"Test Usage",tel:"+2250700000000",email:"test@exemple.ci",ville:"Abidjan",pole:"Impact social & humanitaire",programme:"IN FIRE",motivation:"Servir."};
+    for(const [k,v] of Object.entries(remplir))form.querySelector('[name="'+k+'"]').value=v;
+    form.querySelector("#a-accord").checked=true;
+    form.dispatchEvent(new p.w.Event("submit",{bubbles:true,cancelable:true}));
+    await new Promise(r=>setTimeout(r,20));
+    assert.equal(p.envois[0]?.url,"/api/engager");
+    assert.equal(p.envois[0].corps.objet,"Devenir membre");
+    assert.equal(p.envois[0].corps.ville,"Abidjan");
+    assert.equal(p.d.getElementById("adhesion-confirmation").hidden,false);
+    assert.match(p.d.getElementById("adhesion-confirmation").textContent,/SDE-1042/);
+  }finally{p.fermer();}
 });
 test("MPA: pages sensibles absentes du sitemap et pages publiques ajoutées",()=>{
   const map=read("public/sitemap.xml");
@@ -251,7 +265,6 @@ test("MPA: les pages historiques continuent à charger la nouvelle navigation",(
     assert.ok(h.includes(p==="index"?"mpa.css":"portail-unifie.css"),p);
   }
 });
-
 test("MPA: la barre basse est réservée au mobile et le méga-menu au PC",()=>{
   const css=read("public/vitrine/mpa.css");
   assert.ok(css.includes("body.sde-portal .nav-mobile.sde-global-nav { display:none !important; }"),"barre mobile masquée sur grand écran");
@@ -260,10 +273,13 @@ test("MPA: la barre basse est réservée au mobile et le méga-menu au PC",()=>{
   assert.ok(css.includes("body.sde-portal .sde-global-nav { display:block !important; }"),"barre présente sur mobile");
   assert.ok(css.includes('.sde-mega:not([open]) > .sde-mega-panel { display:none !important; }'),"panneau fermé masqué sur PC");
 });
-test("MPA: le menu commun répond à Échap et rend le focus au bouton",()=>{
- const d=dom("mouvement"),w=d.window,doc=w.document,btn=doc.querySelector('.site-burger');
- btn.click();assert.equal(doc.getElementById('site-menu').dataset.open,'true');
- doc.querySelector('.site-menu a').focus();
- doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
- assert.equal(doc.getElementById('site-menu').dataset.open,'false');assert.equal(doc.activeElement,btn);d.window.close();
+test("MPA: le menu commun répond à Échap et rend le focus au bouton",async()=>{
+ const p=await pageBraises("mouvement.html");
+ try{
+  const btn=p.d.getElementById("b-menu-bouton"),tiroir=p.d.getElementById("b-tiroir");
+  btn.focus();btn.click();assert.equal(tiroir.dataset.ouvert,"1");
+  tiroir.querySelector("nav a").focus();
+  tiroir.dispatchEvent(new p.w.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+  assert.equal(tiroir.dataset.ouvert,undefined);assert.equal(p.d.activeElement,btn);
+ }finally{p.fermer();}
 });

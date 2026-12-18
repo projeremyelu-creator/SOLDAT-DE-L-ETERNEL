@@ -35,6 +35,7 @@ test("Les médias publiés sont associés aux rubriques sans inventer de date",a
   const dom=await render(path,file,true);
   const cards=dom.window.document.querySelectorAll(".sde-archive-gallery .sde-archive-card");
   assert.equal(cards.length,num,path);
+  if(path==="/"||path==="/soldiers-tv")assert.ok(dom.window.document.querySelector(".b-page main .sde-archive-gallery, .b-page .sde-archive-gallery"),path+" : galerie dans la page refaite");
   for(const img of dom.window.document.querySelectorAll(".sde-archive-gallery img"))assert.ok(img.alt);
   for(const v of dom.window.document.querySelectorAll(".sde-archive-gallery video"))assert.equal(v.controls,true);
   dom.window.close();

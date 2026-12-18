@@ -8,7 +8,7 @@ const publiques={
   "/":"/vitrine/portail.html", "/mouvement":"/vitrine/mouvement.html",
   "/programmes":"/vitrine/programmes.html", "/academy":"/vitrine/academy.html",
   "/enseignements":"/vitrine/ressources.html", "/missions":"/vitrine/projets.html",
-  "/priere":"/vitrine/prieres.html", "/contact":"/vitrine/rejoindre.html",
+  "/priere":"/vitrine/prieres.html", "/contact":"/vitrine/contact.html", "/rejoindre":"/vitrine/rejoindre.html",
   "/temoignages":"/vitrine/temoignages.html",
   "/soldiers-voice":"/vitrine/soldiers-voice.html",
   "/soldiers-award":"/vitrine/soldiers-award.html",
@@ -57,7 +57,7 @@ async function avecAssetsCanoniques(path,role){
  return worker.fetch(new Request("https://mouvement-sde.org"+path,{
   headers:role?{cookie:"sde_s=une_session"}:{},redirect:"manual"
  }),bindings,{waitUntil(){}});
-}
+}import {estBraises} from "./helpers/braises.mjs";
 test("accès privés : les redirections HTML de Cloudflare ne renvoient pas les membres à l'accueil",async()=>{
  for(const [path,role]of [["/mon-espace","soldat"],["/administration","admin"]]){
   const res=await avecAssetsCanoniques(path,role);
@@ -162,6 +162,7 @@ test("portail : sécurité PWA et séparation du cache public/privé",()=>{
 test("portail : en-tête partagé sur les pages éditoriales",()=>{
  for(const name of ["mouvement","programmes","ressources","rejoindre","projets","plus","academy","prieres","temoignages","soldiers-voice","missions-humanitaires"]){
   const html=repoFile("public/vitrine/"+name+".html");
+  if(estBraises(name)){assert.match(html,/braises\/braises\.css/,name);assert.match(html,/<header class="b-entete"/,name);continue;}
   assert.match(html,/portail-unifie\.css/);
   assert.match(html,/portail-unifie\.js/);
  }

@@ -2,11 +2,11 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 const file=path=>readFileSync(path,'utf8');
-
-test('SDE OS 4.0 : contrôles du menu réservés avant hydratation',()=>{
- const accueil=file('public/vitrine/portail.html');
- assert.match(accueil,/class="site-theme-toggle"[^>]*>/);
- assert.match(accueil,/data-sde-motion-slot="true"/);
+import {documentDe} from './helpers/braises.mjs';
+test('SDE OS 4.0 : contrôles du menu présents avant hydratation',()=>{
+ const accueil=documentDe('portail.html');
+ assert.ok(accueil.querySelector('header.b-entete #b-menu-bouton[aria-controls="b-tiroir"]'),'bouton du menu présent avant JavaScript');
+ assert.ok(accueil.querySelector('[data-b-pause]'),'contrôle des animations présent avant JavaScript');
  const js=file('public/vitrine/portail-unifie.js');
  assert.match(js,/header\.querySelector\("\.site-theme-toggle"\) \|\| document\.createElement\("button"\)/);
  assert.match(js,/const start=\(\)=>\{navigation\(\);theme\(\);agenda\(\)\}/);
@@ -16,7 +16,6 @@ test('SDE OS 4.0 : contrôles du menu réservés avant hydratation',()=>{
  assert.ok(css.includes('min-height:76px'));
  assert.ok(css.includes('grid-column:4!important'));
 });
-
 test('Le centre de publication reste réservé à la direction autorisée',()=>{
  const a=file('public/vitrine/tableau-administration.html');
  assert.match(a,/<a href="#publications"[^>]*data-access="admin" hidden/);
@@ -30,7 +29,6 @@ test('Le centre de publication reste réservé à la direction autorisée',()=>{
  assert.ok(direct.includes('site-public'));
  assert.ok(direct.includes('compte?.niveau>=2'));
 });
-
 test('Les fonctions personnelles restent directes et privées',()=>{
  const m=file('public/vitrine/tableau-membre.html');
  assert.ok(m.includes('data-view="notifications"'));
@@ -39,7 +37,6 @@ test('Les fonctions personnelles restent directes et privées',()=>{
   assert.ok(m.includes('/mon-espace/outils?module='+name));
  assert.ok(!m.includes('data-section="publications"'));
 });
-
 test('Le diagnostic de stabilité signale les sauts CLS du site public',()=>{
  const script=file('scripts/audit-public-mobile.mjs');
  assert.ok(script.includes('shiftSources'));
