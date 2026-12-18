@@ -42,10 +42,21 @@ PAGES = {
     "transparence.html": "/transparence",
     "confidentialite.html": "/confidentialite",
     "rechercher.html": "/rechercher",
+    "boutique.html": "/boutique",
+    "calendrier.html": "/calendrier",
+    "communaute.html": "/communaute",
+    "reseau.html": "/reseau",
+    "newsletter.html": "/newsletter",
+    "soldiers-voice.html": "/soldiers-voice",
+    "soldiers-award.html": "/soldiers-award",
 }
 
 # Mises à jour de contenu appliquées après conversion (faits confirmés par le mouvement).
 RETOUCHES = {
+    "calendrier.html": [
+        ("<h3>ALEPH 12</h3>", "<h3>Alpha 12</h3>"),
+        ("Découvrir ALEPH 12 →", "Découvrir Alpha 12 →"),
+    ],
     "plus.html": [
         # La recherche de rubriques vivait dans l'ancien menu : elle est posée sur la page elle-même.
         ('<div class="sde-shell-directory-grid">',
@@ -71,7 +82,7 @@ RETOUCHES = {
 SCRIPTS_FONCTIONNELS = ["pole-page.js", "initiatives.js", "sde-academy-inscription.js",
                         "sde-media-archives.js", "sde-public-media.js", "subpage.js", "ressources-public.js",
                         "discovery.js", "sde-temoignages.js", "sde-cartes-reelles.js", "sde-hub.js",
-                        "sde-public-directory.js"]
+                        "sde-public-directory.js", "sde-parcours-agenda.js", "sde-newsletter.js"]
 CSS_FONCTIONNELS = ["sde-media-archives.css", "sde-public-media.css", "sde-cartes-reelles.css"]
 
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u2700-\u27BF\u2190-\u21FF\u2660-\u2667]+")

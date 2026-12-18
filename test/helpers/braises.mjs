@@ -10,7 +10,8 @@ export const PAGES_BRAISES = ['portail.html', 'mouvement.html', 'programmes.html
 // Pages internes habillées par scripts/braises_interne.py (contenu et formulaires d'origine conservés).
 export const PAGES_INTERNES = ['pole-reveil.html', 'pole-social.html', 'pole-logistique.html', 'pole-medias.html', 'pole-formation.html', 'prieres.html', 'aleph-12.html',
   'ressources.html', 'projets.html', 'missions-humanitaires.html', 'temoignages.html', 'mediatheque-publique.html', 'plus.html',
-  'gouvernance.html', 'transparence.html', 'confidentialite.html', 'rechercher.html'];
+  'gouvernance.html', 'transparence.html', 'confidentialite.html', 'rechercher.html',
+  'boutique.html', 'calendrier.html', 'communaute.html', 'reseau.html', 'newsletter.html', 'soldiers-voice.html', 'soldiers-award.html'];
 export const ROUTES_BRAISES = {'/': 'portail.html', '/mouvement': 'mouvement.html', '/programmes': 'programmes.html', '/rejoindre': 'rejoindre.html', '/contact': 'contact.html', '/soutenir': 'soutenir.html', '/soldiers-tv': 'soldiers-tv.html'};
 export const estBraises = (nom) => [...PAGES_BRAISES, ...PAGES_INTERNES].includes(String(nom).replace(/^.*\//, '').replace(/(\.html)?$/, '.html'));
 export const lire = (nom) => readFileSync('public/vitrine/' + nom, 'utf8');

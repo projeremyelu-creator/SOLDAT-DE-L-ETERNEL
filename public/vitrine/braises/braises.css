@@ -683,3 +683,26 @@ body.b-tiroir-actif { overflow: hidden; }
 .b-sous-nav-liens ul { list-style: none; display: flex; gap: var(--s2); margin: 0; padding: 0; }
 .b-page--interne .sde-v5-missions-hero a:not(.b-btn) + a:not(.b-btn) { margin-left: var(--s4); }
 .b-filtre-rubriques { max-width: 520px; margin-block: var(--s4) var(--s5); }
+/* Calendrier (sde-hub.js, sde-parcours-agenda.js) */
+.b-prose .sde-flow-filters { display: flex; flex-wrap: wrap; gap: var(--s2); margin-block: var(--s3); }
+.b-prose .sde-flow-filters[hidden] { display: none; }
+.b-prose .sde-flow-filters button { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--trait); background: #fff; color: var(--nuit); font: 600 .9375rem var(--f-texte); cursor: pointer; }
+.b-prose .sde-flow-filters button[aria-pressed="true"] { background: var(--nuit); border-color: var(--nuit); color: var(--cendre); }
+.b-prose .sde-flow-events { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s4); margin-block: var(--s4); }
+.b-prose .sde-flow-card { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s5); background: #fff; border: 1px solid var(--trait); border-top: 3px solid var(--braise); border-radius: var(--r-carte); }
+.b-prose .sde-flow-card[hidden] { display: none; }
+.b-prose .sde-flow-card h3 { margin: 0; }
+.b-prose .sde-flow-date { font-weight: 700; color: var(--violet-fonce) !important; font-size: .9375rem; }
+.b-prose .sde-flow-card .sde-flow-link { margin-top: auto; }
+.b-prose .hub-calendar-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+.b-prose .hub-calendar-head h2 { margin: 0; text-transform: capitalize; }
+.b-prose .hub-calendar-head button { min-width: 48px; min-height: 48px; border-radius: 50%; border: 1.5px solid var(--trait); background: #fff; color: var(--nuit); font-size: 1.125rem; cursor: pointer; }
+.b-prose .hub-calendar-head button:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.b-prose .hub-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.b-prose .hub-calendar .dow { text-align: center; font-size: .8125rem; font-weight: 700; color: var(--texte-doux); padding: 6px 0; }
+.b-prose .hub-calendar .day { min-height: 72px; padding: 6px; border-radius: var(--r-ctrl); background: #fff; border: 1px solid rgba(30,19,48,.08); font-weight: 700; font-size: .875rem; color: var(--nuit); display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.b-prose .hub-calendar .day.outside { opacity: .4; }
+.b-prose .hub-calendar .event { display: block; font-size: .75rem; font-weight: 700; line-height: 1.2; padding: 3px 5px; border-radius: 4px; background: var(--braise); color: #fff !important; text-decoration: none; }
+.b-prose .hub-calendar-loading { grid-column: 1 / -1; }
+@media (max-width: 599px) { .b-prose .hub-calendar .day { min-height: 52px; padding: 4px; font-size: .75rem; } .b-prose .hub-calendar .event { font-size: 0; height: 6px; padding: 0; } }
+.b-prose .hub-calendar a.event, .b-prose .hub-calendar .event a { color: #fff !important; font-weight: 700; }
