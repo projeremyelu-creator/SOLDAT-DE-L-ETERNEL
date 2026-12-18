@@ -17,7 +17,7 @@ const init = (page) => {
   window.document.dispatchEvent(new window.Event("DOMContentLoaded"));
   return dom;
 };
-
+import {estBraises} from "./helpers/braises.mjs";
 test("quatre pages autonomes avec URLs uniques, SEO et formulaire", () => {
   for(const page of pages) {
     const html = read(page + ".html");
@@ -27,7 +27,7 @@ test("quatre pages autonomes avec URLs uniques, SEO et formulaire", () => {
     assert.ok(d.querySelector('link[rel="manifest"]'));
     assert.equal(d.querySelector('link[rel="canonical"]')?.href, "https://mouvement-sde.org/" + ({prieres:"priere",temoignages:"temoignages","soldiers-voice":"soldiers-voice","missions-humanitaires":"missions-humanitaires"})[page]);
     assert.equal(d.querySelectorAll("form[data-sde-contact]").length, 1);
-    assert.ok(html.includes("/vitrine/initiatives.css"));
+    assert.ok(html.includes(estBraises(page)?"/vitrine/braises/braises.css":"/vitrine/initiatives.css"));
     assert.ok(html.includes("/vitrine/pwa-public.js"));
     assert.ok(d.querySelector("#contenu"));
     dom.window.close();
@@ -35,6 +35,12 @@ test("quatre pages autonomes avec URLs uniques, SEO et formulaire", () => {
 });
 test("navigation commune disponible sur les quatre pages",()=>{
  for(const page of pages){const dom=init(page),d=dom.window.document;
+ if(estBraises(page)){
+  for(const route of ['/','/portail'])assert.ok(d.querySelector('header.b-entete a[href="'+route+'"]'),page+' '+route);
+  assert.ok(d.querySelector('#b-tiroir a[href="/priere"]'),page+' : menu');
+  assert.ok(d.querySelector('#b-menu-bouton[aria-controls="b-tiroir"]'));
+  dom.window.close();continue;
+ }
  for(const route of ['/','/portail','/priere'])assert.ok(d.querySelector('.site-header a[href="'+route+'"]'));
  const btn=d.querySelector('.site-burger');btn.click();assert.equal(btn.getAttribute('aria-expanded'),'true');dom.window.close();}
 });

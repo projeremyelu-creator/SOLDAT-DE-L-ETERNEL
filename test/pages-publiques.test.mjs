@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,statSync,readdirSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-import {CSS_BRAISES,documentDe,estBraises,sansModules} from './helpers/braises.mjs';
+import {CSS_BRAISES,documentDe,estBraises,sansModules,PAGES_BRAISES,PAGES_INTERNES} from './helpers/braises.mjs';
 const lire=f=>readFileSync(f,'utf8');
 const page=n=>lire(`public/vitrine/${n}.html`);
 const PAGES={mouvement:'spi',programmes:'mis',soutenir:'cmd',temoignages:'spi',rejoindre:'cmd'};
@@ -14,7 +14,7 @@ test('Pages publiques : structure conservée — anciennes pages sur la charte 2
     assert.ok(!feuilles.some(f=>f.includes(ancien)),n+' : ancien habillage '+ancien);
   if(estBraises(n)){
    assert.deepEqual(sansModules(feuilles.filter(f=>f.startsWith('/vitrine/'))).map(f=>f.split('?')[0]),['/vitrine/braises/braises.css'],n+' : une seule feuille de thème');
-   assert.match(h,/<body class="b-page">/,n);
+   assert.match(h,/<body class="b-page[" ]/,n);
    assert.ok(h.includes('data-surface="nuit"')&&h.includes('data-surface="cendre"'),n+' : surfaces contrastées');
    continue;
   }
@@ -164,11 +164,11 @@ test('Réseaux sociaux : TikTok, Facebook et WhatsApp officiels dans tous les pi
  const TT='https://www.tiktok.com/@mouvement.sde',FB='https://www.facebook.com/share/1GkJmWSyqj/',WA='https://whatsapp.com/channel/0029Vb7BYdL3WHTVwJ0bwC0G',GRP='https://chat.whatsapp.com/EoI9QvyDSqHGTfJzpa1rJT',DM='https://wa.me/2250778689573';
  const lien=l=>`href="${l}" target="_blank" rel="noopener noreferrer"`;
  const pages=readdirSync('public/vitrine').filter(f=>f.endsWith('.html')).filter(f=>lire('public/vitrine/'+f).includes('class="site-footer'));
- assert.ok(pages.length>=15,'pieds de page historiques détectés');
+ assert.ok(pages.length>=5,'pieds de page historiques détectés (pages pas encore refaites)');
  const hub=readdirSync('public/vitrine').filter(f=>f.endsWith('.html')&&lire('public/vitrine/'+f).includes('class="hub-footer"'));
  for(const f of hub){const h=lire('public/vitrine/'+f),pied=h.slice(h.indexOf('class="hub-footer"'),h.indexOf('</footer>',h.indexOf('class="hub-footer"')));assert.ok(pied.includes(TT)&&pied.includes(FB)&&pied.includes(WA),f+' : réseaux dans le pied de page hub')}
  const braises=readdirSync('public/vitrine').filter(f=>f.endsWith('.html')&&lire('public/vitrine/'+f).includes('class="b-pied"'));
- assert.equal(braises.length,7,'les sept pages refaites ont le nouveau pied de page');
+ assert.equal(braises.length,PAGES_BRAISES.length+PAGES_INTERNES.length,'toutes les pages refaites ont le nouveau pied de page');
  for(const f of [...pages,...braises]){
   const h=lire('public/vitrine/'+f),pied=h.slice(h.indexOf('<footer'),h.indexOf('</footer>'));
   for(const [l,nom] of [[TT,'TikTok'],[FB,'Facebook'],[WA,'Chaîne WhatsApp']])assert.ok(pied.includes(lien(l)),f+' : '+nom);

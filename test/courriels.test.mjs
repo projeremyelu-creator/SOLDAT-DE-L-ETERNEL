@@ -162,7 +162,7 @@ test('Courriels : câblage du worker, page d’inscription, tâche planifiée',(
  const w=readFileSync('src/worker.js','utf8'),n=readFileSync('public/vitrine/newsletter.html','utf8'),c=readFileSync('src/courriel.js','utf8');
  assert.match(w,/lancerCourriels\(env\)/);assert.match(w,/"\/courriels": "\/vitrine\/courriels\.html"/);
  assert.ok(n.includes('/api/newsletter')===false&&n.includes('sde-newsletter.js'),'le script porte l’appel, pas de script en ligne');
- assert.match(n,/name="consentement"[^>]*required/);assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(n));
+ assert.match(n,/name="consentement"[^>]*required/);assert.ok(!/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>/.test(n),'aucun script exécutable en ligne (les données structurées JSON-LD ne s’exécutent pas)');
  assert.ok(!/RESEND_API_KEY\s*=\s*['"]re_/.test(c),'aucune clé en dur');
  assert.ok(readFileSync('public/vitrine/courriels.html','utf8').includes('noindex'));
 });

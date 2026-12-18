@@ -11,7 +11,7 @@ const publicJS=read("public/vitrine/sde-public-media.js");
 const id="a".repeat(20);
 const media=(title,visibilite,categorie,genre="image")=>({id,titre:title,description:"Texte public",nom:"media.jpg",genre,taille:100,visibilite,categorie});
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
-import {estBraises,JS_BRAISES} from "./helpers/braises.mjs";
+import {estBraises,JS_BRAISES,PAGES_INTERNES} from "./helpers/braises.mjs";
 test("Le studio fichiers est protégé côté Cloudflare : session et rôle admin nécessaires",()=>{
  const start=worker.indexOf('if (p === "/administration/medias" || p === "/administration/mediatheque")');
  const end=worker.indexOf('if (["/mon-espace"',start);
@@ -53,6 +53,13 @@ test("Les routes et rubriques publiques existent sur les mêmes domaines",()=>{
  };
  for(const [name,label] of Object.entries(paths)){
   const html=read("public/vitrine/"+name);
+  if(PAGES_INTERNES.includes(name)){
+   // Page interne refaite : le module des médias publiés est conservé tel quel.
+   assert.match(html,/sde-public-media\.js/,name);
+   assert.match(html,/sde-public-media\.css/,name);
+   assert.ok(publicJS.includes('"'+label+'"'),label);
+   continue;
+  }
   if(estBraises(name.replace(".html",""))){
    // Page refaite : les publications de la rubrique sont lues directement depuis /api/medias par braises.js.
    assert.match(html,new RegExp('data-b-publications="'+label+'"'),name);

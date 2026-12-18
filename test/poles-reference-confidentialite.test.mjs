@@ -21,14 +21,14 @@ test("Les cinq pôles partagent les identifiants de l'adhésion sans perdre leur
   const d=dom.window.document;
   const form=d.querySelector("form[data-pole-engager]");
   assert.ok(form,slug);
-  assert.match(d.querySelector(".sde-intro .sde-kicker").textContent,new RegExp(sigle+"$"));
+  assert.match(d.querySelector(".b-heros .b-heros-meta").textContent,new RegExp(sigle+"$"));
   assert.equal(form.dataset.slug,slug);
   assert.equal(form.dataset.poleReference,reference);
   assert.ok(form.dataset.pole && form.dataset.pole!=="" && d.querySelector("h1"));
   assert.ok([...select.options].some(o=>o.value===reference),slug+" : valeur commune introuvable");
   assert.ok(form.querySelector('a[href="/confidentialite"]'),slug+" : lien de confidentialité absent");
-  assert.ok(d.querySelector('.site-footer a[href="/confidentialite"]'),slug+" : pied de page");
-  assert.equal(d.querySelector('.site-footer a[href="/contact#confidentialite"]'),null);
+  assert.ok(d.querySelector('.b-pied a[href="/confidentialite"]'),slug+" : pied de page");
+  assert.equal(d.querySelector('.b-pied a[href="/contact#confidentialite"]'),null);
   dom.window.close();
  }
 });

@@ -32,7 +32,7 @@ test('Lisibilité : le pied de page reste contrasté sur toutes les pages',()=>{
  assert.match(braises,/\.b-pied a \{ color: var\(--cendre\) !important; \}/);
  assert.match(braises,/\.b-pied h2 \{[^}]*color: var\(--or-clair\)/);
  for(const n of ['portail.html','mouvement.html'])assert.ok(documentDe(n).querySelector('footer.b-pied'),n);
- assert.match(missions,/class="site-footer/);
+ assert.match(missions,/<footer class="b-pied"/,'Projets : pied de page braises contrasté');
 });
 test('Missions : montants et message de trésorerie lisibles sur le fond vert',()=>{
  const doc=dom(missions).window.document;

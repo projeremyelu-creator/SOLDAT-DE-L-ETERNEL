@@ -69,7 +69,8 @@ test("MPA: les sections éditoriales existantes sont reprises sans altérer leur
     // Les pages refaites en décembre 2026 portent un texte réécrit : leurs sections sont vérifiées par leur propre contrat.
     if(estBraises(name)){
       const t=documentDe(name+".html");
-      const attendues={mouvement:["identite","histoire","presence","leaders","poles"],programmes:["agenda","tpa-2026","infire"],rejoindre:["rejoindre","suivi"]}[name];
+      // Pages internes : contenu d'origine repris tel quel, mêmes identifiants de section.
+      const attendues={mouvement:["identite","histoire","presence","leaders","poles"],programmes:["agenda","tpa-2026","infire"],rejoindre:["rejoindre","suivi"]}[name]||ids;
       for(const id of attendues)assert.ok(t.getElementById(id),name+"/"+id);
       continue;
     }

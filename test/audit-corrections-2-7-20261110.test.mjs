@@ -30,7 +30,7 @@ test("3. Médiathèque : zone réservée et pied de page stable pendant le charg
  assert.ok(content.classList.contains("sde-public-media-loading"));
  assert.equal(content.getAttribute("aria-busy"),"true");
  assert.ok(content.querySelector(".sde-public-media-loading-text"));
- assert.ok(doc.querySelector("footer.sde-shell-footer .sde-shell-footer-grid"));
+ assert.ok(doc.querySelector("footer.b-pied .b-pied-grille"),"pied de page statique, présent avant le chargement");
  assert.ok(mediaCSS.includes("min-height:1100px"));
  assert.ok(mediaCSS.includes("aspect-ratio:4/3"));
  assert.ok(mediaJS.includes("sdePublicMediaRunning"));

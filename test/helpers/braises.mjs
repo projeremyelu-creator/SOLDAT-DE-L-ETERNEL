@@ -7,8 +7,13 @@ const require = createRequire(import.meta.url);
 const jsdom = () => require('jsdom');
 
 export const PAGES_BRAISES = ['portail.html', 'mouvement.html', 'programmes.html', 'rejoindre.html', 'contact.html', 'soutenir.html', 'soldiers-tv.html'];
+// Pages internes habillées par scripts/braises_interne.py (contenu et formulaires d'origine conservés).
+export const PAGES_INTERNES = ['pole-reveil.html', 'pole-social.html', 'pole-logistique.html', 'pole-medias.html', 'pole-formation.html', 'prieres.html', 'aleph-12.html',
+  'ressources.html', 'projets.html', 'missions-humanitaires.html', 'temoignages.html', 'mediatheque-publique.html', 'plus.html',
+  'gouvernance.html', 'transparence.html', 'confidentialite.html', 'rechercher.html',
+  'boutique.html', 'calendrier.html', 'communaute.html', 'reseau.html', 'newsletter.html', 'soldiers-voice.html', 'soldiers-award.html'];
 export const ROUTES_BRAISES = {'/': 'portail.html', '/mouvement': 'mouvement.html', '/programmes': 'programmes.html', '/rejoindre': 'rejoindre.html', '/contact': 'contact.html', '/soutenir': 'soutenir.html', '/soldiers-tv': 'soldiers-tv.html'};
-export const estBraises = (nom) => PAGES_BRAISES.includes(String(nom).replace(/^.*\//, '').replace(/(\.html)?$/, '.html'));
+export const estBraises = (nom) => [...PAGES_BRAISES, ...PAGES_INTERNES].includes(String(nom).replace(/^.*\//, '').replace(/(\.html)?$/, '.html'));
 export const lire = (nom) => readFileSync('public/vitrine/' + nom, 'utf8');
 export const documentDe = (nom) => new (jsdom().JSDOM)(lire(nom)).window.document;
 export const CSS_BRAISES = () => readFileSync('public/vitrine/braises/braises.css', 'utf8');
@@ -42,5 +47,5 @@ export async function pageBraises(nom, {evenements = [rassemblement()], groupe =
 
 // Modules fonctionnels existants réutilisés tels quels par les pages refaites (vidéos transmises, globe de présence).
 // Ce ne sont pas des thèmes : ils stylent uniquement leurs propres composants.
-export const MODULES_CSS = ['/vitrine/sde-media-archives.css', '/vitrine/globe-sde.css'];
+export const MODULES_CSS = ['/vitrine/sde-media-archives.css', '/vitrine/globe-sde.css', '/vitrine/sde-public-media.css', '/vitrine/sde-cartes-reelles.css'];
 export const sansModules = liste => liste.filter(f => !MODULES_CSS.includes(f.split('?')[0]));
