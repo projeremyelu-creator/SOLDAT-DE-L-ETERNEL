@@ -1,12 +1,16 @@
 /* Outils communs aux tests des pages « Le champ de braises » (refonte de décembre 2026). */
 import {readFileSync} from 'node:fs';
-import {JSDOM} from 'jsdom';
+import {createRequire} from 'node:module';
+
+// jsdom est chargé à la demande : certains contrôles (refonte-sde-hybride) tournent sans dépendances installées.
+const require = createRequire(import.meta.url);
+const jsdom = () => require('jsdom');
 
 export const PAGES_BRAISES = ['portail.html', 'mouvement.html', 'programmes.html', 'rejoindre.html', 'contact.html', 'soutenir.html', 'soldiers-tv.html'];
 export const ROUTES_BRAISES = {'/': 'portail.html', '/mouvement': 'mouvement.html', '/programmes': 'programmes.html', '/rejoindre': 'rejoindre.html', '/contact': 'contact.html', '/soutenir': 'soutenir.html', '/soldiers-tv': 'soldiers-tv.html'};
 export const estBraises = (nom) => PAGES_BRAISES.includes(String(nom).replace(/^.*\//, '').replace(/(\.html)?$/, '.html'));
 export const lire = (nom) => readFileSync('public/vitrine/' + nom, 'utf8');
-export const documentDe = (nom) => new JSDOM(lire(nom)).window.document;
+export const documentDe = (nom) => new (jsdom().JSDOM)(lire(nom)).window.document;
 export const CSS_BRAISES = () => readFileSync('public/vitrine/braises/braises.css', 'utf8');
 export const JS_BRAISES = () => readFileSync('public/vitrine/braises/braises.js', 'utf8');
 
@@ -18,7 +22,7 @@ export const rassemblement = (extra = {}) => ({id: 'tpa-2099', titre: 'Traversé
    evenements : contenu de braises/evenements.json ; api : réponse de /api/public ;
    panne : toutes les requêtes échouent ; envois : reçoit les POST. */
 export async function pageBraises(nom, {evenements = [rassemblement()], groupe = 'https://chat.whatsapp.com/test', api = [], panne = false, reponse = {ok: true, reference: 'SDE-1042'}, url} = {}) {
-  const dom = new JSDOM(lire(nom), {url: url || 'https://mouvement-sde.org/' + nom.replace(/\.html$/, '').replace(/^portail$/, ''), runScripts: 'outside-only', pretendToBeVisual: true});
+  const dom = new (jsdom().JSDOM)(lire(nom), {url: url || 'https://mouvement-sde.org/' + nom.replace(/\.html$/, '').replace(/^portail$/, ''), runScripts: 'outside-only', pretendToBeVisual: true});
   const w = dom.window, envois = [];
   w.matchMedia = () => ({matches: true, addEventListener() {}});
   w.fetch = async (u, opts = {}) => {
