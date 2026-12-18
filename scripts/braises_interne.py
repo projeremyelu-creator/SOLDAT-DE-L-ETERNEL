@@ -32,10 +32,32 @@ PAGES = {
     "pole-formation.html": "/pole-formation",
     "prieres.html": "/priere",
     "aleph-12.html": "/aleph-12",
+    "ressources.html": "/enseignements",
+    "projets.html": "/missions",
+    "missions-humanitaires.html": "/missions-humanitaires",
+    "temoignages.html": "/temoignages",
+    "mediatheque-publique.html": "/mediatheque",
+    "plus.html": "/rubriques",
+    "gouvernance.html": "/gouvernance",
+    "transparence.html": "/transparence",
+    "confidentialite.html": "/confidentialite",
+    "rechercher.html": "/rechercher",
 }
 
 # Mises à jour de contenu appliquées après conversion (faits confirmés par le mouvement).
 RETOUCHES = {
+    "plus.html": [
+        # La recherche de rubriques vivait dans l'ancien menu : elle est posée sur la page elle-même.
+        ('<div class="sde-shell-directory-grid">',
+         '<div class="b-champ b-filtre-rubriques"><label for="filtre-rubriques">Chercher une rubrique</label>'
+         '<input type="search" id="filtre-rubriques" placeholder="Prière, Academy, dons…" autocomplete="off" data-b-filtre="#rubriques-grille">'
+         '<p class="b-aide" role="status" aria-live="polite" data-b-filtre-statut></p></div>'
+         '<div class="sde-shell-directory-grid" id="rubriques-grille">'),
+    ],
+    "projets.html": [
+        # L'ancien lien menait vers une ancre disparue ; la contribution se fait sur la page Soutenir.
+        ('href="/vitrine/rejoindre#contact"', 'href="/soutenir"'),
+    ],
     "aleph-12.html": [
         # Aleph 12 s'appelle désormais Alpha 12 ; l'ancien logo violet et or n'est plus utilisé.
         ('<img class="b-heros-logo" src="/vitrine/photos/aleph-12-logo.webp" alt="" width="144" height="144">\n   ', ""),
@@ -47,8 +69,10 @@ RETOUCHES = {
 
 # Scripts fonctionnels conservés tels quels (envoi des formulaires, médias publiés).
 SCRIPTS_FONCTIONNELS = ["pole-page.js", "initiatives.js", "sde-academy-inscription.js",
-                        "sde-media-archives.js", "sde-public-media.js"]
-CSS_FONCTIONNELS = ["sde-media-archives.css", "sde-public-media.css"]
+                        "sde-media-archives.js", "sde-public-media.js", "subpage.js", "ressources-public.js",
+                        "discovery.js", "sde-temoignages.js", "sde-cartes-reelles.js", "sde-hub.js",
+                        "sde-public-directory.js"]
+CSS_FONCTIONNELS = ["sde-media-archives.css", "sde-public-media.css", "sde-cartes-reelles.css"]
 
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u2700-\u27BF\u2190-\u21FF\u2660-\u2667]+")
 SUFFIXE = " | Soldats de l'Éternel (SDE)"
@@ -106,14 +130,67 @@ def surface(section):
     classes = section.get("class") or []
     if "sde-initiative-lead" in classes:
         return "nuit"
-    if "sde-initiative-next" in classes:
+    if "sde-initiative-next" in classes or "sde-further" in classes:
         return "violet"
     if "sde-initiative-soft" in classes and not section.find("form"):
         return "nuit"
     return "cendre"
 
 
+def heros_hub(soup, main):
+    """Pages « hub » : fil d'Ariane en texte libre ou nav.hub-breadcrumb, puis .hub-hero."""
+    hero = main.find(class_="hub-hero")
+    liens = []
+    nav = main.find(class_="hub-breadcrumb")
+    zone = nav if nav else main
+    for el in list(zone.children):
+        if el is hero:
+            break
+        if getattr(el, "name", None) == "a":
+            liens.append(f'<li><a href="{el.get("href")}">{el.get_text(strip=True)}</a></li>')
+    titre = sans_emoji(hero.find("h1").get_text(" ", strip=True))
+    accueil = '<li><a href="/">Accueil</a></li>'
+    fil = ('<nav class="b-ariane" aria-label="Fil d\'Ariane"><ol>' + ("".join(liens) or accueil)
+           + f'<li><span aria-current="page">{titre}</span></li></ol></nav>')
+    kicker = hero.find(class_="hub-kicker")
+    meta = f'<p class="b-meta b-heros-meta">{kicker.get_text(" ", strip=True).capitalize()}</p>\n   ' if kicker else ""
+    lead = hero.find(class_="hub-lead")
+    autres = "".join(f'<p class="b-heros-note">{p.decode_contents()}</p>' for p in hero.find_all("p") if p is not lead)
+    return f"""<section class="b-heros b-heros--page" data-surface="nuit" aria-labelledby="titre-page">
+ <div class="b-heros-fond"></div><div class="b-braises-fixe"></div><canvas class="b-braises" aria-hidden="true"></canvas>
+ <div class="b-conteneur">
+  {fil}
+  <div class="b-heros-contenu">
+   {meta}<h1 class="b-h1" id="titre-page">{titre}</h1>
+   <p class="b-heros-phrase">{lead.decode_contents() if lead else ""}</p>{autres}
+  </div>
+ </div>
+</section>"""
+
+
+def habiller_hub(soup, main):
+    hero = main.find(class_="hub-hero")
+    contenu = []
+    apres = False
+    for el in list(main.children):
+        if el is hero:
+            apres = True
+            continue
+        if not apres or isinstance(el, NavigableString):
+            continue
+        contenu.append(el)
+    for el in contenu:
+        for h2 in el.find_all("h2") if hasattr(el, "find_all") else []:
+            h2["class"] = (h2.get("class") or []) + ["b-h3-section"]
+        for a in el.select(".hub-btn") if hasattr(el, "select") else []:
+            a["class"] = (a.get("class") or []) + ["b-btn", "b-btn--principal"]
+    corps = "".join(str(e) for e in contenu)
+    return heros_hub(soup, main) + f'\n<section class="b-section b-prose" data-surface="cendre"><div class="b-conteneur hub-main">{corps}</div></section>'
+
+
 def habiller(soup, main):
+    if "hub-main" in (main.get("class") or []):
+        return habiller_hub(soup, main)
     morceaux = []
     for el in list(main.children):
         if isinstance(el, NavigableString):
@@ -143,8 +220,12 @@ def habiller(soup, main):
                 el.append(inner)
             for h2 in el.find_all("h2"):
                 h2["class"] = (h2.get("class") or []) + ["b-h2"]
-            for k in el.select("p.sde-kicker"):
+            for k in el.select("p.sde-kicker, .tete-section .surtitre"):
                 k.decompose()
+            for c in el.select(".chapo"):
+                c["class"] = (c.get("class") or []) + ["b-chapeau"]
+            for a in el.select("a.bouton, .sde-projet-cta, .sde-lead-actions a"):
+                a["class"] = (a.get("class") or []) + ["b-btn", "b-btn--principal"]
             for span in el.select(".sde-initiative-card > span:first-child"):
                 if not sans_emoji(span.get_text()):
                     span.decompose()

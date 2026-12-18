@@ -15,7 +15,7 @@ test('Identité SDE : les pages historiques portent la direction 2+3, les pages 
   if(estBraises(page)){
    const links=[...doc.querySelectorAll('head link[rel=stylesheet]')].map(el=>el.getAttribute('href')).filter(x=>x.startsWith('/vitrine/'));
    assert.deepEqual(sansModules(links).map(x=>x.split('?')[0])[0],'/vitrine/braises/braises.css',page);
-   assert.ok(sansModules(links).every(x=>/braises\.css|sde-public-media\.css/.test(x)),page+' : aucune feuille de thème historique');
+   assert.ok(sansModules(links).every(x=>/braises\.css/.test(x)),page+' : aucune feuille de thème historique');
    assert.ok(doc.body.classList.contains('b-page'),page);
    assert.ok(!source.includes('SDE DIGITAL — MILITAIRE PREMIUM'),page);
    continue;

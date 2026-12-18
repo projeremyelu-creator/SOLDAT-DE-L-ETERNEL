@@ -11,7 +11,7 @@ function render(name,path){
  dom.window.document.dispatchEvent(new dom.window.Event("DOMContentLoaded"));
  return {dom,doc:dom.window.document,win:dom.window};
 }
-test("Navigation commune : même en-tête, menu, pied de page et barre mobile sur les pages refaites ; ancienne coque sur Rubriques",()=>{
+test("Navigation commune : même en-tête, menu, pied de page et barre mobile sur les pages refaites ; ancienne coque ailleurs",()=>{
  for(const nom of [...PAGES_BRAISES,...PAGES_INTERNES]){
   const d=documentDe(nom);
   assert.equal(d.querySelectorAll(".b-entete").length,1,nom);
@@ -23,10 +23,10 @@ test("Navigation commune : même en-tête, menu, pied de page et barre mobile su
   assert.equal(d.querySelectorAll(".b-barre-bas a").length,4,nom);
   assert.equal(d.querySelectorAll(".b-pied-grille>div,.b-pied-grille>form").length,4,nom);
  }
- const c=render("plus","/rubriques");
+ const c=render("academy","/academy");
  try{
-  assert.equal(c.doc.querySelectorAll(".sde-shell-header").length,1);
-  assert.equal(c.doc.querySelectorAll(".sde-shell-drawer-group").length,5,"cinq catégories dans le tiroir Plus");
+  assert.equal(c.doc.querySelectorAll(".sde-shell-header").length,1,"les pages pas encore refaites gardent l'ancienne coque");
+  assert.equal(c.doc.querySelectorAll(".sde-shell-drawer-group").length,5,"cinq catégories dans le tiroir");
  }finally{c.dom.window.close();}
 });
 test("Le menu s'ouvre, garde le focus, se ferme par Échap et rend le focus au bouton",async()=>{
@@ -112,8 +112,8 @@ test("Barre mobile et menu en en-tête : mêmes destinations, menu accessible au
  }finally{p.fermer();}
 });
 test("Le pied de page commun est posé même si une page n'en possède pas",()=>{
- const html=read("public/vitrine/plus.html").replace(/<footer\b[\s\S]*?<\/footer>/i,"");
- const dom=new JSDOM(html,{url:"https://mouvement-sde.org/rubriques",runScripts:"outside-only",pretendToBeVisual:true});
+ const html=read("public/vitrine/academy.html").replace(/<footer\b[\s\S]*?<\/footer>/i,"");
+ const dom=new JSDOM(html,{url:"https://mouvement-sde.org/academy",runScripts:"outside-only",pretendToBeVisual:true});
  try{
   dom.window.eval(read("public/vitrine/sde-shell-public.js"));
   dom.window.document.dispatchEvent(new dom.window.Event("DOMContentLoaded"));

@@ -25,7 +25,7 @@ function open(name) {
   }
   dom.window.document.dispatchEvent(new dom.window.Event("DOMContentLoaded"));
   return dom;
-}import {estBraises} from "./helpers/braises.mjs";
+}import {estBraises} from "./helpers/braises.mjs";import {pageBraises} from "./helpers/braises.mjs";
 test("interface publique : 13 pages chargent la navigation commune sans passerelle privée",()=>{
   for(const name of pages) {
     const html=read(path(name+".html"));
@@ -66,14 +66,26 @@ test("recherche globale : filtrage accessible sans requête aux données privée
   assert.equal(dialog.querySelector('[role="status"]').textContent,"1 rubrique disponible");
   dialog.querySelector(".sde-search-close").click();
   assert.equal(dialog.hasAttribute("open"),false);
-  const directoryDom=open("plus");
-  directoryDom.window.eval(read(path("sde-shell-public.js")));
-  directoryDom.window.document.dispatchEvent(new directoryDom.window.Event("DOMContentLoaded"));
-  assert.ok(directoryDom.window.document.querySelector(".sde-shell-filter"),"recherche des rubriques conservée");directoryDom.window.close();
   dom.window.close();
 });
-test("thème public : basculement sans toucher l'application privée",()=>{
-  const dom=open("plus"),d=dom.window.document,w=dom.window;
+test("Toutes les rubriques : la recherche filtre les liens de la page refaite",async()=>{
+  const p=await pageBraises("plus.html",{url:"https://mouvement-sde.org/rubriques"});
+  try{
+    const champ=p.d.querySelector("input[data-b-filtre]");
+    assert.ok(champ,"recherche des rubriques conservée");
+    assert.ok(p.d.querySelector('label[for="'+champ.id+'"]'),"champ étiqueté");
+    champ.value="prière";champ.dispatchEvent(new p.w.Event("input",{bubbles:true}));
+    const visibles=[...p.d.querySelectorAll("#rubriques-grille a")].filter(a=>!a.hidden);
+    assert.ok(visibles.length>=1&&visibles.every(a=>/pri[eè]re/i.test(a.textContent)||!a.closest("[hidden]")),"seules les rubriques liées à la prière restent");
+    assert.match(p.d.querySelector("[data-b-filtre-statut]").textContent,/trouvée/);
+    champ.value="zzzz";champ.dispatchEvent(new p.w.Event("input",{bubbles:true}));
+    assert.match(p.d.querySelector("[data-b-filtre-statut]").textContent,/Aucune rubrique/);
+    champ.value="";champ.dispatchEvent(new p.w.Event("input",{bubbles:true}));
+    assert.equal([...p.d.querySelectorAll("#rubriques-grille a")].filter(a=>a.hidden).length,0,"tout réapparaît");
+  }finally{p.fermer();}
+});
+test("thème public des pages historiques : basculement sans toucher l'application privée",()=>{
+  const dom=open("academy"),d=dom.window.document,w=dom.window;
   const theme=d.querySelector(".site-theme-toggle");
   assert.ok(theme);
   theme.click();

@@ -8,7 +8,7 @@ const css=read("public/vitrine/sde-accueil-officiel-2027.css");
 const tpa=JSON.parse(read("public/vitrine/evenement-phare.json"));
 const missions=read("public/vitrine/missions-humanitaires.html");
 const page=()=>new JSDOM(html,{url:"https://mouvement-sde.org/"}).window.document;
-import {documentDe,CSS_BRAISES,sansModules} from "./helpers/braises.mjs";
+import {documentDe,CSS_BRAISES,sansModules,estBraises} from "./helpers/braises.mjs";
 test("L'accueil refait remplace les anciens panneaux sans doublon",()=>{
  const d=page();
  assert.ok(d.body.classList.contains("b-page"));
@@ -42,7 +42,7 @@ test("Refonte 2+3 : les pages autonomes et le dernier calque d'accueil reçoiven
  const script=read("public/vitrine/sde-shell-public.js");
  assert.ok(read("public/vitrine/soutenir.html").includes("braises/braises.css"),"Soutenir suit la refonte");
  for(const page of ["gouvernance","calendrier","reseau","transparence"])
-  assert.ok(read("public/vitrine/"+page+".html").includes("sde-shell-public.css"),page);
+  assert.ok(read("public/vitrine/"+page+".html").includes(estBraises(page)?"braises/braises.css":"sde-shell-public.css"),page);
  assert.ok(shell.includes("body:has(.sde-hub-head)"));
  assert.ok(script.includes("sde-2plus3-fonts"));
  assert.match(finalLayer,/--sde-citadel-navy: #071226/);

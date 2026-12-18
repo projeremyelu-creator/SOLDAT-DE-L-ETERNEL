@@ -511,3 +511,26 @@
     });
   });
 })();
+
+/* Filtre de liens (page Toutes les rubriques) : masque les liens et les groupes sans correspondance. */
+(function () {
+  "use strict";
+  var normaliser = function (t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
+  Array.prototype.forEach.call(document.querySelectorAll("input[data-b-filtre]"), function (champ) {
+    var cible = document.querySelector(champ.getAttribute("data-b-filtre"));
+    var statut = champ.parentNode.querySelector("[data-b-filtre-statut]");
+    if (!cible) return;
+    champ.addEventListener("input", function () {
+      var q = normaliser(champ.value.trim()), total = 0;
+      Array.prototype.forEach.call(cible.children, function (groupe) {
+        var visibles = 0;
+        Array.prototype.forEach.call(groupe.querySelectorAll("a[href]"), function (a) {
+          var ok = !q || normaliser(a.textContent).indexOf(q) >= 0 || normaliser(groupe.textContent.split("\n")[0]).indexOf(q) >= 0;
+          a.hidden = !ok; if (ok) visibles++;
+        });
+        groupe.hidden = visibles === 0; total += visibles;
+      });
+      if (statut) statut.textContent = q ? (total ? total + (total > 1 ? " rubriques trouvées" : " rubrique trouvée") : "Aucune rubrique trouvée. Essayez un autre mot.") : "";
+    });
+  });
+})();
