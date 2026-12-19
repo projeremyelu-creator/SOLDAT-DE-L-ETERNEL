@@ -169,12 +169,12 @@ function verifierReponse(origine,controle,reponse,corps) {
   }
   if(controle.type==='page-moderne'){
     if(!type.includes('text/html'))erreur('Nouvelle rubrique publique non HTML');
-    if(!corps.includes('/vitrine/sde-shell-public.css'))erreur('En-tête et pied de page partagés non chargés');
+    if(!corps.includes('/vitrine/sde-shell-public.css')&&!pageBraises(corps))erreur('En-tête et pied de page partagés non chargés');
     return;
   }
   if(controle.type==='page-publique'){
     if(!type.includes('text/html'))erreur('Page publique non HTML');
-    if(!/\/vitrine\/(?:sde-sitewide-2026|sde-hub)\.css/.test(corps))erreur('Thème SDE absent sur la page');
+    if(!/\/vitrine\/(?:sde-sitewide-2026|sde-hub)\.css/.test(corps)&&!pageBraises(corps))erreur('Thème SDE absent sur la page');
   }
   if(controle.type==='styles-site'){
     if(!type.includes('text/css'))erreur('Thème SDE global non servi');
@@ -189,6 +189,14 @@ function verifierReponse(origine,controle,reponse,corps) {
     if(!type.includes('text/css'))erreur('Feuille de style absente');
     if(!corps.includes('sde-direct-menu-toggle'))erreur('Navigation mobile compacte absente');
   }
+}
+
+/* Pages refaites « Le champ de braises » (#408) : leur thème, leur en-tête et
+   leur pied de page viennent de /vitrine/braises/braises.css et braises.js. */
+export function pageBraises(corps){
+ return /<html[^>]*\sdata-sde-braises="1"/.test(corps)&&
+  /\/vitrine\/braises\/braises\.css/.test(corps)&&
+  /\/vitrine\/braises\/braises\.js/.test(corps);
 }
 
 export async function recetteProduction({fetcher=fetch,domaines=DOMAINES,controles=CONTROLES,essais=3,timeoutMs=12000,attente=ms=>new Promise(r=>setTimeout(r,ms)),rapport=()=>{},revisionServeur=false}={}) {
