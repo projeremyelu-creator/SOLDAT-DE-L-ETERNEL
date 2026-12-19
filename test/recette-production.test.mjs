@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {DOMAINES,CONTROLES,recetteProduction} from '../scripts/recette-production.mjs';
+import {readFileSync} from 'node:fs';
+import {DOMAINES,CONTROLES,recetteProduction,pageBraises} from '../scripts/recette-production.mjs';
 
 const html=(text,extra={})=>new Response('<!doctype html><title>SDE</title>'+text,{status:200,headers:{'content-type':'text/html; charset=UTF-8',...extra}});
 function simulateur({pagePriveExposee=false,lienExterne=false,styleObsolete=false,sessionExposee=false,erreurDomaine=false,marqueObsolete=false,stylePilotageObsolete=false,siteObsolete=false,academyExposee=false,academyCatalogueObsolete=false,academyRetourPerdu=false,academyScriptObsolete=false,loginBandeauObsolete=false}={}){
@@ -172,4 +173,20 @@ test('Recette production : le bandeau TPA et les menus publics restent exclus du
   domaines:[DOMAINES[0]],controles:controls,essais:1});
  assert.equal(old.ok,false);
  assert.match(old.resultats[0].erreur,/navigation publique|bandeau/i);
+});
+
+test('Recette production : les pages refaites « champ de braises » sont reconnues, une page nue reste refusée',async()=>{
+ const reelles={'/mouvement':'mouvement','/programmes':'programmes','/contact':'contact','/soutenir':'soutenir','/soldiers-tv':'soldiers-tv'};
+ for(const name of Object.values(reelles))assert.ok(pageBraises(readFileSync(new URL('../public/vitrine/'+name+'.html',import.meta.url),'utf8')),name);
+ const controles=CONTROLES.filter(c=>reelles[c.path]);
+ assert.equal(controles.length,5);
+ const servir=(nue)=>async url=>{
+  const name=reelles[new URL(url).pathname];
+  const corps=nue?'<!doctype html><html lang="fr"><main>Page</main></html>':readFileSync(new URL('../public/vitrine/'+name+'.html',import.meta.url),'utf8');
+  return new Response(corps,{status:200,headers:{'content-type':'text/html; charset=UTF-8'}});
+ };
+ const ok=await recetteProduction({fetcher:servir(false),domaines:[DOMAINES[0]],controles,essais:1});
+ assert.equal(ok.ok,true);
+ const ko=await recetteProduction({fetcher:servir(true),domaines:[DOMAINES[0]],controles,essais:1});
+ assert.equal(ko.reussis,0);
 });
