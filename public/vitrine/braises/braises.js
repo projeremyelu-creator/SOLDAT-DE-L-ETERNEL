@@ -134,11 +134,82 @@
 
   /* ---------- Révélation au défilement ---------- */
   (function () {
+    /* Les grilles statiques sans révélation propre (pôles, projets, ressources) en reçoivent une. */
+    $$("main .b-grille, main .b-fiche").forEach(function (g) {
+      if (g.closest("[data-b-publications]") || g.closest(".b-revele") || g.querySelector(".b-revele")) return;
+      g.classList.add("b-revele");
+    });
+    var CASCADES = ["b-grille", "b-mosaique", "b-preuves", "b-chronologie", "b-pays", "b-portes"];
     var cibles = $$(".b-revele");
     if (!cibles.length) return;
-    if (!("IntersectionObserver" in window) || reduit) { cibles.forEach(function (c) { c.classList.add("b-vu"); }); return; }
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("b-vu"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
+    cibles.forEach(function (c) {
+      /* Grille révélée en bloc : ses éléments arrivent l'un après l'autre. */
+      if (CASCADES.some(function (k) { return c.classList.contains(k); })) {
+        c.classList.add("b-cascade");
+        Array.prototype.forEach.call(c.children, function (x, i) { x.style.setProperty("--b-i", Math.min(i, 8)); });
+      }
+      /* Éléments révélés côte à côte (cartes, portes, leaders) : léger décalage entre voisins. */
+      var voisins = c.parentElement ? Array.prototype.filter.call(c.parentElement.children, function (x) { return x.classList.contains("b-revele"); }) : [];
+      if (voisins.length > 1 && !c.style.getPropertyValue("--b-i")) c.style.setProperty("--b-i", Math.min(voisins.indexOf(c), 5));
+      $$(".b-verbes li", c).forEach(function (li, i) { li.style.setProperty("--b-v", i); });
+    });
+    function vu(c) {
+      c.classList.add("b-vu");
+      /* Fin de l'apparition : les survols redeviennent immédiats. */
+      setTimeout(function () { c.classList.add("b-fini"); }, reduit ? 0 : 2200);
+    }
+    if (!("IntersectionObserver" in window) || reduit) { cibles.forEach(vu); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { vu(e.target); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
     cibles.forEach(function (c) { io.observe(c); });
+  })();
+
+  /* ---------- Chiffres animés ---------- */
+  /* Le chiffre réel est écrit dans la page : sans script, il s'affiche tel quel.
+     Les lecteurs d'écran lisent toujours la valeur finale, jamais les valeurs intermédiaires. */
+  (function compteurs() {
+    var cibles = $$(".b-preuve > b, [data-b-compteur]");
+    if (!cibles.length) return;
+    function espaces(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); }
+    var items = [];
+    cibles.forEach(function (b) {
+      var texte = b.textContent.trim(), m = /^(\D*?)(\d[\d\s\u202f]*)(\D*)$/.exec(texte);
+      if (!m) return;
+      var fin = Number(m[2].replace(/\D/g, ""));
+      if (!fin) return;
+      var visible = el("span", { class: "b-compteur", "aria-hidden": "true" }, texte);
+      b.textContent = ""; b.append(visible, el("span", { class: "b-sr" }, texte));
+      items.push({ b: b, span: visible, avant: m[1], apres: m[3], fin: fin, texte: texte });
+    });
+    if (!items.length) return;
+    function jouer(x) {
+      if (x.joue) return; x.joue = true;
+      if (reduit || pauseActive()) return;
+      /* Largeur réservée : le chiffre qui défile ne déplace pas la mise en page. */
+      x.span.style.minWidth = x.span.getBoundingClientRect().width + "px";
+      var duree = 1600 + Math.min(900, x.fin * 2), t0 = 0;
+      function pas(t) {
+        if (!t0) t0 = t;
+        var p = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - p, 4);
+        x.span.textContent = x.avant + espaces(Math.round(x.fin * e)) + x.apres;
+        if (p < 1 && !pauseActive()) requestAnimationFrame(pas);
+        else { x.span.textContent = x.texte; x.span.classList.add("b-compteur-fini"); }
+      }
+      x.span.textContent = x.avant + "0" + x.apres;
+      requestAnimationFrame(pas);
+    }
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) return; items.forEach(function (x) { if (x.b === e.target) jouer(x); }); io.unobserve(e.target); });
+    }, { threshold: 0.6 });
+    items.forEach(function (x) { io.observe(x.b); });
+  })();
+
+  /* ---------- En-tête au défilement ---------- */
+  (function () {
+    var actif = false, attente = false;
+    function maj() { attente = false; var a = (window.scrollY || root.scrollTop) > 12; if (a !== actif) { actif = a; root.classList.toggle("b-defile", a); } }
+    window.addEventListener("scroll", function () { if (!attente) { attente = true; requestAnimationFrame(maj); } }, { passive: true });
+    maj();
   })();
 
   /* ---------- Dates ---------- */
@@ -189,7 +260,13 @@
         return false;
       }
       var j = Math.floor(reste / 86400000), h = Math.floor(reste / 3600000) % 24, m = Math.floor(reste / 60000) % 60;
-      cases.jours.textContent = j; cases.heures.textContent = h; cases.minutes.textContent = m;
+      [["jours", j], ["heures", h], ["minutes", m]].forEach(function (c) {
+        var b = cases[c[0]], v = String(c[1]);
+        if (b.textContent === v) return;
+        b.textContent = v;
+        /* Chaque chiffre qui change tombe doucement à sa place. */
+        b.classList.remove("b-tic"); void b.offsetWidth; b.classList.add("b-tic");
+      });
       cible.setAttribute("aria-label", "Commence dans " + j + " jours, " + h + " heures et " + m + " minutes");
       return true;
     }

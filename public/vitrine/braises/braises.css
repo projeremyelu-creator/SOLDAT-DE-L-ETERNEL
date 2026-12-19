@@ -528,3 +528,185 @@ body.b-tiroir-actif { overflow: hidden; }
 #tpa-affiche { display: block; border-radius: var(--r-carte); overflow: hidden; }
 #tpa-affiche img { display: block; width: 100%; height: auto; }
 .b-heros--page .b-heros-logo { width: 96px; height: 96px; padding: 12px; border-radius: 50%; background: #fffdf8; box-shadow: 0 0 0 3px rgba(212,175,55,.55); object-fit: contain; margin-bottom: var(--s3); }
+
+/* ==========================================================================
+   Motion design « sobre et majestueux » (décembre 2026)
+   1. Entrée cinématique des héros   2. Apparitions au défilement
+   3. Chiffres animés                4. Survols et transitions de page
+   Règles : tout mouvement vit sous prefers-reduced-motion: no-preference ;
+   le bouton « Mettre les animations en pause » arrête tout ; les entrées sont
+   en CSS pur et se terminent toujours visibles, même si le script échoue ;
+   aucun texte n'est jamais masqué en attendant le défilement.
+   ========================================================================== */
+:root { --ease-majeste: cubic-bezier(.16, 1, .3, 1); }
+
+@keyframes b-monte { from { opacity: .01; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes b-embrase {
+  0%   { opacity: .01; transform: scale(.78); filter: drop-shadow(0 0 0 rgba(224,122,63,0)); }
+  55%  { opacity: 1; filter: drop-shadow(0 0 26px rgba(224,122,63,.6)); }
+  100% { opacity: 1; transform: none; filter: drop-shadow(0 0 10px rgba(212,175,55,.3)); }
+}
+@keyframes b-veille { 0%, 100% { filter: drop-shadow(0 0 10px rgba(212,175,55,.3)); } 50% { filter: drop-shadow(0 0 20px rgba(224,122,63,.5)); } }
+@keyframes b-aube { from { opacity: 0; transform: translateY(6%); } to { opacity: 1; transform: none; } }
+@keyframes b-respire { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes b-reflet { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+@keyframes b-trait-vertical { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes b-fondu { from { opacity: 0; } to { opacity: 1; } }
+@keyframes b-glisse { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes b-dialogue-entree { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes b-eclat { 0% { text-shadow: 0 0 0 rgba(212,175,55,0); } 40% { text-shadow: 0 0 22px rgba(232,204,106,.75); } 100% { text-shadow: 0 0 0 rgba(212,175,55,0); } }
+@keyframes b-tic { 0% { transform: translateY(-35%); opacity: .2; } 100% { transform: none; opacity: 1; } }
+@keyframes b-progression { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes b-parallaxe { to { transform: translateY(14vh); opacity: .35; } }
+@keyframes b-recul { to { transform: scale(1.08); } }
+@keyframes b-vt-sortie { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes b-vt-entree { from { opacity: 0; transform: translateY(14px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---------- 1. Entrée cinématique des héros ---------- */
+  .b-heros-fond::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 45% at 50% 100%, rgba(224,122,63,.32) 0%, rgba(224,122,63,0) 70%),
+                radial-gradient(35% 25% at 50% 100%, rgba(242,178,92,.22) 0%, rgba(242,178,92,0) 75%);
+    animation: b-aube 2.4s var(--ease-majeste) both, b-respire 7s ease-in-out 2.4s infinite;
+  }
+  .b-heros-contenu > * { animation: b-monte 1.1s var(--ease-majeste) both; }
+  .b-heros-contenu > :nth-child(1) { animation-delay: .1s; }
+  .b-heros-contenu > :nth-child(2) { animation-delay: .25s; }
+  .b-heros-contenu > :nth-child(3) { animation-delay: .4s; }
+  .b-heros-contenu > :nth-child(4) { animation-delay: .58s; }
+  .b-heros-contenu > :nth-child(5) { animation-delay: .74s; }
+  .b-heros-contenu > :nth-child(n+6) { animation-delay: .9s; }
+  .b-heros-contenu > .b-heros-logo { animation: b-embrase 1.6s var(--ease-majeste) .05s both, b-veille 5s ease-in-out 1.7s infinite; }
+  .b-ariane { animation: b-fondu .8s ease-out both; }
+  /* Le verset s'écrit sous un trait de braise qui se dresse. */
+  .b-heros-verset { border-left-color: transparent; position: relative; }
+  .b-heros-verset::before { content: ""; position: absolute; left: -2px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--or), var(--braise)); transform-origin: 50% 0; animation: b-trait-vertical 1.2s var(--ease-majeste) 1.2s both; }
+  /* Un reflet d'or traverse une seule fois les mots en italique du titre. */
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .b-heros .b-h1 em {
+      background: linear-gradient(100deg, var(--or) 0%, var(--or) 42%, #fff4cf 50%, var(--or) 58%, var(--or) 100%);
+      background-size: 260% 100%; background-position: 120% 0;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: var(--or);
+      animation: b-reflet 2.2s ease-in-out 1.3s both;
+      padding-right: .06em;
+    }
+  }
+
+  /* Défilement : le héros s'éloigne doucement (navigateurs compatibles uniquement). */
+  @supports (animation-timeline: view()) {
+    .b-heros:not(.b-heros--page) .b-heros-contenu { animation: b-parallaxe linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    .b-heros-fond { animation: b-recul linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  }
+
+  /* ---------- 2. Apparitions au défilement ---------- */
+  /* Mouvement seulement : le texte reste lisible à chaque instant. */
+  .b-js .b-revele { transform: translateY(32px); transition: transform 1.1s var(--ease-majeste); transition-delay: calc(var(--b-i, 0) * 110ms); }
+  .b-js .b-revele.b-vu { transform: none; }
+  /* Grilles : les éléments arrivent l'un après l'autre. */
+  .b-js .b-revele.b-cascade { transform: none; }
+  .b-js .b-revele.b-cascade > * { transform: translateY(28px); transition: transform 1s var(--ease-majeste), box-shadow .4s var(--ease), border-color .4s var(--ease); transition-delay: calc(var(--b-i, 0) * 95ms), 0s, 0s; }
+  .b-js .b-revele.b-cascade.b-vu > * { transform: none; }
+  /* Photographies : dévoilement par le bas et léger recul de l'image. */
+  .b-js .b-revele .b-carte-image { clip-path: inset(0 0 16% 0); transition: clip-path 1.3s var(--ease-majeste) calc(var(--b-i, 0) * 110ms + 150ms), transform 1s var(--ease-majeste); }
+  .b-js .b-revele.b-vu .b-carte-image { clip-path: inset(0 0 0 0); }
+  .b-js .b-revele.b-mosaique > figure { clip-path: inset(0 0 14% 0 round var(--r-carte)); transition: clip-path 1.3s var(--ease-majeste) calc(var(--b-i, 0) * 95ms + 120ms), transform 1s var(--ease-majeste) calc(var(--b-i, 0) * 95ms); }
+  .b-js .b-revele.b-mosaique.b-vu > figure { clip-path: inset(0 0 0 0 round var(--r-carte)); }
+  /* Une fois l'apparition terminée (classe b-fini), les survols répondent sans délai. */
+  .b-js .b-revele.b-fini, .b-js .b-revele.b-cascade.b-fini > * { transition: transform .5s var(--ease-majeste), box-shadow .5s var(--ease), border-color .4s var(--ease); transition-delay: 0s; }
+  .b-js .b-revele.b-fini .b-carte-image, .b-js .b-revele.b-mosaique.b-fini > figure img { transition: transform 1s var(--ease-majeste); }
+  .b-js .b-revele.b-mosaique > figure img { transform: scale(1.08); transition: transform 1.6s var(--ease-majeste) calc(var(--b-i, 0) * 95ms); }
+  .b-js .b-revele.b-mosaique.b-vu > figure img { transform: none; }
+  /* Chronologies : un trait d'or parcourt chaque étape. */
+  .b-js .b-chronologie.b-revele > li { background: linear-gradient(90deg, var(--or), var(--flamme)) 0 -2px / 0% 2px no-repeat; transition: transform 1s var(--ease-majeste) calc(var(--b-i, 0) * 95ms), background-size 1.2s var(--ease-majeste) calc(var(--b-i, 0) * 160ms + 200ms); }
+  .b-js .b-chronologie.b-revele.b-vu > li { background-size: 100% 2px; }
+  /* Les six verbes de la vision s'allument un à un. */
+  .b-js .b-revele .b-verbes li::before { transition: color .6s var(--ease), text-shadow .9s var(--ease); transition-delay: calc(var(--b-v, 0) * 140ms + 300ms); }
+  .b-js .b-revele:not(.b-vu) .b-verbes li::before { color: var(--trait); }
+  /* Contenus chargés plus tard (agenda, médiathèque) : entrée douce, toujours terminée visible. */
+  .b-agenda > li, [data-b-publications] .b-grille > * { animation: b-monte .8s var(--ease-majeste) both; }
+  .b-agenda > li:nth-child(2), [data-b-publications] .b-grille > :nth-child(2) { animation-delay: .08s; }
+  .b-agenda > li:nth-child(3), [data-b-publications] .b-grille > :nth-child(3) { animation-delay: .16s; }
+  .b-agenda > li:nth-child(n+4), [data-b-publications] .b-grille > :nth-child(n+4) { animation-delay: .24s; }
+  .b-bandeau:not([hidden]) .b-conteneur > * { animation: b-monte .9s var(--ease-majeste) both; }
+  .b-bandeau:not([hidden]) .b-conteneur > :nth-child(2) { animation-delay: .1s; }
+  .b-bandeau:not([hidden]) .b-conteneur > :nth-child(3) { animation-delay: .2s; }
+  .b-bandeau:not([hidden]) .b-conteneur > :nth-child(4) { animation-delay: .3s; }
+  .b-bandeau-etiquette::before { animation: b-respire 2.4s ease-in-out infinite; }
+
+  /* ---------- 3. Chiffres animés ---------- */
+  .b-compteur { font-variant-numeric: tabular-nums; display: inline-block; }
+  .b-compteur-fini { animation: b-eclat 1.2s ease-out both; }
+  .b-decompte b.b-tic { animation: b-tic .5s var(--ease-majeste) both; }
+
+  /* ---------- 4. Survols, en-tête, tiroir, dialogue ---------- */
+  .b-entete { transition: background-color .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease); }
+  html.b-defile .b-entete { background: rgba(22, 13, 37, .97); box-shadow: 0 10px 30px rgba(10, 6, 18, .35); border-bottom-color: rgba(212, 175, 55, .3); }
+  @supports (animation-timeline: scroll()) {
+    .b-entete::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, var(--braise), var(--flamme) 45%, var(--or)); transform-origin: 0 50%; transform: scaleX(0); animation: b-progression linear both; animation-timeline: scroll(root); pointer-events: none; }
+  }
+  .b-tiroir[data-ouvert="1"] .b-tiroir-fond { animation: b-fondu .35s ease-out both; }
+  .b-tiroir[data-ouvert="1"] .b-tiroir-panneau { animation: b-glisse .5s var(--ease-majeste) both; }
+  .b-tiroir[data-ouvert="1"] nav > a { animation: b-monte .6s var(--ease-majeste) both; }
+  .b-tiroir[data-ouvert="1"] nav > a:nth-child(2) { animation-delay: .04s; } .b-tiroir[data-ouvert="1"] nav > a:nth-child(3) { animation-delay: .08s; }
+  .b-tiroir[data-ouvert="1"] nav > a:nth-child(4) { animation-delay: .12s; } .b-tiroir[data-ouvert="1"] nav > a:nth-child(5) { animation-delay: .16s; }
+  .b-tiroir[data-ouvert="1"] nav > a:nth-child(n+6) { animation-delay: .2s; }
+  .b-dialogue[open] { animation: b-dialogue-entree .5s var(--ease-majeste) both; }
+  .b-dialogue[open]::backdrop { animation: b-fondu .4s ease-out both; }
+  .b-faq details[open] > div { animation: b-monte .5s var(--ease-majeste) both; }
+  .b-confirmation:not([hidden]) { animation: b-dialogue-entree .6s var(--ease-majeste) both; }
+  .b-wa-flottant { animation: b-monte .8s var(--ease-majeste) 1.6s both; }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* Navigation : un trait d'or naît du centre. */
+    .b-nav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; background: var(--or); border-radius: 2px; transform: scaleX(0); transition: transform .35s var(--ease-majeste); }
+    .b-nav a:hover::after, .b-nav a[aria-current="page"]::after { transform: scaleX(1); }
+    /* Bouton principal : un reflet d'or le traverse. */
+    .b-btn { position: relative; overflow: hidden; isolation: isolate; }
+    .b-btn--principal::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); transform: translateX(-120%); transition: transform .8s var(--ease-majeste); pointer-events: none; }
+    .b-btn--principal:hover::before { transform: translateX(120%); }
+    .b-btn:hover { transform: translateY(-1px); }
+    .b-btn--principal:hover { box-shadow: 0 10px 26px rgba(212,175,55,.28); }
+    [data-surface="cendre"] .b-btn--principal:hover { box-shadow: 0 10px 26px rgba(78,56,120,.3); }
+    .b-btn:active { transform: translateY(1px); }
+    /* Cartes : elles s'élèvent, leur bord prend l'or, l'image respire. */
+    .b-carte, .b-porte, .b-rdv, .b-pays li, .b-preuve, .b-orga-carte, .b-liste-lecture button { transition: transform .5s var(--ease-majeste), box-shadow .5s var(--ease), border-color .4s var(--ease); }
+    .b-carte:hover, .b-porte:hover, .b-rdv:hover, .b-pays li:hover, .b-preuve:hover, .b-orga-carte:hover, .b-liste-lecture button:hover { transform: translateY(-4px); border-color: rgba(212,175,55,.6); box-shadow: 0 18px 40px rgba(10,6,18,.32); }
+    [data-surface="cendre"] :is(.b-carte, .b-porte, .b-rdv, .b-pays li, .b-preuve):hover { border-color: rgba(107,79,160,.45); box-shadow: 0 18px 40px rgba(30,19,48,.14); }
+    .b-carte .b-carte-image { transition: transform 1s var(--ease-majeste); }
+    .b-carte:hover .b-carte-image { transform: scale(1.045); }
+    .b-pole { transition: border-color .4s var(--ease), transform .5s var(--ease-majeste), box-shadow .5s var(--ease); }
+    .b-pole:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(10,6,18,.25); }
+    .b-pole img { transition: transform .6s var(--ease-majeste), filter .6s var(--ease); }
+    .b-pole:hover img { transform: translateY(-3px) scale(1.07); filter: drop-shadow(0 6px 14px rgba(212,175,55,.45)); }
+    .b-mosaique figure img { transition: transform 1.2s var(--ease-majeste); }
+    .b-mosaique figure:hover img { transform: scale(1.05); }
+    .b-mosaique figcaption { transition: transform .5s var(--ease-majeste); }
+    .b-mosaique figure:hover figcaption { transform: translateY(-4px); }
+    .b-leader img { transition: box-shadow .6s var(--ease), transform .6s var(--ease-majeste); }
+    .b-leader:hover img { transform: scale(1.03); box-shadow: 0 0 0 4px rgba(212,175,55,.22), 0 0 30px rgba(224,122,63,.35); }
+    .b-lien-fleche::after { transition: transform .35s var(--ease-majeste); }
+    .b-lien-fleche:hover::after { transform: translateX(6px); }
+    .b-wa-flottant { transition: transform .4s var(--ease-majeste), background-color .2s var(--ease), box-shadow .4s var(--ease); }
+    .b-wa-flottant:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(0,0,0,.4); }
+  }
+
+  /* Transition entre les pages (navigateurs compatibles) : un fondu qui monte ; l'en-tête ne bouge pas. */
+  @view-transition { navigation: auto; }
+  .b-entete { view-transition-name: b-entete; }
+  .b-barre-bas { view-transition-name: b-barre-bas; }
+  ::view-transition-old(root) { animation: b-vt-sortie .28s ease-in both; }
+  ::view-transition-new(root) { animation: b-vt-entree .5s var(--ease-majeste) .05s both; }
+}
+
+/* Pause demandée par le visiteur : tout s'arrête et s'affiche à sa place finale. */
+html.b-mouvement-pause *, html.b-mouvement-pause *::before, html.b-mouvement-pause *::after,
+html.b-mouvement-pause ::view-transition-old(root), html.b-mouvement-pause ::view-transition-new(root) { animation: none !important; }
+html.b-mouvement-pause .b-revele, html.b-mouvement-pause .b-revele > *, html.b-mouvement-pause .b-revele :is(.b-carte-image, figure, img) { transform: none !important; clip-path: none !important; transition: none !important; }
+html.b-mouvement-pause .b-chronologie > li { background-size: 100% 2px !important; }
+html.b-mouvement-pause .b-btn[data-chargement="1"]::after { animation: b-tourne .8s linear infinite !important; }
+html.b-mouvement-pause .b-heros .b-h1 em { -webkit-text-fill-color: currentColor; background: none; }
+html.b-mouvement-pause .b-heros-verset { border-left-color: var(--braise); }
+html.b-mouvement-pause .b-heros-verset::before { display: none; }
+@media print { .b-revele, .b-revele * { transform: none !important; clip-path: none !important; } .b-entete::after, .b-heros-fond::after { display: none !important; } }
