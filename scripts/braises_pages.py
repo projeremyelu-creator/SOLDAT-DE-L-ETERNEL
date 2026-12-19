@@ -15,7 +15,7 @@ import re
 RACINE = Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "public" / "vitrine"
 SITE = "https://mouvement-sde.org"
-V = "braises-1"
+V = "braises-2"
 EMAIL = "infosoldat@gmail.com"
 TEL_AFFICHE = "+225 07 78 68 95 73"
 TEL_LIEN = "+2250778689573"
@@ -229,7 +229,22 @@ DIALOGUE = f"""<dialog class="b-dialogue" id="b-dialogue-participer" aria-labell
 """
 
 
-def bandeau():
+def bandeau(reserve=False):
+    """Bandeau du prochain rassemblement.
+
+    reserve=True (Programmes) : le bandeau occupe sa place dès le chargement, avec un
+    contenu d'attente de même gabarit, pour que l'agenda placé dessous ne saute pas
+    quand les dates arrivent. Sur l'accueil, il reste masqué sous le héros plein écran.
+    """
+    if reserve:
+        return """<section class="b-bandeau" data-b-bandeau data-b-bandeau-reserve aria-labelledby="bandeau-titre">
+ <div class="b-conteneur">
+  <span class="b-bandeau-etiquette">Prochain rassemblement</span>
+  <div><h2 id="bandeau-titre" data-b-bandeau-titre>Chargement du prochain rassemblement…</h2><p data-b-bandeau-quand>Heures d'Abidjan (GMT)</p></div>
+  <div class="b-decompte" data-b-decompte role="timer"><div><b>–</b><span>jours</span></div><div><b>–</b><span>heures</span></div><div><b>–</b><span>minutes</span></div></div>
+  <a class="b-btn b-btn--principal" href="/programmes#agenda" data-b-participer>Je participe</a>
+ </div>
+</section>"""
     return """<section class="b-bandeau" data-b-bandeau aria-labelledby="bandeau-titre" hidden>
  <div class="b-conteneur">
   <span class="b-bandeau-etiquette">Prochain rassemblement</span>
@@ -579,7 +594,7 @@ PROGRAMMES = {
     "corps": heros_page("Programmes et agenda", "Des rendez-vous pour rallumer le feu.",
                         "Tous les rassemblements sont gratuits et ouverts à tous. Inscrivez-vous en une minute et recevez les rappels sur WhatsApp.",
                         [("/", "Accueil"), ("/programmes", "Programmes")]) + f"""
-{bandeau()}
+{bandeau(reserve=True)}
 <section class="b-section" id="agenda" data-surface="cendre" aria-labelledby="titre-agenda">
  <div class="b-conteneur">
   <div class="b-entete-section"><span class="b-surtitre">Agenda</span><h2 class="b-h2" id="titre-agenda">Les prochains rassemblements</h2><p class="b-chapeau">Heures d'Abidjan (GMT). Les rassemblements passés disparaissent automatiquement.</p></div>

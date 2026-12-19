@@ -5,7 +5,8 @@ import {chromium} from 'playwright';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 
-const domain='https://mouvement-sde.org';
+// SDE_AUDIT_DOMAIN permet de rejouer l'audit sur une copie locale (lecture seule).
+const domain=process.env.SDE_AUDIT_DOMAIN||'https://mouvement-sde.org';
 const mobileViewports=[360,390];
 const out='audit-mobile-sde';
 mkdirSync(out,{recursive:true});
@@ -70,7 +71,8 @@ const cases=[
  {path:'/boutique',name:'boutique-390',width:390,height:844},
  {path:'/confidentialite',name:'confidentialite-390',width:390,height:844},
  {path:'/soldiers-award',name:'soldiers-award-390',width:390,height:844},
- {path:'/pole-formation',name:'pole-formation-390',width:390,height:844}
+ {path:'/pole-formation',name:'pole-formation-390',width:390,height:844},
+ {path:'/rejoindre',name:'rejoindre-390',width:390,height:844}
 ];
 const poleReferences={
  'pole-reveil-390':'Réveil, évangélisation & missions',
@@ -122,9 +124,40 @@ try{
   try{
    const response=await page.goto(domain+c.path,{waitUntil:'domcontentloaded',timeout:60000});
    await page.waitForTimeout(1700);
+   // Refonte « Le champ de braises » (déc. 2026) : ces pages ont leur propre en-tête,
+   // menu et pied de page. Les contrôles de l'ancienne coque ne s'y appliquent plus.
+   const braises=await page.evaluate(()=>document.documentElement.dataset.sdeBraises==='1');
    // Vérification matérielle de la refonte : présence du nouveau DOM ET de la
    // feuille CSS réellement chargée sur le domaine (pas seulement dans GitHub).
-   if(['/', '/academy', '/connexion'].includes(c.path)){
+   if(braises){
+    const refonte=await page.evaluate(()=>{
+     const shown=el=>{if(!el)return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();
+      return s.display!=='none'&&s.visibility!=='hidden'&&r.width>1&&r.height>1;};
+     const titres=[...document.querySelectorAll('h1')];
+     return {
+      css:[...document.styleSheets].some(s=>(s.href||'').includes('/vitrine/braises/braises.css')),
+      entete:shown(document.querySelector('header.b-entete')),
+      h1:titres.length,
+      h1Visible:titres.length===1&&shown(titres[0])&&titres[0].textContent.trim().length>3,
+      contenu:!!document.getElementById('contenu'),
+      pied:!!document.querySelector('footer.b-pied'),
+      nav:[...document.querySelectorAll('header.b-entete .b-nav a')].map(a=>a.getAttribute('href')),
+      navVisible:shown(document.querySelector('header.b-entete .b-nav')),
+      menu:shown(document.querySelector('#b-menu-bouton')),
+      barre:document.querySelectorAll('.b-barre-bas a').length,
+      barreVisible:shown(document.querySelector('.b-barre-bas'))
+     };
+    });
+    report.notes.push({page:c.name,refonte});
+    console.log('REFONTE_BRAISES '+c.name+' '+JSON.stringify(refonte));
+    const navAttendue=['/mouvement','/programmes','/rejoindre','/soldiers-tv','/contact'];
+    if(!refonte.css||!refonte.entete||!refonte.h1Visible||!refonte.contenu||!refonte.pied||
+       JSON.stringify(refonte.nav)!==JSON.stringify(navAttendue)||
+       (c.width>=900&&!refonte.navVisible)||
+       (c.width<900&&(!refonte.menu||!refonte.barreVisible||refonte.barre!==4)))
+     issue(c.name,'La refonte publique ne se voit pas correctement (feuille, en-tête, titre, navigation) : '+JSON.stringify(refonte),true);
+   }
+   if(!braises&&['/', '/academy', '/connexion'].includes(c.path)){
     const visible=await page.evaluate(()=>{
      const css=[...document.styleSheets].some(s=>(s.href||'').includes('sde-citadelle-celeste-2027.css'));
      const marker=document.querySelector('[data-sde-visible-revision="citadelle-2027-v2"]');
@@ -146,7 +179,38 @@ try{
    }
    // Recette visuelle : vérifier les COULEURS CALCULÉES, et non seulement
    // la présence des classes ou la réussite du déploiement.
-   if(['/academy','/connexion','/'].includes(c.path)){
+   if(braises&&c.width<900){
+    // Menu du téléphone et de la tablette : il s'ouvre, mène à l'espace membre et se ferme au clavier.
+    try{
+     const bouton=page.locator('#b-menu-bouton'),tiroir=page.locator('#b-tiroir');
+     const rb=await bouton.boundingBox();
+     if(!(await bouton.isVisible())||!rb||rb.width<44||rb.height<44)
+      issue(c.name,'bouton Menu absent ou trop petit pour le toucher',true);
+     else{
+      await bouton.click({timeout:4000});
+      if((await bouton.getAttribute('aria-expanded'))!=='true'||!(await tiroir.isVisible()))
+       issue(c.name,'le menu ne s’ouvre pas',true);
+      const espace=tiroir.locator('a[href="/portail"]').first();
+      const re=await espace.boundingBox();
+      if(!(await espace.isVisible())||!re||re.width<44||re.height<44)
+       issue(c.name,'accès à l’espace membre absent du menu ou trop petit',true);
+      if(c.name==='accueil-390'){
+       const liens=(await tiroir.locator('nav[aria-label="Menu principal"] a').allTextContents()).map(x=>x.trim());
+       const attendus=['Accueil','Le mouvement','Programmes','Rejoindre','Soldiers TV','Contact'];
+       if(liens.join('|')!==attendus.join('|'))
+        issue(c.name,'liens du menu mobile incohérents : '+liens.join(' | '),true);
+       if(await tiroir.locator('a[href="/rubriques"]').count()<1)
+        issue(c.name,'accès à toutes les rubriques absent du menu',true);
+       report.notes.push({test:'menu-mobile-refonte',liens});
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(150);
+      if((await bouton.getAttribute('aria-expanded'))!=='false'||await tiroir.isVisible())
+       issue(c.name,'Échap ne ferme pas le menu',true);
+     }
+    }catch(e){issue(c.name,'menu mobile inopérant : '+String(e.message||e).slice(0,200),true);}
+   }
+   if(['/academy','/connexion'].includes(c.path)||(c.path==='/'&&!braises)){
     const visualQA=await page.evaluate(()=>{
      const rgb=s=>{
       const m=String(s).match(/rgba?\(([^)]+)\)/);
@@ -224,7 +288,25 @@ try{
     if(!galleryQA.shell||!galleryQA.logo||galleryQA.legacyBottom||galleryQA.photos!==10)
      issue(c.name,'La galerie doit réutiliser le header et la barre mobile communs, avec ses dix photographies.',true);
    }
-   if(c.name==='soldiers-tv-390'){
+   if(braises&&c.path==='/soldiers-tv'){
+    try{
+     const choix=page.locator('.b-liste-lecture button[data-b-video]');
+     const n=await choix.count();
+     if(n<2)issue(c.name,'liste de lecture Soldiers TV absente',true);
+     else{
+      const petits=await choix.evaluateAll(els=>els.filter(el=>{const r=el.getBoundingClientRect();return r.width<44||r.height<44;}).length);
+      if(petits)issue(c.name,'boutons de la liste de lecture trop petits pour le toucher',true);
+      const titre=page.locator('#b-lecteur-titre');
+      const avant=await titre.innerText({timeout:5000});
+      await choix.nth(1).click({timeout:4000});
+      await page.waitForTimeout(200);
+      if((await titre.innerText({timeout:5000}))===avant||(await choix.nth(1).getAttribute('aria-pressed'))!=='true')
+       issue(c.name,'la liste de lecture ne change pas la vidéo affichée',true);
+      report.notes.push({test:'soldiers-tv-liste-lecture',videos:n});
+     }
+    }catch(e){issue(c.name,'liste de lecture Soldiers TV inopérante : '+String(e.message||e).slice(0,200),true);}
+   }
+   if(c.name==='soldiers-tv-390'&&!braises){
     const tabsQA=await page.evaluate(()=>{
      const nav=document.querySelector('nav.sdu-tv-subnav');
      const links=[...(nav?.querySelectorAll('a')||[])].map(el=>{
@@ -240,7 +322,7 @@ try{
      issue(c.name,'Les onglets Soldiers TV doivent défiler sans chevauchement ni libellé tronqué.',true);
    }
    if(c.path==='/'){
-    const images=await page.locator('.sde-pole-officiel-lien img, img.sde-event-poster, .ap-poster-media img').all();
+    const images=await page.locator('.sde-pole-officiel-lien img, a.b-pole img, img.sde-event-poster, .ap-poster-media img').all();
     for(const img of images){
      await img.evaluate(el=>{el.loading='eager';});
     }
@@ -253,6 +335,16 @@ try{
      const r=el.getBoundingClientRect();
      return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};
     };
+    // Fond réellement visible derrière un texte : premier fond opaque en remontant les parents.
+    const fondEffectif=el=>{
+     for(let n=el;n&&n.nodeType===1;n=n.parentElement){
+      const bg=getComputedStyle(n).backgroundColor;
+      const m=String(bg).match(/rgba?\(([^)]+)\)/);
+      if(m){const x=m[1].split(/[ ,/]+/).map(Number);if(x.length<4||!(x[3]<.5))return bg;}
+     }
+     return 'rgb(255, 255, 255)';
+    };
+    const braises=document.documentElement.dataset.sdeBraises==='1';
     const intersects=(a,b)=>!!(a&&b&&a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2);
     const brand=toRect(document.querySelector('.sde-shell-brand,.site-brand'));
     const portal=toRect(document.querySelector('.sde-shell-portal,.site-access-top'));
@@ -292,6 +384,9 @@ try{
        // Honeypots hors écran : pas de cible utilisable par un visiteur.
        if(el.closest('.hidden-bot,[aria-hidden="true"]')||s.display==='none'||s.visibility==='hidden'
           ||Number(s.opacity)===0||r.width<=0||r.height<=0||r.right<=0||r.left>=innerWidth)return false;
+       // Lien placé dans une phrase (exception « en ligne » de WCAG 2.5.8) : sa taille suit le texte.
+       if(el.tagName==='A'&&s.display==='inline'&&
+          (el.parentElement?.textContent||'').trim().length>(el.textContent||'').trim().length+12)return false;
        // La zone cliquable d'une case cochable inclut son label associé.
        if(el.matches('input[type="checkbox"],input[type="radio"]')&&el.labels?.length){
         if([...el.labels].some(label=>{const lr=label.getBoundingClientRect();return lr.width>=44&&lr.height>=44}))return false;
@@ -304,13 +399,15 @@ try{
      brandBurgerOverlap:intersects(brand,burger),
      quoteContrast:ratio(cssColor,cssBg),quoteTextColor:cssColor,quoteBgColor:cssBg,
      homepageTextContrast:(()=>{
-      const nodes=[...document.querySelectorAll('#ap-next-title,#ap-upcoming-title,.ap-mission strong,.ap-mission span,.ap-panel h3')];
+      const nodes=[...document.querySelectorAll(braises
+       ?'#vision .b-verbes b,#poles .b-pole b,#poles .b-pole span,#engagement .b-porte h3,#engagement .b-porte p'
+       :'#ap-next-title,#ap-upcoming-title,.ap-mission strong,.ap-mission span,.ap-panel h3')];
       return nodes.map(el=>{
        const parent=el.closest('.ap-next,.ap-upcoming,.ap-mission,.ap-panel');
        const style=getComputedStyle(el);
        const fill=style.webkitTextFillColor;
        const fg=fill&&fill.toLowerCase()!=='currentcolor'?fill:style.color;
-       const bg=parent?getComputedStyle(parent).backgroundColor:'';
+       const bg=braises?fondEffectif(el):(parent?getComputedStyle(parent).backgroundColor:'');
        return {label:el.textContent.trim().slice(0,65),ratio:ratio(fg,bg),fg,bg};
       });
      })(),
@@ -347,6 +444,15 @@ try{
       }:null;})(),
      heroIntroHeight:document.querySelector(".iv-intro")?Math.round(document.querySelector(".iv-intro").getBoundingClientRect().height):null,
      premiumHome:!!document.querySelector('.ap-hero'),
+     braises,
+     herosHeight:document.querySelector('.b-heros')?Math.round(document.querySelector('.b-heros').getBoundingClientRect().height):null,
+     polesBraises:document.querySelectorAll('a.b-pole').length,
+     polesBraisesCassees:[...document.querySelectorAll('a.b-pole')].filter(a=>{const i=a.querySelector('img');return !i||!i.complete||i.naturalWidth===0;}).length,
+     bandeauBraises:(()=>{
+      const zones=[...document.querySelectorAll('[data-b-bandeau]')],z=zones[0];
+      return {count:zones.length,visible:!!z&&!z.hidden&&getComputedStyle(z).display!=='none',
+       titre:(z?.querySelector('[data-b-bandeau-titre]')?.textContent||'').trim().slice(0,90)};
+     })(),
      premiumHeroHeight:document.querySelector('.ap-hero-inner')?Math.round(document.querySelector('.ap-hero-inner').getBoundingClientRect().height):null,
      heading:document.querySelector('h1')?.textContent?.trim().slice(0,95)||'',
      loadMs:Math.round(performance.getEntriesByType('navigation')[0]?.duration||0),
@@ -401,14 +507,26 @@ try{
       const x=luminance(a),y=luminance(b);
       return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
      };
+     const fondEffectif=el=>{
+      for(let n=el;n&&n.nodeType===1;n=n.parentElement){
+       const bg=getComputedStyle(n).backgroundColor;
+       const m=String(bg).match(/rgba?\(([^)]+)\)/);
+       if(m){const x=m[1].split(/[ ,/]+/).map(Number);if(x.length<4||!(x[3]<.5))return bg;}
+      }
+      return 'rgb(255, 255, 255)';
+     };
      const items=lis.map(el=>{
       const h=el.querySelector('h3'),p=el.querySelector('p');
       const hs=h?getComputedStyle(h):null,li=getComputedStyle(el);
       const rect=el.getBoundingClientRect();
       const bg=li.backgroundImage;
-      const stops=[...bg.matchAll(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/g)]
+      // Un dégradé de quelques pixels (filet décoratif) ne se trouve pas derrière le texte.
+      const taille=(li.backgroundSize||'auto').split(',')[0].trim().split(/\s+/);
+      const hauteurFond=taille[1]||taille[0];
+      const filet=/px$/.test(hauteurFond)&&parseFloat(hauteurFond)<10;
+      const stops=filet?[]:[...bg.matchAll(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/g)]
        .map(match=>match.slice(1,4).map(Number));
-      if(!stops.length){const plain=rgb(li.backgroundColor);if(plain)stops.push(plain);}
+      if(!stops.length){const plain=rgb(fondEffectif(el));if(plain)stops.push(plain);}
       const foregrounds=[h,p].filter(Boolean).map(node=>rgb(getComputedStyle(node).color));
       const all=foregrounds.flatMap(fg=>stops.map(stop=>ratio(fg,stop))).filter(x=>x!==null);
       return {
@@ -422,11 +540,15 @@ try{
     report.notes.push({page:c.name,doctrine});
     console.log('SIX_AXES_SDE '+c.name+' '+JSON.stringify(doctrine));
     const names=['Rassembler et Unir','Former','Réveiller','Restaurer','Équiper','Envoyer'];
-    const subtitles=['','Enraciner dans la Parole',"Ranimer la flamme de l'Esprit",
+    // Le premier axe peut porter le sous-titre de la refonte.
+    const premiers=['','Réunir les croyants autour de Jésus-Christ, au-delà des dénominations'];
+    const subtitles=['Enraciner dans la Parole',"Ranimer la flamme de l'Esprit",
      'Guérir, relever, rétablir','Armer pour le combat','Partir vers les nations'];
-    if(!doctrine.css||doctrine.title!=='Six axes pour former un soldat'||
+    const feuille=doctrine.css||braises;
+    if(!feuille||doctrine.title.replace(/\.$/,'')!=='Six axes pour former un soldat'||
        JSON.stringify(doctrine.items.map(x=>x.name))!==JSON.stringify(names)||
-       JSON.stringify(doctrine.items.map(x=>x.subtitle))!==JSON.stringify(subtitles)||
+       !premiers.includes(doctrine.items[0]?.subtitle??'-')||
+       JSON.stringify(doctrine.items.slice(1).map(x=>x.subtitle))!==JSON.stringify(subtitles)||
        doctrine.items.some(x=>x.contrastMin===null||x.contrastMin<4.5||x.visibility!=='visible'||Number(x.opacity)<.99||x.width<120)){
       issue(c.name,'Doctrine des six axes illisible, dans le désordre ou absente sur le vrai site : '+JSON.stringify(doctrine).slice(0,700),true);
     }
@@ -450,7 +572,12 @@ try{
       if(!node||!surface)return {name,missing:true};
       const style=getComputedStyle(node,pseudo||null),fill=style.webkitTextFillColor;
       const color=fill&&fill.toLowerCase()!=='currentcolor'?fill:style.color;
-      const bg=getComputedStyle(surface).backgroundColor;
+      let bg='rgb(255, 255, 255)';
+      for(let n=surface;n&&n.nodeType===1;n=n.parentElement){
+       const fond=getComputedStyle(n).backgroundColor,x=rgb(fond),m=String(fond).match(/rgba?\(([^)]+)\)/);
+       const alpha=m?m[1].split(/[ ,/]+/).map(Number)[3]:undefined;
+       if(x&&!(alpha<.5)){bg=fond;break;}
+      }
       return {name,color,bg,ratio:ratio(color,bg)};
      };
      const checks=[];
@@ -459,7 +586,18 @@ try{
       if(document.querySelector('main .sde-privacy-note a'))
        checks.push(check('lien-notice','main .sde-privacy-note a','main .sde-privacy-note'));
      }
-     if(location.pathname==='/soutenir'){
+     if(location.pathname==='/soutenir'&&document.documentElement.dataset.sdeBraises==='1'){
+      const form='form[data-b-soutien]';
+      checks.push(
+       check('libelle-mission',form+' label[for="s-projet"]',form),
+       check('legende-montant',form+' .b-montants legend',form),
+       check('choix-montant',form+' .b-montants .b-choix span',form+' .b-montants .b-choix span'),
+       check('libelle-whatsapp',form+' label[for="s-tel"]',form),
+       check('aide-whatsapp',form+' #s-tel-aide',form),
+       check('consentement',form+' .b-case .sde-privacy-note',form),
+       check('alerte-paiement','#formulaire .b-alerte','#formulaire .b-alerte')
+      );
+     }else if(location.pathname==='/soutenir'){
       const form='.hub-main #formulaire .hub-form';
       checks.push(
        check('libelle-montant',form+' label:has(input[name="montant"])',form),
@@ -470,7 +608,16 @@ try{
        check('indication-message',form+' textarea[name="message"]',form+' textarea[name="message"]','::placeholder')
       );
      }
-     if(location.pathname==='/contact'){
+     if(location.pathname==='/contact'&&document.documentElement.dataset.sdeBraises==='1'){
+      const form='form#contact';
+      checks.push(
+       check('libelle-demande',form+' label[for="c-objet"]',form),
+       check('libelle-nom',form+' label[for="c-nom"]',form),
+       check('libelle-whatsapp',form+' label[for="c-tel-form"]',form),
+       check('libelle-message',form+' label[for="c-msg"]',form),
+       check('lien-confidentialite-formulaire',form+' .sde-privacy-note a[href="/confidentialite"]',form)
+      );
+     }else if(location.pathname==='/contact'){
       const section='#confidentialite',card=section+' .confidentialite';
       checks.push(
        check('titre-confidentialite',section+' .tete-section h2',section),
@@ -572,7 +719,7 @@ try{
     }catch(e){issue(c.name,'parcours préinscription inopérant : '+String(e.message||e).slice(0,240),true)}
    }
    // Navigation mobile réelle : tiroir, cinq accordéons, recherche, fermeture clavier.
-   if(c.name==='accueil-390'){
+   if(c.name==='accueil-390'&&!braises){
     try{
      const open=page.locator('.sde-shell-open'),overlay=page.locator('#sde-shell-overlay');
      if(await open.count()!==1||!(await open.isVisible()))issue(c.name,'bouton du menu mobile SDE absent',true);
@@ -666,7 +813,27 @@ try{
     }catch(e){issue(c.name,'sélection membre/administrateur indisponible : '+String(e.message||e).slice(0,220),true);}
    }
    // Citadelle V4 : six liens horizontaux et cinq catégories dans le menu Plus.
-   if(c.name==='accueil-1024'){
+   if(c.name==='accueil-1024'&&braises){
+    try{
+     await page.setViewportSize({width:1280,height:900});
+     await page.waitForTimeout(200);
+     const header=page.locator('header.b-entete');
+     const labels=(await header.locator('.b-nav a').allTextContents()).map(x=>x.trim());
+     const attendus=['Le mouvement','Programmes','Rejoindre','Soldiers TV','Contact'];
+     if(labels.join('|')!==attendus.join('|'))
+      issue(c.name,'liens directs de l’en-tête incohérents : '+labels.join(' | '),true);
+     if(!(await header.locator('.b-nav a').first().isVisible()))
+      issue(c.name,'navigation de l’en-tête invisible à 1280px',true);
+     if(!(await header.locator('.b-lien-espace[href="/portail"]').isVisible()))
+      issue(c.name,'accès Mon espace absent de l’en-tête',true);
+     if(!(await header.locator('a[href="/soutenir"]').first().isVisible()))
+      issue(c.name,'bouton Soutenir absent de l’en-tête',true);
+     if(await page.locator('footer.b-pied a[href="/rechercher"]').count()<1)
+      issue(c.name,'accès à la recherche absent du pied de page',true);
+     report.notes.push({test:'navigation-refonte-bureau',liens:labels});
+    }catch(error){issue(c.name,'navigation de l’en-tête indisponible : '+String(error.message||error).slice(0,300),true);}
+   }
+   if(c.name==='accueil-1024'&&!braises){
     try{
      const header=page.locator('.sde-shell-header');
      const compact=header.locator('.sde-shell-rubriques');
@@ -724,7 +891,19 @@ try{
      issue(c.name,'formulaire public pôle incomplet, référence erronée ou emblème indisponible : '+JSON.stringify(f),true);
    }
    // Vérifications des pages de contribution, sans aucun paiement ni POST réel.
-   if(c.name==='soutenir-390'){
+   if(c.name==='soutenir-390'&&braises){
+    const alerte=await page.locator('#formulaire .b-alerte').first().innerText({timeout:5000}).catch(()=>'');
+    const form=page.locator('form[data-b-soutien]');
+    if(!alerte.includes('Paiement en ligne')||await form.count()!==1)
+     issue(c.name,'les modalités de contribution ou la demande de contact sont absentes',true);
+    if(await form.locator('#s-accord[type="checkbox"]').count()!==1
+       ||await form.locator('a[href="/confidentialite"]').count()<1)
+     issue(c.name,'consentement ou confidentialité absent du formulaire de soutien',true);
+    if(await page.locator('#missions .b-carte').count()!==3)
+     issue(c.name,'trois collectes distinctes non accessibles',true);
+    report.notes.push({test:'soutien-sans-paiement',note:alerte.slice(0,110)});
+   }
+   if(c.name==='soutenir-390'&&!braises){
     const note=await page.locator('.hub-note').first().innerText();
     const form=page.locator('form[data-sde-form]');
     if(!note.includes('Paiement en ligne en préparation')||await form.count()!==1)
@@ -767,10 +946,14 @@ try{
        const form=document.querySelector('#form-connexion');
        return {login:true,visible:!!form&&getComputedStyle(form).display!=='none'};
       }
-      const header=document.querySelector('.sde-shell-header');
-      const portal=header?.querySelector(innerWidth<=900?'.sde-shell-rubriques':'.sde-shell-search');
-      const accessible=!!document.querySelector('.sde-shell-footer a[href="/portail"]')&&
-       !!document.querySelector('.sde-shell-overlay .sde-shell-quick-portal[href="/portail"]');
+      const braises=document.documentElement.dataset.sdeBraises==='1';
+      const header=document.querySelector(braises?'header.b-entete':'.sde-shell-header');
+      const portal=header?.querySelector(braises?(innerWidth<900?'#b-menu-bouton':'.b-lien-espace')
+       :(innerWidth<=900?'.sde-shell-rubriques':'.sde-shell-search'));
+      const accessible=braises
+       ?!!document.querySelector('#b-tiroir a[href="/portail"]')&&!!document.querySelector('header.b-entete a[href="/portail"]')
+       :!!document.querySelector('.sde-shell-footer a[href="/portail"]')&&
+        !!document.querySelector('.sde-shell-overlay .sde-shell-quick-portal[href="/portail"]');
       if(!header||!portal||!accessible)return {missing:true};
       const hs=getComputedStyle(header),ps=getComputedStyle(portal);
       const rect=portal.getBoundingClientRect();
@@ -802,9 +985,11 @@ try{
      await page.evaluate(()=>scrollTo(0,0));
     }catch(error){issue(c.name,'vérification stabilité indisponible : '+String(error.message||error).slice(0,240),true);}
    }
-   if(c.path==='/'&&!row.premiumHome&&c.width>=960&&c.width<=1100&&row.heroIntroHeight!==300)
+   if(c.path==='/'&&row.braises&&!(row.herosHeight>=280))
+    issue(c.name,'hauteur du héros de l’accueil insuffisante : '+row.herosHeight+' px',true);
+   if(c.path==='/'&&!row.braises&&!row.premiumHome&&c.width>=960&&c.width<=1100&&row.heroIntroHeight!==300)
     issue(c.name,'hauteur de la réserve tablette : '+row.heroIntroHeight+' px au lieu de 300 px',true);
-   if(c.path==='/'&&!row.premiumHome&&c.width>=1101&&row.heroIntroHeight!==260)
+   if(c.path==='/'&&!row.braises&&!row.premiumHome&&c.width>=1101&&row.heroIntroHeight!==260)
     issue(c.name,'hauteur du bloc accueil instable : '+row.heroIntroHeight+' px au lieu de 260 px',true);
    if(c.path==='/'&&row.premiumHome&&(!(row.premiumHeroHeight>=280)))
     issue(c.name,'hauteur du nouvel accueil premium insuffisante : '+row.premiumHeroHeight+' px',true);
@@ -828,7 +1013,7 @@ try{
    }
    if(c.path==='/academy'&&(await page.locator('.sa-premium-quick a').count())<3)
     issue(c.name,'liens de parcours Academy absents',true);
-   if(c.path==='/soldiers-tv'&&(await page.locator('.sdu-playlist-item').count())<2)
+   if(c.path==='/soldiers-tv'&&!braises&&(await page.locator('.sdu-playlist-item').count())<2)
     issue(c.name,'playlist vidéo interactive absente',true);
    if(c.path==='/soldier-quest'&&(await page.locator('[data-sdu-filter-group]').count())<1)
     issue(c.name,'filtres de missions Soldier Quest absents',true);
@@ -837,7 +1022,7 @@ try{
    if(mobileViewports.includes(c.width)&&row.touchTargets?.length)
     issue(c.name,'zones tactiles inférieures à 44 px : '+JSON.stringify(row.touchTargets.slice(0,6)),true);
    if(row.labMetrics?.cls>0.10)
-    issue(c.name,'décalage de mise en page CLS de laboratoire '+row.labMetrics.cls+' (cible 0,10)',c.name==='mediatheque-390'||c.name==='accueil-tablette'||c.name==='mouvement-desktop');
+    issue(c.name,'décalage de mise en page CLS de laboratoire '+row.labMetrics.cls+' (cible 0,10)',c.name==='mediatheque-390'||c.name==='accueil-tablette'||c.name==='mouvement-desktop'||c.name==='programmes-768');
    if(c.path==='/'&&c.width<=390&&row.premiumHeroHeight>1150)
     issue(c.name,'accueil trop haut sur smartphone : '+row.premiumHeroHeight+' px (objectif 1150 px)');
    if(c.width<700&&row.brandPortalOverlap)issue(c.name,'le nom chevauche le bouton du portail',true);
@@ -848,15 +1033,22 @@ try{
     const insuffisants=ratios.filter(x=>x.ratio===null||x.ratio<4.5);
     if(ratios.length<5||insuffisants.length)
      issue(c.name,'contraste des cartes de l’accueil inférieur à 4,5:1 : '+JSON.stringify(insuffisants.slice(0,4)),true);
-    if(c.width<=860&&(!(String(row.heroBgMobile||'').includes('citadelle-celeste-sde.png')||String(row.heroInlineSource||'').includes('citadelle-celeste-sde.png'))||String(row.heroBgMobile||'').includes('hero-sde-1280.webp')))
+    if(!row.braises&&c.width<=860&&(!(String(row.heroBgMobile||'').includes('citadelle-celeste-sde.png')||String(row.heroInlineSource||'').includes('citadelle-celeste-sde.png'))||String(row.heroBgMobile||'').includes('hero-sde-1280.webp')))
      issue(c.name,'la référence Citadelle PNG originale doit être visible sans charger une ancienne photographie d’album : '+row.heroBgMobile,true);
     if(row.legacyHeroPanelsVisible?.length)issue(c.name,'Anciens panneaux encore superposés au hero Citadelle : '+row.legacyHeroPanelsVisible.join(','),true);
     if(c.width<=860&&row.posterImageSource!==null)
      issue(c.name,'l’accueil mobile charge inutilement une grande affiche TPA',true);
     report.notes.push({test:'pagespeed-cards',page:c.name,count:ratios.length,minRatio:Math.min(...ratios.map(x=>x.ratio||0)),poster:row.posterImageSource,heroBackground:row.heroBgMobile});
    }
-   if(c.path==='/'&&(row.poleLinks!==5||row.brokenPoleImages>0))issue(c.name,'cartes/emblèmes pôles manquants ou images indisponibles',true);
-   if(c.path==='/'&&(!row.tpaCompact||!row.tpaCompactVisible||row.tpaPosters!==0))issue(c.name,'bandeau TPA compact absent, caché ou doublé par une affiche',true);
+   if(c.path==='/'&&!row.braises&&(row.poleLinks!==5||row.brokenPoleImages>0))issue(c.name,'cartes/emblèmes pôles manquants ou images indisponibles',true);
+   if(c.path==='/'&&!row.braises&&(!row.tpaCompact||!row.tpaCompactVisible||row.tpaPosters!==0))issue(c.name,'bandeau TPA compact absent, caché ou doublé par une affiche',true);
+   if(c.path==='/'&&row.braises&&(row.polesBraises!==5||row.polesBraisesCassees>0))
+    issue(c.name,'cartes des cinq pôles manquantes ou emblèmes indisponibles',true);
+   const bandeau=row.bandeauBraises;
+   if(row.braises&&['/','/programmes'].includes(c.path)&&(bandeau.count!==1||row.tpaPosters!==0||(bandeau.visible&&!bandeau.titre)))
+    issue(c.name,'bandeau du prochain rassemblement absent, vide ou doublé par une affiche : '+JSON.stringify(bandeau),true);
+   if(row.braises&&c.path==='/programmes'&&!bandeau.visible)
+    issue(c.name,'le bandeau de Programmes doit garder sa place dès le chargement',true);
    if(row.pageErrors.length)issue(c.name,row.pageErrors.slice(0,3).join(' | '),c.name==='academy-390');
    console.log('AUDIT '+c.name+' '+JSON.stringify(row));
   } catch(error){
