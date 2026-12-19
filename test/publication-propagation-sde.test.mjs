@@ -82,3 +82,17 @@ test('Pipeline : attendre la publication des deux domaines avant les recettes pu
  assert.ok(gate>0&&smoke>gate&&academy>smoke);
  assert.match(workflow,/SDE_EXPECTED_REV:\s*\$\{\{ github\.sha \}\}/);
 });
+test('Soldiers TV refondue (id="titre-page") est reconnue, une page sans titre est refusée',async()=>{
+ const tv=readFileSync(new URL('../public/vitrine/soldiers-tv.html',import.meta.url),'utf8');
+ const avec=await verifierDomaine({domaine:domain,rev:REV,fetcher:async url=>{
+  if(new URL(url).pathname==='/soldiers-tv')return new Response(tv,{status:200,headers:{'content-type':'text/html; charset=utf-8'}});
+  return respond(url);
+ }});
+ assert.equal(avec.ok,true,avec.detail);
+ const sans=await verifierDomaine({domaine:domain,rev:REV,fetcher:async url=>{
+  if(new URL(url).pathname==='/soldiers-tv')return new Response('<!doctype html><h1 id="titre-page">Accueil</h1>',{status:200,headers:{'content-type':'text/html'}});
+  return respond(url);
+ }});
+ assert.equal(sans.ok,false);
+ assert.match(sans.detail,/soldiers-tv/);
+});

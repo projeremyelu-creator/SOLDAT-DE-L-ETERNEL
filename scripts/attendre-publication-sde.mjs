@@ -38,9 +38,14 @@ export async function verifierDomaine({domaine,rev,fetcher=fetch}){
      return result;
     }
    }else{
-    const id=type==='quest'?'quest-title':'tv-title';
-    if(!response.headers.get('content-type')?.includes('text/html')||
-       !body.includes('id="'+id+'"')){
+    // Marqueurs stables de chaque page. La refonte « champ de braises » (#408)
+    // a renommé le titre de Soldiers TV en id="titre-page" : les deux formes
+    // sont acceptées, avec le nom de la page pour éviter un faux positif.
+    const marqueurs=type==='quest'
+     ?[['id="quest-title"']]
+     :[['id="tv-title"'],['id="titre-page"','Soldiers TV']];
+    const reconnu=marqueurs.some(m=>m.every(t=>body.includes(t)));
+    if(!response.headers.get('content-type')?.includes('text/html')||!reconnu){
      result.detail=path+' : contenu ancien, invalide ou page 404';
      return result;
     }
