@@ -278,7 +278,9 @@
     if (!zone) return;
     chargerEvenements().then(function (d) {
       var e = d.evenements[0];
-      if (!e) { zone.hidden = true; return; }
+      /* Programmes : la place gardée sous le héros disparaît s'il n'y a aucun rassemblement à venir. */
+      var place = zone.closest ? zone.closest("[data-b-bandeau-place]") : null;
+      if (!e) { zone.hidden = true; if (place) place.hidden = true; return; }
       $("[data-b-bandeau-titre]", zone).textContent = e.titre;
       $("[data-b-bandeau-quand]", zone).textContent = quand(e) + " · " + e.lieu;
       var c = $("[data-b-decompte]", zone); if (c) { c.textContent = ""; decompte(c, e); }
