@@ -155,3 +155,32 @@ test('Braises : une demande de soutien accepte un numéro WhatsApp sans e-mail',
   const court = await sdeExpansionApi(demande({...base, tel: '0707'}), env);
   assert.equal(court.status, 400);
 });
+
+test('Braises : motion design sobre, coupé par la pause et par « réduire les animations »', async () => {
+  const css = read('public/vitrine/braises/braises.css');
+  const motion = css.slice(css.indexOf('Motion design « sobre et majestueux »'));
+  assert.ok(motion.length > 1000, 'couche de motion design présente');
+  const bloc = motion.slice(motion.indexOf('@media (prefers-reduced-motion: no-preference)'), motion.indexOf('/* Pause demandée par le visiteur'));
+  assert.match(bloc, /\.b-heros-contenu > \* \{ animation: b-monte/, 'entrée cinématique du héros');
+  assert.match(bloc, /@view-transition \{ navigation: auto; \}/, 'transition entre les pages');
+  assert.match(bloc, /@media \(hover: hover\) and \(pointer: fine\)/, 'survols réservés à la souris');
+  assert.match(motion, /html\.b-mouvement-pause \*[^{]*\{ animation: none !important; \}/, 'la pause arrête toutes les animations');
+  assert.match(motion, /html\.b-mouvement-pause \.b-btn\[data-chargement="1"\]::after \{ animation: b-tourne/, 'l\'indicateur d\'envoi reste visible');
+  assert.doesNotMatch(bloc, /\.b-revele[^{]*\{[^}]*opacity:\s*0/, 'aucun texte masqué en attendant le défilement');
+  assert.match(css.match(/@keyframes b-monte \{[^}]*\}/)[0], /opacity: \.01/, 'jamais d\'opacité nulle sur le titre principal');
+
+  const dom = new JSDOM(read('public/vitrine/portail.html'), {url: 'https://mouvement-sde.org/', runScripts: 'outside-only', pretendToBeVisual: true});
+  const w = dom.window;
+  w.fetch = async () => ({ok: true, json: async () => ({evenements: []})});
+  w.matchMedia = () => ({matches: false});
+  w.eval(read('public/vitrine/braises/braises.js'));
+  const preuves = [...w.document.querySelectorAll('.b-preuve > b')];
+  assert.equal(preuves.length, 3);
+  for (const b of preuves) {
+    assert.equal(b.querySelector('.b-compteur').getAttribute('aria-hidden'), 'true', 'le chiffre qui défile est caché aux lecteurs d\'écran');
+    assert.match(b.querySelector('.b-sr').textContent, /^\d+\+?$/, 'la valeur finale reste lue');
+  }
+  assert.ok(w.document.querySelector('.b-mosaique.b-cascade'), 'la mosaïque arrive en cascade');
+  assert.equal(w.document.querySelector('.b-mosaique > figure:nth-child(3)').style.getPropertyValue('--b-i'), '2');
+  dom.window.close();
+});
