@@ -221,6 +221,11 @@ body.b-tiroir-actif { overflow: hidden; }
 .b-bandeau-etiquette::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 3px rgba(212,175,55,.25); }
 .b-bandeau h2 { font: 600 clamp(1.5rem, 2.6vw, 2rem)/1.1 var(--f-titre); color: #fff; }
 .b-bandeau p { color: #fbe9dd; margin-top: 4px; }
+/* Programmes : place gardée pour le bandeau (même fond, aucun texte) afin que l'agenda ne saute pas. */
+.b-bandeau-place { background: linear-gradient(90deg, #3a1d2c 0%, var(--braise) 50%, #3a1d2c 100%); min-height: 296px; display: grid; align-content: center; }
+.b-bandeau-place[hidden] { display: none; }
+@media (min-width: 480px) { .b-bandeau-place { min-height: 272px; } }
+@media (min-width: 900px) { .b-bandeau-place { min-height: 116px; } }
 .b-decompte { display: flex; gap: var(--s3); font-variant-numeric: tabular-nums; }
 .b-decompte div { text-align: center; min-width: 52px; }
 .b-decompte b { display: block; font: 600 1.75rem/1 var(--f-titre); color: #fff; }

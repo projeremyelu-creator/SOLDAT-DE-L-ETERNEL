@@ -278,16 +278,9 @@
     if (!zone) return;
     chargerEvenements().then(function (d) {
       var e = d.evenements[0];
-      if (!e) {
-        /* Bandeau réservé dès le chargement (Programmes) : il reste en place avec un message,
-           pour que l'agenda situé dessous ne saute pas. Ailleurs, il reste masqué. */
-        if (!zone.hasAttribute("data-b-bandeau-reserve")) { zone.hidden = true; return; }
-        $("[data-b-bandeau-titre]", zone).textContent = "Aucun rassemblement annoncé pour le moment";
-        $("[data-b-bandeau-quand]", zone).textContent = "Les prochaines dates paraîtront ici et dans l'agenda.";
-        var vide = $("[data-b-decompte]", zone); if (vide) vide.textContent = "";
-        var lien = $("[data-b-participer]", zone); if (lien) { lien.removeAttribute("data-b-participer"); lien.textContent = "Voir l'agenda"; }
-        return;
-      }
+      /* Programmes : la place gardée sous le héros disparaît s'il n'y a aucun rassemblement à venir. */
+      var place = zone.closest ? zone.closest("[data-b-bandeau-place]") : null;
+      if (!e) { zone.hidden = true; if (place) place.hidden = true; return; }
       $("[data-b-bandeau-titre]", zone).textContent = e.titre;
       $("[data-b-bandeau-quand]", zone).textContent = quand(e) + " · " + e.lieu;
       var c = $("[data-b-decompte]", zone); if (c) { c.textContent = ""; decompte(c, e); }

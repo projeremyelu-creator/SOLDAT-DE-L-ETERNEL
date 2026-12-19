@@ -451,6 +451,7 @@ try{
      bandeauBraises:(()=>{
       const zones=[...document.querySelectorAll('[data-b-bandeau]')],z=zones[0];
       return {count:zones.length,visible:!!z&&!z.hidden&&getComputedStyle(z).display!=='none',
+       place:!!document.querySelector('[data-b-bandeau-place] [data-b-bandeau]'),
        titre:(z?.querySelector('[data-b-bandeau-titre]')?.textContent||'').trim().slice(0,90)};
      })(),
      premiumHeroHeight:document.querySelector('.ap-hero-inner')?Math.round(document.querySelector('.ap-hero-inner').getBoundingClientRect().height):null,
@@ -1047,8 +1048,8 @@ try{
    const bandeau=row.bandeauBraises;
    if(row.braises&&['/','/programmes'].includes(c.path)&&(bandeau.count!==1||row.tpaPosters!==0||(bandeau.visible&&!bandeau.titre)))
     issue(c.name,'bandeau du prochain rassemblement absent, vide ou doublé par une affiche : '+JSON.stringify(bandeau),true);
-   if(row.braises&&c.path==='/programmes'&&!bandeau.visible)
-    issue(c.name,'le bandeau de Programmes doit garder sa place dès le chargement',true);
+   if(row.braises&&c.path==='/programmes'&&!bandeau.place)
+    issue(c.name,'le bandeau de Programmes doit avoir sa place gardée dès le chargement',true);
    if(row.pageErrors.length)issue(c.name,row.pageErrors.slice(0,3).join(' | '),c.name==='academy-390');
    console.log('AUDIT '+c.name+' '+JSON.stringify(row));
   } catch(error){
