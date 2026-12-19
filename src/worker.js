@@ -26,6 +26,7 @@ import {generateVapidKeys} from "./web-push.js";
 import {sendPortalReminders} from "./reminders.js";
 import {sdeOsApi} from "./sde-os.js";
 import {portalApi,portalAudit,portalBackup} from "./portal-services.js";
+import {clerkApi,clerkConfigure,connexionClerkSeule,domainesCsp,pageConnexionClerk} from "./auth-clerk.js";
 /* MPA SDE — serveur Cloudflare (Worker)
    Sert l'application, garde les données dans D1, les fichiers dans KV,
    et reconnaît chacun par son adresse e-mail et son mot de passe.
@@ -298,20 +299,31 @@ async function apiInscription(req, env, ctx) {
   if (!prenoms || !nom) return erreur("invalid_argument", "Indiquez votre nom et vos prénoms.");
   if (!mdpValide(b.motDePasse)) return erreur("invalid_argument", "Le mot de passe doit compter au moins 8 caractères.");
   if (telephone && telephone.replace(/\D/g, "").length < 8) return erreur("invalid_argument", "Numéro de téléphone invalide.");
-  const existe = await env.DB.prepare("SELECT email FROM comptes WHERE email = ?").bind(email).first();
-  if (existe || proprietaires(env).includes(email)) return erreur("existe", "Un compte existe déjà avec cette adresse. Connectez-vous, ou utilisez le code d’activation reçu du secrétariat.", 409);
+  const cree = await creerCompteMembre(env, ctx, { email, prenoms, nom, telephone, motDePasse: b.motDePasse });
+  if (!cree.ok) return erreur(cree.code, cree.message, cree.status);
   await compter(env, "insc:" + ip);
+  return json({ ok: true, matricule: cree.matricule }, 200, { "set-cookie": await ouvrirSession(env, email) });
+}
+/* Création d'un compte membre et de sa fiche, avec un nouveau matricule.
+   Utilisée par l'inscription par mot de passe et par la première connexion Clerk
+   (dans ce cas, sans mot de passe local : l'identité est vérifiée par Clerk). */
+async function creerCompteMembre(env, ctx, d) {
+  const email = normEmail(d.email), prenoms = propre(d.prenoms, 80) || "Membre", nom = propre(d.nom, 80).toUpperCase(), telephone = propre(d.telephone, 30);
+  if (!EMAIL_OK.test(email)) return { ok: false, code: "invalid_argument", message: "Adresse e-mail invalide.", status: 400 };
+  const existe = await env.DB.prepare("SELECT email FROM comptes WHERE email = ?").bind(email).first();
+  if (existe || proprietaires(env).includes(email)) return { ok: false, code: "existe", message: "Un compte existe déjà avec cette adresse. Connectez-vous, ou utilisez le code d’activation reçu du secrétariat.", status: 409 };
   const id = await idDeEmail(email), t = Date.now(), membreId = idDoc(), matricule = await nouveauMatricule(env);
-  const fiche = { nom, prenoms, telephone, telephone2: "", email, matricule, statut: "Nouveau venu", actif: true, adhesion: new Date(t).toISOString().slice(0, 10), source: "inscription", consentementConfidentialiteLe: new Date(t).toISOString(), compteId: id, creeLe: t, creePar: id, modifieLe: t, modifiePar: id };
+  const nomComplet = (prenoms + " " + nom).trim();
+  const fiche = { nom, prenoms, telephone, telephone2: "", email, matricule, statut: "Nouveau venu", actif: true, adhesion: new Date(t).toISOString().slice(0, 10), source: "inscription", ...(d.motDePasse ? {} : { via: "clerk" }), consentementConfidentialiteLe: new Date(t).toISOString(), compteId: id, creeLe: t, creePar: id, modifieLe: t, modifiePar: id };
   try {
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO comptes (email, id, nom, role, cree, derniere, mdp, membreId, matricule) VALUES (?, ?, ?, 'soldat', ?, ?, ?, ?, ?)").bind(email, id, prenoms + " " + nom, t, t, await empreinteMdp(b.motDePasse), membreId, matricule),
+      env.DB.prepare("INSERT INTO comptes (email, id, nom, role, cree, derniere, mdp, membreId, matricule) VALUES (?, ?, ?, 'soldat', ?, ?, ?, ?, ?)").bind(email, id, nomComplet, t, t, d.motDePasse ? await empreinteMdp(d.motDePasse) : null, membreId, matricule),
       env.DB.prepare("INSERT INTO docs (path, parent, id, data, version, maj) VALUES (?, 'membres', ?, ?, 1, ?)").bind("membres/" + membreId, membreId, JSON.stringify(fiche), t),
       bumpRev(env, "membres"),
     ]);
-  } catch (e) { return erreur("existe", "Un compte existe déjà avec cette adresse.", 409); }
-  notifySde(env,ctx,"inscription",{nom:prenoms+" "+nom,email,tel:telephone});
-  return json({ ok: true, matricule }, 200, { "set-cookie": await ouvrirSession(env, email) });
+  } catch (e) { return { ok: false, code: "existe", message: "Un compte existe déjà avec cette adresse.", status: 409 }; }
+  notifySde(env,ctx,"inscription",{nom:nomComplet,email,tel:telephone});
+  return { ok: true, matricule };
 }
 /* Inscription aux cours Soldiers Academy ouverte à toute personne, membre ou non.
    Crée un compte « apprenant » au rôle existant « attente » (niveau 0) : accès à l'espace Academy seulement,
@@ -1689,7 +1701,14 @@ const CSP_OBSERVATION = [
   "upgrade-insecure-requests",
   "report-to csp-endpoint"
 ].join("; ");
-function securiser(r) {
+/* Avec Clerk activé, la page de connexion charge son écran depuis le domaine Clerk du mouvement. */
+function cspAvecClerk(csp, env) {
+  const d = domainesCsp(env || {});
+  if (!d) return csp;
+  const ajout = { "script-src": d.script, "connect-src": d.connect, "frame-src": d.frame, "img-src": d.img };
+  return csp.split("; ").map((x) => { const nom = x.split(" ")[0]; return ajout[nom] ? x + " " + ajout[nom].join(" ") : x; }).join("; ");
+}
+function securiser(r, env) {
   const n = new Response(r.body, r);
   n.headers.set("x-content-type-options", "nosniff");
   n.headers.set("referrer-policy", "strict-origin-when-cross-origin");
@@ -1697,8 +1716,8 @@ function securiser(r) {
   n.headers.set("strict-transport-security", "max-age=63072000; includeSubDomains; preload");
   n.headers.set("permissions-policy", "geolocation=(self), camera=(self), microphone=(), payment=(), usb=()");
   n.headers.set("x-xss-protection", "1; mode=block");
-  if (!n.headers.has("content-security-policy")) n.headers.set("content-security-policy", CSP_PUBLIQUE);
-  n.headers.set("content-security-policy-report-only", CSP_OBSERVATION);
+  if (!n.headers.has("content-security-policy")) n.headers.set("content-security-policy", cspAvecClerk(CSP_PUBLIQUE, env));
+  n.headers.set("content-security-policy-report-only", cspAvecClerk(CSP_OBSERVATION, env));
   n.headers.set("reporting-endpoints", 'csp-endpoint="/api/csp-report"');
   return n;
 }
@@ -1784,9 +1803,9 @@ export default {
     // Toute erreur non anticipée (y compris rate-limit/DB avant le routeur API)
     // est convertie en réponse neutre : aucun détail SQL n'atteint le visiteur.
     try {
-      return securiser(await traiter(req, env, ctx));
+      return securiser(await traiter(req, env, ctx), env);
     } catch (_) {
-      return securiser(erreur("erreur_interne", "Le service est temporairement indisponible. Réessayez plus tard.", 500));
+      return securiser(erreur("erreur_interne", "Le service est temporairement indisponible. Réessayez plus tard.", 500), env);
     }
   },
 };
@@ -1938,7 +1957,8 @@ async function traiter(req, env, ctx) {
             const dest = retour === "/mon-espace" ? "/mon-espace" : u.niveau >= 1 ? "/administration" : "/mon-espace";
             return new Response(null,{status:302,headers:{location:url.origin + dest,"cache-control":"private, no-store","x-robots-tag":"noindex, nofollow"}});
           }
-          const r = await assetPortail("/vitrine/connexion-unifiee.html");
+          const r0 = await assetPortail("/vitrine/connexion-unifiee.html");
+          const r = clerkConfigure(env) && r0.ok ? new Response(pageConnexionClerk(await r0.text(), env), r0) : r0;
           const n = new Response(r.body, r);
           n.headers.set("cache-control", "no-store");
           n.headers.set("x-robots-tag", "noindex, nofollow");
@@ -2109,6 +2129,10 @@ async function traiter(req, env, ctx) {
       if(squads)return squads;
       const passkeys=await passkeysApi(req,env,u,{blocked:(key,max)=>bloque(env,key,max),count:key=>compter(env,key),ip:ipDe,ouvrirSession:email=>ouvrirSession(env,email)});
       if(passkeys)return passkeys;
+      const clerk=await clerkApi(req,env,u,{ip:ipDe,bloque:(key,max)=>bloque(env,key,max),compter:key=>compter(env,key),ouvrirSession:email=>ouvrirSession(env,email),proprietaires:()=>proprietaires(env),creerCompte:d=>creerCompteMembre(env,ctx,d)});
+      if(clerk)return clerk;
+      if(connexionClerkSeule(env)&&["/api/connexion","/api/inscription","/api/activation","/api/academy-inscription"].includes(p)&&req.method==="POST")
+        return erreur("clerk","La connexion se fait désormais avec le nouvel écran de connexion du mouvement.",410);
       const portail=await portalApi(req,env,u,{
         list:path=>lireRequete(env,{path}),write:(op,path,data)=>ecrireDoc(env,op,path,data),
         notify:(type,details)=>notifySde(env,ctx,type,details),

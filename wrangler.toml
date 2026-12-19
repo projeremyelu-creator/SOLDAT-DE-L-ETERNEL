@@ -68,6 +68,13 @@ VAPID_SUBJECT = "mailto:infosoldat@gmail.com"
 #   wrangler secret put WHATSAPP_TO
 
 
+# ── Connexion Clerk (inactive tant que les deux clés ne sont pas configurées) ──
+# Voir docs/clerk-sde.md. À ajouter dans Cloudflare EN SECRETS (le déploiement efface les variables en clair du tableau de bord) :
+#   CLERK_PUBLISHABLE_KEY   clé publique pk_live_…
+#   CLERK_SECRET_KEY        clé secrète sk_live_… (jamais dans ce fichier)
+#   CONNEXION_CLERK_SEULE   « oui », plus tard : ferme l'ancienne connexion par mot de passe
+
+
 [observability]
 enabled = true
 
