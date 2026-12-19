@@ -30,9 +30,11 @@ test('Le membre et l’administrateur chargent leur photo dans leur tableau de b
 });
 const bundle=buildSync({entryPoints:['frontend/operations-entry.jsx'],bundle:true,format:'iife',write:false,define:{'process.env.NODE_ENV':'"production"'}}).outputFiles[0].text;
 const tick=()=>new Promise(r=>setTimeout(r,70));const waitFor=async f=>{const deadline=Date.now()+2200;while(!f()&&Date.now()<deadline)await tick();assert.ok(f(),'État UI attendu non atteint')};
-async function page(path='/administration',role='admin'){
+async function page(path='/administration',role='admin',{maintenant}={}){
  const f=fixture();f.account('alice',role);f.doc('membres/alice',{nom:'Alice',matricule:'SDE-A',statut:'Soldat',pole:'Accueil'});f.doc('evenements/e',{titre:'Rencontre du jour',date:new Date().toISOString().slice(0,10)});f.doc('formations/f',{titre:'ALEPH',modules:[{id:'m'}],participants:{alice:{statut:'Inscrit',suivis:{m:true}}}});f.doc('ressources/r',{titre:'Cours audio',type:'audio',lien:'https://example.org/cours.mp3'});
  const dom=new JSDOM('<!doctype html><body><div class="shell"><nav id="nav"></nav><main id="main">Natif</main></div></body>',{url:'https://mouvement-sde.org'+path,pretendToBeVisual:true,runScripts:'outside-only'}),w=dom.window,d=w.document,actions=[],errors=[];w.addEventListener('error',e=>errors.push(e.message));w.matchMedia=()=>({matches:false,addEventListener(){}});
+ // Horloge figée sur demande : un test lié à une date (ex. la TPA) ne doit pas expirer avec le calendrier.
+ if(maintenant!==undefined)w.Date.now=()=>maintenant;
  for(const name of ['espace','academie','membres','finances','projets','agenda','chambre','arsenal','portevoix']){const b=d.createElement('button');b.dataset.vue=name;b.textContent=name;b.addEventListener('click',()=>{d.querySelector('#main').textContent='Natif '+name});d.querySelector('#nav').append(b)}d.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t)actions.push({...t.dataset})});
  w.fetch=async(path,opts={})=>{const r=await f.call(path,'alice',opts.method||'GET',opts.body?JSON.parse(opts.body):undefined);return{ok:r.status<400,status:r.status,json:async()=>r.body}};
  for(const p of ['public/vitrine/portail-plus.js','public/vitrine/portail-direct.js'])w.eval(readFileSync(p,'utf8'));w.eval(bundle);d.dispatchEvent(new w.Event('DOMContentLoaded'));await waitFor(()=>d.querySelector('.ops-top-nav'));return{f,w,d,dom,actions,errors,close:()=>{dom.window.close();f.close()}};
@@ -199,7 +201,8 @@ test('Plus reste accessible au membre sans afficher les finances ni les menus de
  }finally{c.close()}
 });
 test('Le tableau de bord conserve ses KPIs et ouvre une fiche de détails sur clic TPA',async()=>{
- const c=await page('/administration?module=pilotage','admin');
+ // La carte TPA s'efface à minuit le jour de l'événement : horloge figée avant le 18 décembre 2026.
+ const c=await page('/administration?module=pilotage','admin',{maintenant:Date.parse('2026-12-10T12:00:00Z')});
  try{
   await waitFor(()=>c.d.querySelector('.ref-command .sde-official-tpa'));
   const dashboard=c.d.querySelector('.ref-command');
