@@ -1,0 +1,60 @@
+name: Copier les comptes vers Clerk (manuel)
+# Ne se lance jamais tout seul. L'étape « essai-a-blanc » n'écrit rien nulle part.
+# Les étapes qui créent des comptes chez Clerk exigent de taper COPIER.
+# D1 n'est jamais modifiée ; aucun compte n'est supprimé ; l'export ne quitte pas la machine GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      etape:
+        description: Étape à lancer
+        type: choice
+        default: essai-a-blanc
+        options: [essai-a-blanc, copier-un-compte-clerk, copier-comptes-clerk]
+      compte:
+        description: Matricule (ou e-mail) du seul compte à copier, pour l'étape copier-un-compte-clerk
+        required: false
+      confirmation:
+        description: Tapez COPIER pour une étape qui écrit
+        required: false
+
+concurrency:
+  group: sde-copie-comptes-clerk
+  cancel-in-progress: false
+
+jobs:
+  copier:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22.23.4'
+      - name: Vérifier la confirmation
+        if: inputs.etape != 'essai-a-blanc' && inputs.confirmation != 'COPIER'
+        run: |
+          echo "::error::Étape « ${{ inputs.etape }} » : tapez COPIER dans le champ confirmation."
+          exit 1
+      - name: Exporter la base D1 (lecture seule)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
+          CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/clerk/exporter-d1.mjs "$RUNNER_TEMP/d1.sql"
+      - name: Essai à blanc (aucune écriture)
+        run: node scripts/clerk/copier-comptes-clerk.mjs "$RUNNER_TEMP/d1.sql"
+      - name: Copier un seul compte vers Clerk
+        if: inputs.etape == 'copier-un-compte-clerk'
+        env:
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+          COMPTE: ${{ inputs.compte }}
+        run: |
+          test -n "$COMPTE" || { echo "::error::Indiquez le matricule du compte."; exit 1; }
+          node scripts/clerk/copier-comptes-clerk.mjs "$RUNNER_TEMP/d1.sql" --appliquer "--seulement=$COMPTE"
+      - name: Copier tous les comptes vers Clerk
+        if: inputs.etape == 'copier-comptes-clerk'
+        env:
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+        run: node scripts/clerk/copier-comptes-clerk.mjs "$RUNNER_TEMP/d1.sql" --appliquer
