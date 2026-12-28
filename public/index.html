@@ -981,7 +981,7 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     const main = $("#main");
     const act = document.activeElement;
     const garde = act && main.contains(act) && act.id ? { id: act.id, s: act.selectionStart, e: act.selectionEnd } : null;
-    const html = `<div class="view">${(VUES[S.vue] || VUES.accueil)()}</div>`;
+    const html = `<div class="view" data-sde-view="${esc(S.vue)}">${(VUES[S.vue] || VUES.accueil)()}</div>`;
     if (dernier.main === html) return;
     dernier.main = html;
     main.innerHTML = html;
@@ -3599,16 +3599,25 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     return `<div class="pr-row${p.urgent && enPriere ? " urgent" : ""}"><button class="pr-main" type="button" data-act="voir-priere" data-id="${esc(p.id)}"${conf ? ' data-conf="1"' : ""}><span class="row-main"><span class="row-t">${p.urgent && enPriere ? `<span class="chip danger">Urgent</span> ` : ""}${esc(p.sujet || "Requête")}</span><span class="row-m">${esc(meta)}</span>${p.statut === "Exaucée" && p.temoignage ? `<span class="row-q">${esc(p.temoignage)}</span>` : ""}</span></button><span class="pr-side">${enPriere && peutEcrire() && S.me.id ? `<button class="btn btn-sm ${moi ? "btn-ghost" : "btn-primary"}" type="button" data-act="j-ai-prie" data-id="${esc(p.id)}"${conf ? ' data-conf="1"' : ""} aria-pressed="${!!moi}">${I("i-flame")}${moi ? "Prié" : "J’ai prié"}</button>` : ""}<span class="chip">${pluriel(n, "intercesseur", "intercesseurs")}</span></span></div>`;
   }
   function radarPriere(liste) {
-    const cats = CATEGORIES_PRIERE, n = cats.length, max = Math.max(1, ...cats.map((c) => liste.filter((p) => (p.categorie || "Autre") === c).length));
-    const cx = 110, cy = 110, R = 80;
-    const pt = (i, v) => { const a = (-Math.PI / 2) + (2 * Math.PI * i) / n; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; };
-    const vals = cats.map((c) => liste.filter((p) => (p.categorie || "Autre") === c).length);
-    const poly = vals.map((v, i) => pt(i, v / max).map((x) => x.toFixed(1)).join(",")).join(" ");
-    const anneaux = [0.25, 0.5, 0.75, 1].map((k) => `<polygon points="${cats.map((_, i) => pt(i, k).map((x) => x.toFixed(1)).join(",")).join(" ")}" class="rd-ring"/>`).join("");
-    const axes = cats.map((c, i) => { const [x, y] = pt(i, 1), [lx, ly] = pt(i, 1.2); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="rd-axe"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="rd-lab" text-anchor="${lx < cx - 4 ? "end" : lx > cx + 4 ? "start" : "middle"}" dominant-baseline="middle">${esc(c.split(" ")[0])}</text>`; }).join("");
+    const cats = CATEGORIES_PRIERE, n = cats.length;
+    const counts = new Map(cats.map(c => [c, 0]));
+    for (const p of liste) {
+      const cat = counts.has(p.categorie) ? p.categorie : "Autre";
+      counts.set(cat, counts.get(cat) + 1);
+    }
+    const vals = cats.map(c => counts.get(c));
+    const max = Math.max(1, ...vals);
     const total = vals.reduce((t, v) => t + v, 0);
+    const cx = 110, cy = 110, R = 79;
+    const pt = (i, v) => { const a = (-Math.PI / 2) + (2 * Math.PI * i) / n; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; };
+    const points = (k) => cats.map((_, i) => pt(i, k).map(x => x.toFixed(1)).join(",")).join(" ");
+    const poly = vals.map((v, i) => pt(i, v / max).map(x => x.toFixed(1)).join(",")).join(" ");
+    const anneaux = [0.25, 0.5, 0.75, 1].map(k => `<polygon points="${points(k)}" fill="none" stroke="currentColor" class="rd-ring"/>`).join("");
+    const axes = cats.map((_, i) => { const [x, y] = pt(i, 1); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" class="rd-axe"/>`; }).join("");
+    const marks = vals.map((v,i) => { if (!v) return ""; const [x,y] = pt(i,v/max); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" class="rd-point"/>`; }).join("");
     const desc = cats.map((c, i) => `${c} : ${vals[i]}`).join(", ");
-    return `<section class="card rd-card"><div class="card-h"><h2 class="card-t">Radar des requêtes</h2></div><div class="rd-wrap"><svg class="rd-svg" viewBox="0 0 220 220" role="img" aria-label="${esc("Requêtes en prière par catégorie. " + desc)}">${anneaux}${axes}${total ? `<polygon points="${poly}" class="rd-zone"/>` : ""}</svg><ul class="rd-list">${cats.map((c, i) => `<li><span>${esc(c)}</span><strong>${nb(vals[i])}</strong></li>`).join("")}</ul></div><p class="hint">${total ? `${pluriel(total, "requête en prière", "requêtes en prière")}, réparties par catégorie.` : "Le radar se dessinera dès qu’une requête sera en prière."}</p></section>`;
+    const indexes = cats.map((_,i) => { const [x,y] = pt(i,1.17); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="rd-index" text-anchor="middle" dominant-baseline="middle" aria-hidden="true">${i+1}</text>`; }).join("");
+    return `<section class="card rd-card"><div class="card-h"><div><p class="rd-eyebrow">Vue d’ensemble</p><h2 class="card-t">Radar des requêtes</h2></div><span class="rd-total">${nb(total)} en prière</span></div><div class="rd-wrap"><div class="rd-visual"><svg class="rd-svg" viewBox="0 0 220 220" role="img" aria-label="${esc("Requêtes en prière par catégorie. " + desc)}">${anneaux}${axes}${indexes}${total ? `<polygon points="${poly}" class="rd-zone"/>${marks}` : `<circle cx="110" cy="110" r="5" class="rd-zero"/>`}</svg></div><ul class="rd-list">${cats.map((c,i) => `<li><span><span class="rd-key" aria-hidden="true">${i+1}</span> ${esc(c)}</span><strong>${nb(vals[i])}</strong><span class="rd-meter" aria-hidden="true"><i style="width:${(vals[i]/max*100).toFixed(1)}%"></i></span></li>`).join("")}</ul></div><p class="hint">${total ? `${pluriel(total, "requête en prière", "requêtes en prière")}, réparties par catégorie.` : "Aucune requête en cours : le radar se dessinera dès qu’une requête sera en prière."}</p></section>`;
   }
   VUES.chambre = function () {
     const ecr = peutEcrire();
@@ -3616,7 +3625,7 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     if (S.etat === "absent") return out + nonConnecte("Les requêtes de prière et la chaîne d’intercession");
     if (!S.pret.prieres || !S.pret.chaine || !S.pret.membres) return out + chargement("Lecture de la Chambre Haute…");
     const ch = chaine();
-    out += `<section class="card hero sujet"><div class="card-h"><h2 class="card-t">Sujet de la semaine</h2>${ecr ? btn("editer-sujet", "Modifier", { ico: "i-edit", sm: true }) : ""}</div>${ch.sujetSemaine ? `<p class="sujet-t">${esc(ch.sujetSemaine)}</p>${ch.versetSemaine ? `<p class="hint">« ${esc(ch.versetSemaine)} »</p>` : ""}` : `<p class="hint">Aucun sujet défini. Fixez le sujet de prière de la semaine : il s’affichera sur l’accueil et dans les appels à la prière.</p>`}</section>`;
+    out += `<section class="card hero sujet"><div class="card-h"><div><p class="rd-eyebrow">Prier ensemble</p><h2 class="card-t">Sujet de la semaine</h2></div>${ecr ? btn("editer-sujet", "Modifier", { ico: "i-edit", sm: true }) : ""}</div>${ch.sujetSemaine ? `<p class="sujet-t">${esc(ch.sujetSemaine)}</p>${ch.versetSemaine ? `<p class="hint">« ${esc(ch.versetSemaine)} »</p>` : ""}` : `<p class="hint">Aucun sujet défini. Fixez le sujet de prière de la semaine : il s’affichera sur l’accueil et dans les appels à la prière.</p>`}</section>`;
     const enP = S.prieres.filter((p) => (p.statut || "En prière") === "En prière");
     const exa = S.prieres.filter((p) => p.statut === "Exaucée");
     out += `<div class="stats s4 pv-stats" role="list" aria-label="Chiffres de la Chambre Haute">
