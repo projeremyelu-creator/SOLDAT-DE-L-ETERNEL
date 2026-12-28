@@ -1273,6 +1273,9 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
   };
 
   /* ════════════════════════ Agenda ════════════════════════ */
+  function logoAlpha12(e) {
+    return /\b(?:alpha|aleph)\s*12\b/i.test(String(e?.titre || "")) ? '<img src="/vitrine/photos/alpha-12-logo-2027.webp" alt="Logo officiel ALPHA 12" width="48" height="48" loading="lazy" style="display:block;object-fit:contain;background:#fff;border-radius:6px;padding:3px;max-width:100%;margin-bottom:4px">' : "";
+  }
   function rowEvt(e) {
     const d = versDate(e.date);
     const today = e.date === aujourdhui();
@@ -1280,7 +1283,7 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     const tot = totalPresence(e);
     const meta = [e.type, fmtHeure(e.heure), garnison(e.garnisonId) ? garnison(e.garnisonId).nom : e.lieu].filter(Boolean).join(" · ");
     const chip = passe ? (tot ? `<span class="chip ok">${pluriel(tot, "présent", "présents")}</span>` : `<span class="chip">Non pointé</span>`) : today ? `<span class="chip warn">Aujourd’hui</span>` : `<span class="chip gold">${esc(relCourt(e.date))}</span>`;
-    return `<button class="row${today ? " today" : ""}" type="button" data-act="voir-evt" data-id="${esc(e.id)}"><span class="datebox${today ? " today" : ""}" aria-hidden="true"><span>${esc(F_SEM_C.format(d).replace(".", ""))}</span><b>${d.getDate()}</b><small>${esc(F_MOIS_C.format(d).replace(".", ""))}</small></span><span class="row-main"><span class="row-t">${esc(e.titre || "Rassemblement")}</span>${meta ? `<span class="row-m">${esc(meta)}</span>` : ""}</span><span class="row-r">${chip}</span></button>`;
+    return `<button class="row${today ? " today" : ""}" type="button" data-act="voir-evt" data-id="${esc(e.id)}"><span class="datebox${today ? " today" : ""}" aria-hidden="true"><span>${esc(F_SEM_C.format(d).replace(".", ""))}</span><b>${d.getDate()}</b><small>${esc(F_MOIS_C.format(d).replace(".", ""))}</small></span><span class="row-main">${logoAlpha12(e)}<span class="row-t">${esc(e.titre || "Rassemblement")}</span>${meta ? `<span class="row-m">${esc(meta)}</span>` : ""}</span><span class="row-r">${chip}</span></button>`;
   }
   VUES.agenda = function () {
     const c = cfg();
@@ -1794,7 +1797,7 @@ try{history.replaceState(null,"",location.pathname+location.search+"#espace-sold
     const np = nbPresents(e), nr = nbEtat(e, "retard"), nx = nbEtat(e, "excuse"), vi = compteur(e, "visiteurs"), nv = compteur(e, "nouveaux"), tot = np + vi + nv;
     const passe = e.date < aujourdhui();
     const horaire = [fmtHeure(e.heure), fmtHeure(e.fin)].filter(Boolean).join(" – ");
-    return `<div class="ident"><span class="datebox${e.date === aujourdhui() ? " today" : ""}" aria-hidden="true"><span>${esc(F_SEM_C.format(versDate(e.date)).replace(".", ""))}</span><b>${versDate(e.date).getDate()}</b><small>${esc(fmtMoisC(e.date.slice(0, 7)))}</small></span><div><h3>${esc(e.titre || "Rassemblement")}</h3><p>${esc([e.type, cap(relLong(e.date))].filter(Boolean).join(" · "))}</p></div></div>
+    return `<div class="ident"><span class="datebox${e.date === aujourdhui() ? " today" : ""}" aria-hidden="true"><span>${esc(F_SEM_C.format(versDate(e.date)).replace(".", ""))}</span><b>${versDate(e.date).getDate()}</b><small>${esc(fmtMoisC(e.date.slice(0, 7)))}</small></span><div>${logoAlpha12(e)}<h3>${esc(e.titre || "Rassemblement")}</h3><p>${esc([e.type, cap(relLong(e.date))].filter(Boolean).join(" · "))}</p></div></div>
       ${kv([["Date", esc(fmtLong(e.date))], ["Horaire", esc(horaire)], ["Lieu", esc(e.lieu || "")], ["Garnison", garnison(e.garnisonId) ? `<button class="link" type="button" data-act="voir-garnison" data-id="${esc(e.garnisonId)}">${esc(cheminG(e.garnisonId))}</button>` : ""], ["Responsable", esc(e.responsable || "")], ["Description", e.description ? `<span style="white-space:pre-wrap">${esc(e.description)}</span>` : ""]])}
       <h3 class="h3">Présences</h3>
       ${tot || nx ? `<p class="tally"><span><b>${nb(tot)}</b> au total</span><span>${pluriel(np, "membre", "membres")}${nr ? ` dont ${pluriel(nr, "retard", "retards")}` : ""}</span>${nx ? `<span>${pluriel(nx, "absence excusée", "absences excusées")}</span>` : ""}<span>${pluriel(vi, "visiteur", "visiteurs")}</span><span>${pluriel(nv, "nouveau venu", "nouveaux venus")}</span></p>` : `<p class="hint">${passe ? "Les présences n’ont pas été pointées." : "Le pointage se fait le jour du rassemblement."}</p>`}

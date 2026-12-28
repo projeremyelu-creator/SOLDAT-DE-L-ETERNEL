@@ -71,5 +71,7 @@ test('ALPHA 12 : même logo officiel sur accueil, détail, agenda et projets',()
  for(const n of ['portail','programmes','aleph-12','calendrier','projets']) assert.ok(doc(n).querySelector('img[src="'+logo+'"]'),n);
  const event=JSON.parse(raw('public/vitrine/braises/evenements.json')).evenements.find(e=>e.id==='alpha-12-2027');assert.equal(event.image,logo);
  assert.match(raw('frontend/operations.jsx'),/Alpha12Logo title=\{e.titre\}/);
+ assert.match(raw('public/index.html'),/function logoAlpha12\(e\)/);
+ assert.match(raw('public/index.html'),/\$\{logoAlpha12\(e\)\}/);
  assert.match(raw('public/vitrine/illus/prog-aleph12.svg'),/data:image\/webp;base64,/);
 });
