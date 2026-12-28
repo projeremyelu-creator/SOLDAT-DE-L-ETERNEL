@@ -37,10 +37,10 @@
       const c=site.contact||{};
       if(c.email){
         contactMail=c.email;
-        if($("#c-mail"))$("#c-mail").textContent=c.email;
+        if($("#c-mail")){$("#c-mail").textContent=c.email;$("#c-mail").href="mailto:"+c.email;}
         document.querySelectorAll("[data-contact-mail]").forEach(a=>{a.textContent=c.email;if(a.tagName==="A")a.href="mailto:"+c.email;});
       }
-      if(c.telephone&&$("#c-tel"))$("#c-tel").textContent=c.telephone;
+      if(c.telephone&&$("#c-tel")){$("#c-tel").textContent=c.telephone;$("#c-tel").href="tel:"+c.telephone.replace(/[\s().-]/g,"").replace(/^00/,"+");}
       const liste=Array.isArray(site.programmes)?site.programmes:[];
       const grille=$(".programmes");
       if(liste.length&&grille&&page==="programmes"){

@@ -13,7 +13,7 @@ test('Accueil : trois portes d’engagement et les univers reliés aux vraies ru
  assert.ok(doc.querySelector('.b-heros'),'héros présent');
  assert.ok(doc.querySelector('#rassemblements [data-b-agenda], #rassemblements .b-carte'),'rassemblements présents');
  assert.equal(doc.querySelectorAll('.ap-indicateurs,[data-compteur]').length,0,'aucun indicateur non vérifié');
- assert.deepEqual([...doc.querySelectorAll('.b-heros .b-actions a')].map(a=>a.getAttribute('href')),['#vision','#rassemblements']);
+ assert.deepEqual([...doc.querySelectorAll('.b-heros .b-actions a')].map(a=>a.getAttribute('href')),['/rejoindre','#rassemblements']);
  assert.ok(doc.querySelector('a[href="/rejoindre"]'),"accès à l'adhésion disponible");
  assert.ok(doc.querySelector('#rassemblements a[href="/programmes#tpa-2026"]'));
  assert.equal(doc.querySelectorAll('img[src="/vitrine/illus/tpa-2026.webp"][fetchpriority="high"]').length,0);

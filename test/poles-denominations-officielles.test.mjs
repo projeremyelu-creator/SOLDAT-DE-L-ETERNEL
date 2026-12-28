@@ -43,8 +43,9 @@ test("Les noms publics des pôles sont alignés avec la page de présentation",(
 });
 test("Le formulaire affiche les noms officiels en conservant les valeurs historiques de l'API",()=>{
   const doc=new JSDOM(lire("public/vitrine/rejoindre.html")).window.document;
-  const options=[...doc.querySelectorAll("#a-pole option")].slice(1);
+  const options=[...doc.querySelectorAll("#a-pole option")].filter(o=>o.value && o.value!=="À découvrir");
   assert.equal(options.length,5);
+  assert.ok(doc.querySelector('#a-pole option[value="À découvrir"]'));
   for(let i=0;i<5;i++){
     assert.equal(options[i].value,valeursHistoriques[i]);
     assert.ok(options[i].textContent.includes(poles[i].sigle));

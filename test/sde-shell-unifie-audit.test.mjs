@@ -17,7 +17,7 @@ test("Navigation commune : même en-tête, menu, pied de page et barre mobile su
   assert.equal(d.querySelectorAll(".b-entete").length,1,nom);
   assert.equal(d.querySelectorAll("footer.b-pied").length,1,nom);
   assert.equal(d.querySelectorAll(".b-barre-bas").length,1,nom);
-  assert.deepEqual([...d.querySelectorAll(".b-nav > a")].map(x=>x.textContent),["Le mouvement","Programmes","Rejoindre","Soldiers TV","Contact"],nom);
+  assert.deepEqual([...d.querySelectorAll(".b-nav > a")].map(x=>x.textContent),["Le mouvement","Programmes","Formation","Missions","Rejoindre","Contact"],nom);
   assert.ok(d.querySelector('.b-entete a[href="/soutenir"]'),nom+" : Soutenir dans l'en-tête");
   assert.ok(d.querySelector('.b-entete a[href="/portail"]'),nom+" : Mon espace");
   assert.equal(d.querySelectorAll(".b-barre-bas a").length,4,nom);

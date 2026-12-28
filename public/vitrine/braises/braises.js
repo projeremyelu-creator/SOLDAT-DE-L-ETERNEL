@@ -22,24 +22,24 @@
   }
   if (pauseActive()) root.classList.add("b-mouvement-pause");
 
-  /* ---------- Menu (tiroir) ---------- */
-  var tiroir = $("#b-tiroir"), boutonMenu = $("#b-menu-bouton"), dernierFocus = null;
+  /* Menu */
+  var tiroir = $("#b-tiroir"), boutonsMenu = $$("#b-menu-bouton,[data-b-ouvrir-menu]"), dernierFocus = null;
   function ouvrirMenu() {
     if (!tiroir) return;
     dernierFocus = doc.activeElement;
     tiroir.setAttribute("data-ouvert", "1"); tiroir.removeAttribute("hidden");
     doc.body.classList.add("b-tiroir-actif");
-    if (boutonMenu) boutonMenu.setAttribute("aria-expanded", "true");
+    boutonsMenu.forEach(b=>b.setAttribute("aria-expanded","true"));
     var f = $(".b-tiroir-fermer", tiroir); if (f) f.focus();
   }
   function fermerMenu() {
     if (!tiroir) return;
     tiroir.removeAttribute("data-ouvert"); tiroir.setAttribute("hidden", "");
     doc.body.classList.remove("b-tiroir-actif");
-    if (boutonMenu) boutonMenu.setAttribute("aria-expanded", "false");
+    boutonsMenu.forEach(b=>b.setAttribute("aria-expanded","false"));
     if (dernierFocus && dernierFocus.focus) dernierFocus.focus();
   }
-  if (boutonMenu) boutonMenu.addEventListener("click", ouvrirMenu);
+  boutonsMenu.forEach(b=>b.addEventListener("click",ouvrirMenu));
   $$("[data-b-fermer-menu]").forEach(function (b) { b.addEventListener("click", fermerMenu); });
   if (tiroir) {
     tiroir.addEventListener("keydown", function (e) {

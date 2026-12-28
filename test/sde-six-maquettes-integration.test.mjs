@@ -14,7 +14,7 @@ test("Public 01 · Accueil : Ézéchiel 37, deux accès réels et le prochain ra
  assert.match(hero.querySelector("h1").textContent,/Un réveil se lève/);
  assert.match(hero.querySelector(".b-surtitre").textContent,/Mouvement SDE · Ézéchiel 37/);
  assert.match(hero.querySelector(".b-heros-verset").textContent,/Ézéchiel 37:9/);
- assert.deepEqual([...hero.querySelectorAll(".b-actions a")].map(a=>a.getAttribute("href")),["#vision","#rassemblements"]);
+ assert.deepEqual([...hero.querySelectorAll(".b-actions a")].map(a=>a.getAttribute("href")),["/rejoindre","#rassemblements"]);
  assert.ok(doc.querySelector("[data-b-bandeau] [data-b-participer]"),"le prochain rassemblement n'est pas supprimé");
  assert.match(CSS_BRAISES(),/prefers-reduced-motion/);
 });
@@ -38,7 +38,7 @@ test("Public 03/04 · Recherche et menu accessibles sur mobile et ordinateur, an
  const doc=documentDe("portail.html");
  assert.ok(doc.querySelector('.b-pied a[href="/rechercher"]'),"recherche du site joignable");
  assert.ok(doc.querySelector("#b-menu-bouton[aria-controls='b-tiroir']"),"menu mobile");
- assert.equal(doc.querySelectorAll(".b-nav a").length,5,"navigation ordinateur");
+ assert.equal(doc.querySelectorAll(".b-nav a").length,6,"navigation ordinateur");
  assert.ok(doc.querySelector("[data-b-pause][aria-pressed]"),"pause des animations");
  assert.equal(doc.querySelectorAll('link[href*="sde-six-maquettes-2027.css"],link[href*="sde-digital-universe"]').length,0,"anciens calques retirés");
 });
@@ -139,7 +139,7 @@ test("Recette 2027 · contrastes réels et contrôles mobiles corrigés",()=>{
  assert.match(css,/-webkit-text-fill-color:#132139!important/);
  assert.match(css,/\.sde-shell-portal-label/);
  assert.match(css,/\.sde-reader-tools\{\s*bottom:calc\(84px \+ env\(safe-area-inset-bottom,0px\)\)!important/);
- assert.match(shell,/sde-shell-portal-label","Portail"/);
+ assert.match(shell,/sde-shell-portal-label","Mon espace"/);
  assert.match(sw,/sde-public-shell-20261113-unique-source-v3/);
  assert.match(audit,/CONTRASTE_NAV_SDE/);
  assert.match(audit,/visualQA\.contrast<4\.5/);

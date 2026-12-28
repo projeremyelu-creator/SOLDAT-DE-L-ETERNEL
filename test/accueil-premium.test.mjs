@@ -27,7 +27,7 @@ test('Accueil : huit sections dans l’ordre retenu par la refonte',()=>{
 test('Accueil : en-tête avec logo, navigation, Mon espace et Soutenir',()=>{
  const d=documentDe('portail.html'),h=d.querySelector('header.b-entete');
  assert.ok(h.querySelector('a.b-logo[href="/"] img[src="/vitrine/logo-96.webp"]'));
- assert.equal(h.querySelectorAll('.b-nav a').length,5);
+ assert.equal(h.querySelectorAll('.b-nav a').length,6);
  assert.ok(h.querySelector('a[href="/portail"]')&&h.querySelector('a.b-btn[href="/soutenir"]')&&h.querySelector('#b-menu-bouton'));
  assert.ok(d.querySelector('.b-pied a[href="/rechercher"]'),'la recherche reste joignable depuis le pied de page');
 });

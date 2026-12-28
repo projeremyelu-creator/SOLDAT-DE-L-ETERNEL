@@ -29,8 +29,9 @@ ADRESSE = "Cocody Deux-Plateaux, Abidjan, Côte d'Ivoire"
 NAV = [
     ("/mouvement", "Le mouvement"),
     ("/programmes", "Programmes"),
+    ("/academy", "Formation"),
+    ("/missions", "Missions"),
     ("/rejoindre", "Rejoindre"),
-    ("/soldiers-tv", "Soldiers TV"),
     ("/contact", "Contact"),
 ]
 
@@ -39,6 +40,7 @@ ICONES = {
     "agenda": '<path d="M4 5.5h16V21H4zM4 10h16M8.5 3v4M15.5 3v4"/>',
     "rejoindre": '<path d="M10 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8M3 21v-1.5a7 7 0 0 1 11.5-5.4M18.5 14v7M15 17.5h7"/>',
     "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    "soutenir": '<path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.5a5.5 5.5 0 0 0 0-7.8Z"/>',
     "whatsapp": '<path d="M20 11.6a8.3 8.3 0 0 1-12.4 7.2L3.5 20l1.3-3.9A8.3 8.3 0 1 1 20 11.6z"/><path d="M9 8.4c.2-.5.5-.6.8-.6h.5c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.5.9 1.3 1.7 2.3 2.2.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.4.2.4.4 0 .5-.1 1.1-.5 1.4-.5.4-1.3.7-2.3.4-1.3-.4-2.6-1.2-3.7-2.4-1-1.1-1.6-2.3-1.8-3.2-.2-.9 0-1.6.4-1.9z"/>',
 }
 
@@ -122,7 +124,7 @@ def jsonld_evenements():
 
 def entete(p):
     liens = "".join(f'<a href="{h}">{t}</a>' for h, t in NAV)
-    liens_tiroir = "".join(f'<a href="{h}">{t}</a>' for h, t in [("/", "Accueil")] + NAV)
+    liens_tiroir = "".join(f'<a href="{h}">{t}</a>' for h, t in [("/", "Accueil"), ("/soutenir", "Soutenir")] + NAV)
     return f"""<body class="b-page">
 <a class="b-evitement" href="#contenu">Aller au contenu</a>
 <div class="b-banniere" id="site-banniere-slot"></div>
@@ -143,7 +145,7 @@ def entete(p):
   <div class="b-tiroir-haut"><span class="b-logo"><img src="/vitrine/logo-96.webp" alt="" width="40" height="40"><span>Menu</span></span><button class="b-tiroir-fermer" type="button" data-b-fermer-menu>Fermer</button></div>
   <nav aria-label="Menu principal" data-b-nav>{liens_tiroir}</nav>
   <div class="b-tiroir-secondaire sde-shell-quick">
-   <a href="/rubriques">Toutes les rubriques</a><a href="/aleph-12">Alpha 12 · Jeûne et prière</a><a href="/album-infire">IN FIRE · Albums</a><a href="/academy">Soldiers Academy</a>
+   <a href="/rubriques">Toutes les rubriques</a><a href="/soldiers-tv">Soldiers TV</a><a href="{WA}">WhatsApp du secrétariat</a><a href="/aleph-12">Alpha 12 · Jeûne et prière</a><a href="/album-infire">IN FIRE · Albums</a><a href="/academy">Soldiers Academy</a>
    <a href="/priere">Confier une prière</a><a href="/enseignements">Enseignements</a><a href="/mediatheque">Médiathèque</a><a href="/soldier-quest">Parcours d'engagement (Soldier Quest)</a><a href="/missions">Projets du mouvement</a><a href="/missions-humanitaires">Actions humanitaires</a><a href="/gouvernance">Gouvernance</a><a href="/transparence">Transparence</a>
   </div>
   <div class="b-actions"><a class="b-btn b-btn--principal" href="/soutenir">Soutenir le mouvement</a><a class="b-btn b-btn--secondaire" href="/portail">Mon espace membre</a></div>
@@ -198,7 +200,8 @@ def pied(p):
  <a href="/">{icone("accueil")}Accueil</a>
  <a href="/programmes">{icone("agenda")}Agenda</a>
  <a href="/rejoindre">{icone("rejoindre")}Rejoindre</a>
- <a class="b-barre-wa" href="{WA}" target="_blank" rel="noopener noreferrer">{icone("whatsapp")}WhatsApp</a>
+ <a href="/soutenir">{icone("soutenir")}Soutenir</a>
+ <button type="button" class="b-barre-plus" data-b-ouvrir-menu aria-controls="b-tiroir" aria-expanded="false">{icone("menu")}Plus</button>
 </nav>
 {DIALOGUE if p.get("dialogue") else ""}{p.get("pied_extra", "")}</body>
 </html>
@@ -295,7 +298,7 @@ ACCUEIL = {
    <span class="b-surtitre b-garde">Mouvement SDE · Ézéchiel 37</span>
    <h1 class="b-h1" id="titre-accueil">Un réveil se lève. <em>Levez-vous avec lui.</em></h1>
    <p class="b-heros-phrase">Les Soldats de l'Éternel : un mouvement interconfessionnel né à Abidjan, présent dans six pays, pour rassembler, former, réveiller et envoyer une génération.</p>
-   <div class="b-actions"><a class="b-btn b-btn--principal" href="#vision">Découvrir la vision</a><a class="b-btn b-btn--secondaire" href="#rassemblements">Prochain rassemblement</a></div>
+   <div class="b-actions"><a class="b-btn b-btn--principal" href="/rejoindre">Devenir aspirant</a><a class="b-btn b-btn--secondaire" href="#rassemblements">Prochain rassemblement</a></div>
    <p class="b-heros-verset">« Esprit, viens des quatre vents, souffle sur ces morts, et qu'ils revivent ! »<b>Ézéchiel 37:9</b></p>
   </div>
  </div>
@@ -361,7 +364,7 @@ ACCUEIL = {
   <div class="b-grille b-grille--3">
    <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/infire-2026/affiche-officielle.webp" alt="Affiche officielle d'IN FIRE 2026" width="640" height="400" loading="lazy"><div class="b-carte-corps"><p class="b-meta">Conférence internationale · chaque année</p><h3>IN FIRE</h3><p>Le grand rassemblement annuel pour le réveil spirituel des nations. Dernière édition : 31 octobre 2026, Église MADEG, Cocody.</p><a class="b-lien-fleche" href="/album-infire">Revivre IN FIRE</a></div></article>
    <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/illus/tpa-2026-mobile.webp" srcset="/vitrine/illus/tpa-2026-mobile.webp 480w, /vitrine/illus/tpa-2026.webp 900w" sizes="(max-width: 899px) 92vw, 380px" alt="Affiche de la Traversée Prophétique Annuelle 2026" width="640" height="400" loading="lazy" decoding="async"><div class="b-carte-corps"><p class="b-meta" data-b-prochaine="tpa">Dernière édition : <time datetime="2026-12-18T20:00:00+00:00">18 décembre 2026</time> · en ligne</p><h3>Traversée Prophétique Annuelle (TPA)</h3><p>Une nuit de prière et de consécration pour passer d'une année à l'autre dans la foi.</p><a class="b-lien-fleche" href="/programmes#tpa-2026">Voir la fiche</a></div></article>
-   <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/photos/intercession.jpg" alt="Une femme en prière" width="640" height="400" loading="lazy" style="object-position:50% 25%"><div class="b-carte-corps"><p class="b-meta" data-b-prochaine="alpha-12"><time datetime="2027-01-04">Du 4 au 15 janvier 2027</time></p><h3>Alpha 12 et Oméga 12</h3><p>Douze jours de jeûne et de prière pour ouvrir l'année, et douze pour la fermer.</p><a class="b-lien-fleche" href="/aleph-12">Voir la fiche</a></div></article>
+   <article class="b-carte b-revele"><img class="b-carte-image b-alpha-card-logo" src="/vitrine/photos/alpha-12-logo-2027.webp" alt="Logo officiel ALPHA 12" width="768" height="768" loading="lazy"><div class="b-carte-corps"><p class="b-meta" data-b-prochaine="alpha-12"><time datetime="2027-01-04">Du 4 au 15 janvier 2027</time></p><h3>Alpha 12 et Oméga 12</h3><p>Douze jours de jeûne et de prière pour ouvrir l'année, et douze pour la fermer.</p><a class="b-lien-fleche" href="/aleph-12">Voir la fiche</a></div></article>
   </div>
   <p style="margin-top:32px"><a class="b-btn b-btn--secondaire" href="/programmes#agenda">Tout l'agenda</a></p>
  </div>
@@ -665,7 +668,7 @@ PROGRAMMES = {
    </div>
   </article>
   <article class="b-fiche" id="alpha-12" aria-labelledby="titre-alpha">
-   <img src="/vitrine/photos/intercession.jpg" alt="Une femme en prière" width="640" height="480" loading="lazy" style="object-position:50% 25%">
+   <img class="b-alpha-card-logo" src="/vitrine/photos/alpha-12-logo-2027.webp" alt="Logo officiel ALPHA 12" width="768" height="768" loading="lazy">
    <div class="b-texte">
     <p class="b-meta" data-b-prochaine="alpha-12"><time datetime="2027-01-04">Du 4 au 15 janvier 2027</time></p>
     <h3 class="b-h2" id="titre-alpha">Alpha 12 et Oméga 12</h3>
@@ -704,7 +707,7 @@ PROGRAMMES = {
 # Rejoindre (adhésion) — servi sur /rejoindre
 # Contact — servi sur /contact
 # ---------------------------------------------------------------------------
-PROGRAMMES_ADHESION = ["Traversée Prophétique Mensuelle", "IN FIRE", "Soldiers Academy", "Holy Talk & Holy Day", "Missions & actions solidaires", "Holy Brunch", "ALEPH 12"]
+PROGRAMMES_ADHESION = ["Traversée Prophétique Mensuelle", "IN FIRE", "Soldiers Academy", "Holy Talk & Holy Day", "Missions & actions solidaires", "Holy Brunch", "Alpha 12"]
 POLES_ADHESION = ["Réveil, évangélisation & missions", "Impact social & humanitaire", "Logistique & organisation", "Communication, médias & digital", "Formation & développement intégral"]
 
 
@@ -725,21 +728,24 @@ def options(liste, vide):
 REJOINDRE = {
     "fichier": "rejoindre.html", "chemin": "/rejoindre",
     "titre": "Rejoindre le mouvement | Soldats de l'Éternel (SDE)",
-    "description": "Devenez Soldat de l'Éternel : une demande d'adhésion en quelques minutes, une réponse du secrétariat sur WhatsApp sous 48 heures.",
+    "description": "Découvrez le parcours d’adhésion SDE : accueil comme aspirant, quatre mois de formation, entretien et validation.",
     "pied_extra": f'<script defer src="/vitrine/sde-suivi-demande.js?v={V}"></script>\n',
     "corps": heros_page("Rejoindre", "Devenez Soldat de l'Éternel.",
-                        "Une demande, une réponse du secrétariat sur WhatsApp sous 48 heures, puis votre place dans un pôle. Vous gardez votre assemblée locale.",
+                        "Vous commencez comme aspirant, puis grandissez et servez au sein du mouvement. Vous gardez votre assemblée locale.",
                         [("/", "Accueil"), ("/rejoindre", "Rejoindre")]) + f"""
 <section class="b-section" id="rejoindre" data-surface="cendre" aria-labelledby="titre-rejoindre">
  <div class="b-conteneur b-deux-colonnes">
   <div>
    <span class="b-surtitre">Demande d'adhésion</span>
-   <h2 class="b-h2" id="titre-rejoindre">Trois étapes, pas plus.</h2>
-   <ol class="b-verbes" style="margin-top:32px">
-    <li><div><b>Vous écrivez</b><span>Le formulaire prend environ trois minutes.</span></div></li>
-    <li><div><b>Le secrétariat répond</b><span>Sur WhatsApp, sous 48 heures, pour faire connaissance.</span></div></li>
-    <li><div><b>Vous servez</b><span>Vous rejoignez un pôle et les rassemblements du mouvement.</span></div></li>
+   <h2 class="b-h2" id="titre-rejoindre">Votre parcours en 5 étapes.</h2>
+   <ol class="b-verbes b-parcours-aspirant" id="parcours-aspirant" style="margin-top:32px">
+    <li><div><b>Découvrez</b><span>Participez aux rencontres ouvertes et découvrez la vision du mouvement.</span></div></li>
+    <li><div><b>Devenez aspirant</b><span>Envoyez votre demande. Le secrétariat vous contacte pour vous accueillir et vous orienter.</span></div></li>
+    <li><div><b>Grandissez pendant quatre mois</b><span>Participez aux programmes, inscrivez-vous et suivez la formation de base à <a href="/academy">Soldiers Academy</a>.</span></div></li>
+    <li><div><b>Rencontrez le comité</b><span>Après validation des étapes, un entretien permet au comité d’examiner votre parcours.</span></div></li>
+    <li><div><b>Devenez nouvelle recrue</b><span>La validation du comité confirme votre admission. Vous pouvez alors poursuivre votre engagement et servir selon votre orientation.</span></div></li>
    </ol>
+   <div class="b-alerte b-adhesion-regles" role="note"><strong>Cotisations et solidarité</strong><p>Pas de cotisation obligatoire pour les aspirants. À compter du 1er janvier 2027, la cotisation mensuelle est de 1 000 FCFA après validation comme nouvelle recrue. L’assistance sociale obligatoire est réservée aux membres à jour de cotisations ; une aide volontaire peut toutefois être accordée aux aspirants.</p></div>
    <p class="b-aide" style="margin-top:24px">Déjà membre ? <a href="/portail">Ouvrir mon espace</a>.</p>
   </div>
   <div>
@@ -765,7 +771,7 @@ REJOINDRE = {
    </form>
    <div class="b-confirmation" id="adhesion-confirmation" hidden>
     <h3>Votre demande est envoyée.</h3>
-    <p>Le secrétariat vous écrit sur WhatsApp sous 48 heures. En attendant, suivez la vie du mouvement sur la chaîne WhatsApp.</p>
+    <p>Le secrétariat vous contactera sur WhatsApp. Cette demande n’est pas une validation comme nouvelle recrue. En attendant, suivez la vie du mouvement sur la chaîne WhatsApp.</p>
     <p data-b-conf-ref></p>
     <div class="b-actions"><a class="b-btn b-btn--principal" href="{WA_CHAINE}" target="_blank" rel="noopener noreferrer">Suivre la chaîne WhatsApp</a><a class="b-btn b-btn--secondaire" href="/programmes">Voir les rassemblements</a></div>
    </div>
@@ -875,7 +881,7 @@ SOUTENIR = {
  <div class="b-conteneur">
   <div class="b-entete-section"><span class="b-surtitre">Les missions</span><h2 class="b-h2" id="titre-missions">Ce que votre soutien rend possible</h2></div>
   <div class="b-grille b-grille--3">
-   <article class="b-carte"><img class="b-carte-image" src="/vitrine/infire-2026/affiche-officielle.webp" alt="" width="640" height="400" loading="lazy"><div class="b-carte-corps"><h3>IN FIRE 2027</h3><p>Accueil, sonorisation et organisation de la prochaine conférence internationale.</p><a class="b-lien-fleche" href="#formulaire" data-b-projet="in-fire-2027">Soutenir IN FIRE</a></div></article>
+   <article class="b-carte"><img class="b-carte-image" src="/vitrine/photos/hero-sde-640.webp" alt="Participants à un rassemblement SDE" width="640" height="426" loading="lazy"><div class="b-carte-corps"><h3>IN FIRE 2027</h3><p>Accueil, sonorisation et organisation de la prochaine conférence internationale.</p><a class="b-lien-fleche" href="#formulaire" data-b-projet="in-fire-2027">Soutenir IN FIRE</a></div></article>
    <article class="b-carte"><img class="b-carte-image" src="/vitrine/photos/veuves.jpg" alt="" width="640" height="400" loading="lazy"><div class="b-carte-corps"><h3>Missions humanitaires</h3><p>Vivres et accompagnement pour les veuves d'Abidjan et les orphelins de Daloa.</p><a class="b-lien-fleche" href="#formulaire" data-b-projet="missions-humanitaires">Soutenir les missions</a></div></article>
    <article class="b-carte"><img class="b-carte-image" src="/vitrine/illus/livre-academy.webp" alt="" width="640" height="400" loading="lazy"><div class="b-carte-corps"><h3>Soldiers Academy</h3><p>Formation des disciples et des responsables du mouvement.</p><a class="b-lien-fleche" href="#formulaire" data-b-projet="soldiers-academy">Soutenir la formation</a></div></article>
   </div>

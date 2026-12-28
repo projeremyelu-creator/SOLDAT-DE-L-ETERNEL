@@ -15,7 +15,7 @@ const policy="/confidentialite";
 test("Les cinq pôles partagent les identifiants de l'adhésion sans perdre leurs titres officiels",()=>{
  const contact=new JSDOM(read("public/vitrine/rejoindre.html")).window.document;
  const select=contact.querySelector("#a-pole");
- assert.equal(select.options.length,6,"Cinq pôles et un choix vide");
+ assert.equal(select.options.length,7,"Cinq pôles, un choix vide et un choix de découverte");
  for(const [slug,sigle,reference] of noms){
   const dom=new JSDOM(read("public/vitrine/"+slug+".html"));
   const d=dom.window.document;

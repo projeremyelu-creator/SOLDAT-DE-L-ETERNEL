@@ -60,7 +60,7 @@ test("refonte : accueil, textes du document de référence",()=>{
 });
 test("refonte étape 4 : Rejoindre, Soutenir et pied de page selon la refonte",()=>{
  const rej=read("public/vitrine/rejoindre.html"),sout=read("public/vitrine/soutenir.html"),js=read("public/vitrine/braises/braises.js");
- for(const t of ["Ville ou commune","Pôle qui vous attire","Programme qui vous intéresse","Envoyer ma demande","Votre demande est envoyée.","Le secrétariat vous écrit sur WhatsApp sous 48 heures"])assert.ok(rej.includes(t),t);
+ for(const t of ["Ville ou commune","Pôle qui vous attire","Programme qui vous intéresse","Envoyer ma demande","Votre demande est envoyée.","Le secrétariat vous contactera sur WhatsApp"])assert.ok(rej.includes(t),t);
  assert.ok(rej.includes('name="pole"')&&js.includes("data[c.name] = c.value.trim()"),"le pôle est transmis à l'API");
  for(const t of ["5 000 FCFA","10 000 FCFA","25 000 FCFA","Autre montant","Moyen de paiement","Recevoir les modalités"])assert.ok(sout.includes(t),t);
  for(const n of PAGES_BRAISES)assert.ok(read("public/vitrine/"+n).includes('href="/confidentialite">Confidentialité</a>'),n+" : lien de confidentialité dans le pied de page");

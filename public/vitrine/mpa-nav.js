@@ -10,7 +10,7 @@
     ]},
     {title:"Programmes", links:[
       ["Agenda", "/vitrine/programmes#agenda", "Prochains rendez-vous"],
-      ["Tous les programmes", "/vitrine/programmes#programmes", "Formations et réunions"],
+      ["Tous les programmes", "/programmes#a-venir", "Formations et réunions"],
       ["IN FIRE 2026", "/vitrine/programmes#infire", "Conférence internationale"],
       ["Soldiers Academy", "/vitrine/academy", "Préinscription"],
       ["Prières et intercession", "/vitrine/prieres", "Temps de prière et contact"]

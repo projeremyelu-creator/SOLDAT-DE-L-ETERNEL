@@ -1,15 +1,16 @@
 /* Refonte « Le champ de braises » (décembre 2026) : contrat des pages publiques refaites.
-   Remplace les contrats de l'ancienne coque publique pour ces sept pages. */
+   Remplace les contrats de l'ancienne coque publique pour ces huit pages. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 
 const read = (f) => readFileSync(f, 'utf8');
-export const PAGES_BRAISES = ['portail.html', 'mouvement.html', 'programmes.html', 'rejoindre.html', 'contact.html', 'soutenir.html', 'soldiers-tv.html'];
+import {PAGES_BRAISES, ROUTES_BRAISES as ROUTES_ATTENDUES} from './helpers/braises.mjs';
+export {PAGES_BRAISES};
 const doc = (name) => new JSDOM(read('public/vitrine/' + name)).window.document;
 
-test('Braises : les sept pages portent le système autonome et aucune couche historique', () => {
+test('Braises : les huit pages portent le système autonome et aucune couche historique', () => {
   for (const name of PAGES_BRAISES) {
     const html = read('public/vitrine/' + name);
     assert.match(html, /<html lang="fr"[^>]*data-sde-braises="1"/, name);
@@ -23,7 +24,7 @@ test('Braises : les sept pages portent le système autonome et aucune couche his
 });
 
 test('Braises : une seule navigation rendue côté serveur, identique partout', () => {
-  const attendu = ['/mouvement', '/programmes', '/rejoindre', '/soldiers-tv', '/contact'];
+  const attendu = ['/mouvement', '/programmes', '/academy', '/missions', '/rejoindre', '/contact'];
   for (const name of PAGES_BRAISES) {
     const d = doc(name);
     const liens = [...d.querySelectorAll('.b-nav a')].map((a) => a.getAttribute('href'));
@@ -32,7 +33,7 @@ test('Braises : une seule navigation rendue côté serveur, identique partout', 
     assert.ok(d.getElementById('contenu'), name + ' cible #contenu');
     assert.equal(d.querySelectorAll('h1').length, 1, name + ' une seule h1');
     const barre = [...d.querySelectorAll('.b-barre-bas a')].map((a) => a.textContent.trim());
-    assert.deepEqual(barre, ['Accueil', 'Agenda', 'Rejoindre', 'WhatsApp'], name + ' barre mobile');
+    assert.deepEqual(barre, ['Accueil', 'Agenda', 'Rejoindre', 'Soutenir'], name + ' barre mobile');
     assert.ok(d.querySelector('#site-banniere-slot'), name + ' emplacement de bannière');
     assert.ok(d.querySelector('[data-b-pause]'), name + ' bouton de pause des animations');
   }
@@ -240,8 +241,9 @@ test('Braises : une date passée est toujours présentée comme « Dernière éd
   assert.match(futur.tpa, /^Vendredi 18 décembre 2099 · 20h00/, 'la prochaine date remplace la mention');
 });
 
-test('Braises : l\'audit mobile contrôle les sept pages refaites avec leurs propres critères', async () => {
+test('Braises : l\'audit mobile contrôle les huit pages refaites avec leurs propres critères', async () => {
   const {ROUTES_BRAISES} = await import('../scripts/audit-braises.mjs');
+  assert.deepEqual([...ROUTES_BRAISES].sort(), Object.keys(ROUTES_ATTENDUES).sort());
   assert.equal(ROUTES_BRAISES.length, PAGES_BRAISES.length);
   const audit = read('scripts/audit-public-mobile.mjs');
   assert.match(audit, /ROUTES_BRAISES\.includes\(c\.path\)/);

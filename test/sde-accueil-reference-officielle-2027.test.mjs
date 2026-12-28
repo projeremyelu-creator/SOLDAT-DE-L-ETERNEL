@@ -22,7 +22,7 @@ test("Accueil : deux actions, texte biblique, film joignable et rassemblement v�
  const d=page(),hero=d.querySelector(".b-heros");
  assert.match(hero.querySelector("h1").textContent,/Un réveil se lève/);
  assert.match(hero.textContent,/Ézéchiel 37:9/);
- assert.deepEqual([...hero.querySelectorAll(".b-actions a")].map(a=>a.getAttribute("href")),["#vision","#rassemblements"]);
+ assert.deepEqual([...hero.querySelectorAll(".b-actions a")].map(a=>a.getAttribute("href")),["/rejoindre","#rassemblements"]);
  assert.ok(documentDe("mouvement.html").getElementById("film"),"le film est sur la page Mouvement");
  assert.equal(d.querySelector('#rassemblements time').getAttribute("datetime"),tpa.debut);
  assert.ok(d.querySelector("[data-b-bandeau] [data-b-decompte]"),"compte à rebours réel conservé");

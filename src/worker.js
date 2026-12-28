@@ -881,17 +881,38 @@ async function apiTemoignagesPublics(env) {
 const txt = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
 const lienSite = (v) => { const l = txt(v, 300); return /^(\/(?!\/)|#|https:\/\/)/.test(l) ? l : ""; };
 const imageProg = (v) => { const l = txt(v, 120); return /^\/vitrine\/illus\/[\w.-]+\.svg$/.test(l) ? l : ""; };
-export function assainirSite(docs) {
+// Ne pas effacer les données éditoriales : une annonce TPA de 2026 est
+// simplement écartée de la vitrine une fois l’édition achevée.
+export function annonceSDEExpiree(p, maintenant = Date.now()) {
+  if (maintenant < Date.parse("2026-12-19T00:00:00Z")) return false;
+  const norm = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const titre = norm(p?.titre || p?.texte);
+  const texte = norm([p?.titre, p?.texte, p?.rythme, p?.lien].join(" "));
+  if (!/\btpa\b|traversee prophetique annuelle/.test(texte)) return false;
+  if (/\b20(2[7-9]|[3-9][0-9])\b/.test(texte)) return false;
+  return /tpa-2026|\b2026\b|18 decembre/.test(texte) || titre === "traversee prophetique annuelle - tpa";
+}
+export function lienContactPublic(type, valeur) {
+  const texte = String(valeur || "").trim();
+  if (type === "contact" && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(texte)) return { texte, href: "mailto:" + texte };
+  if (type === "tel" && /^[+\d][\d\s().-]{5,}$/.test(texte)) {
+    let num = texte.replace(/[\s().-]/g, "");
+    if (num.startsWith("00")) num = "+" + num.slice(2);
+    return { texte, href: "tel:" + num };
+  }
+  return null;
+}
+export function assainirSite(docs, maintenant = Date.now()) {
   const c = docs.contact || {}, pr = docs.programmes || {}, b = docs.banniere || {};
   const email = txt(c.email, 120), tel = txt(c.telephone, 40);
   const liste = (Array.isArray(pr.liste) ? pr.liste : []).slice(0, 20).map((x) => ({
     titre: txt(x?.titre, 120), rythme: txt(x?.rythme, 80), texte: txt(x?.texte, 400),
     lien: lienSite(x?.lien), libelle: txt(x?.libelle, 40), image: imageProg(x?.image), feu: x?.feu === true
-  })).filter((x) => x.titre);
+  })).filter((x) => x.titre && !annonceSDEExpiree(x, maintenant));
   return {
     contact: { email: /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : "", telephone: /^[+\d][\d\s().-]{5,}$/.test(tel) ? tel : "" },
     programmes: liste,
-    banniere: b.actif === false ? { texte: "", lien: "" } : { texte: txt(b.texte, 200), lien: lienSite(b.lien) }
+    banniere: b.actif === false || annonceSDEExpiree(b, maintenant) ? { texte: "", lien: "" } : { texte: txt(b.texte, 200), lien: lienSite(b.lien) }
   };
 }
 async function donneesSite(env) {
@@ -921,8 +942,8 @@ export function htmlBanniere(b) {
 // L'agenda Programmes possède déjà son programme phare TPA. Ne pas empiler
 // une seconde annonce administrable au-dessus de l'en-tête unique.
 // Le document en base et l'affichage de la bannière sur Contact restent intacts.
-export function bannierePourPage(page, banniere) {
-  return page === "programmes" ? "" : htmlBanniere(banniere);
+export function bannierePourPage(page, banniere, maintenant = Date.now()) {
+  return page === "programmes" || annonceSDEExpiree(banniere, maintenant) ? "" : htmlBanniere(banniere);
 }
 async function injecterSite(reponse, env, page) {
   try {
@@ -934,8 +955,10 @@ async function injecterSite(reponse, env, page) {
     const banniere = bannierePourPage(page, site.banniere);
     /* La bannière administrable se place dans son emplacement réservé, sous le lien d'évitement. */
     if (banniere) r = r.on("#site-banniere-slot", { element(e) { e.setInnerContent(banniere, { html: true }); } });
-    if (site.contact.email) r = r.on("#c-mail", { element(e) { e.setInnerContent(site.contact.email); } });
-    if (site.contact.telephone) r = r.on("#c-tel", { element(e) { e.setInnerContent(site.contact.telephone); } });
+    const mail = lienContactPublic("contact", site.contact.email), tel = lienContactPublic("tel", site.contact.telephone);
+    const modifierCoord = (coord) => ({ element(e) { e.setInnerContent(coord.texte); e.setAttribute("href", coord.href); } });
+    if (mail) r = r.on("#c-mail, footer a[href='mailto:infosoldat@gmail.com']", modifierCoord(mail));
+    if (tel) r = r.on("#c-tel, footer a[href='tel:+2250778689573']", modifierCoord(tel));
     if (page === "programmes" && site.programmes.length) r = r.on(".programmes", { element(e) { e.setInnerContent(htmlProgrammes(site.programmes), { html: true }); } });
     const n = r.transform(reponse);
     n.headers.set("cache-control", "public, max-age=60");

@@ -59,7 +59,7 @@ test('Accueil : héros braises, deux actions et prochain rassemblement compact',
  assert.equal((html.match(/<img[^>]+src="\/vitrine\/illus\/tpa-2026\.webp"[^>]+fetchpriority/g)||[]).length,0,'pas de grande affiche prioritaire');
  assert.ok(html.includes('href="/programmes#tpa-2026"'));
  assert.ok(html.includes('datetime="2026-12-18T20:00:00+00:00"'));
- assert.deepEqual([...hero.querySelectorAll('.b-actions a')].map(a=>a.getAttribute('href')),['#vision','#rassemblements']);
+ assert.deepEqual([...hero.querySelectorAll('.b-actions a')].map(a=>a.getAttribute('href')),['/rejoindre','#rassemblements']);
  const css=CSS_BRAISES();
  assert.match(css,/@media \(max-width: 899px\)/);
  assert.match(css,/prefers-reduced-motion/);
@@ -203,7 +203,7 @@ test('La refonte 2+3 remplace bien les structures et couleurs de l’ancienne mo
  const html=file('public/vitrine/portail.html');
  const hero=new JSDOM(html).window.document.querySelector('.b-heros .b-actions');
  assert.ok(hero,'Héros de la refonte absent de la page publique');
- assert.deepEqual([...hero.querySelectorAll('a')].map(a=>a.getAttribute('href')),['#vision','#rassemblements']);
+ assert.deepEqual([...hero.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/rejoindre','#rassemblements']);
  const shell=file('public/vitrine/sde-shell-public.css');
  assert.match(shell,/\.sde23-actions/);
  assert.match(shell,/@media\(max-width:390px\)/);

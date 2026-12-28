@@ -20,7 +20,8 @@
  const programLink=(href,icon,title,subtitle)=>{
    const link=make("a","","");
    link.href=href;
-   const visual=make("span","sde-ref-program-icon",icon);visual.setAttribute("aria-hidden","true");
+   const visual=make("span","sde-ref-program-icon",href==="/aleph-12"?"":icon);visual.setAttribute("aria-hidden","true");
+   if(href==="/aleph-12"){ const logo=make("img","sde-alpha-agenda-logo","");logo.src="/vitrine/photos/alpha-12-logo-2027.webp";logo.alt="";logo.width=56;logo.height=56;visual.append(logo); }
    const copy=make("span","");
    copy.append(make("strong","",title),make("small","",subtitle));
    link.append(visual,copy);
@@ -56,7 +57,7 @@
    strip.setAttribute("aria-label","Programmes et rendez-vous du SDE");
    strip.append(
      programLink("/album-infire","🔥","IN FIRE","Archives 2024–2026"),
-     programLink("/aleph-12","♨","ALEPH 12","4 au 15 janvier 2027"),
+     programLink("/aleph-12","♨","ALPHA 12","4 au 15 janvier 2027"),
      programLink("/programmes#agenda","♧","AG extraordinaire","4 décembre 2026 · 19h30 en ligne")
    );
    const existingTpa=hero.querySelector(".sde-tpa-hero-card");

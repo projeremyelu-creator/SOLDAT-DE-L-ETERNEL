@@ -62,7 +62,7 @@ test("La bannière ne propose plus une ancienne conférence après décembre 202
   assert.match(jsx,/Retrouvez nos prochains rendez-vous et formations/);
   assert.match(jsx,/href="\/programmes#tpa-2026"/);
 });
-test("ALEPH 12 : fiche publique atteignable depuis l’accueil et l’agenda, sans horaire non confirmé",async()=>{
+test("ALPHA 12 : fiche publique atteignable, horaires validés et modalités auprès du secrétariat",async()=>{
   const accueil=new JSDOM(read("public/vitrine/portail.html")).window;
   const agenda=new JSDOM(read("public/vitrine/programmes.html")).window;
   assert.ok(accueil.document.querySelector('#rassemblements a[href="/aleph-12"]'));
@@ -79,11 +79,13 @@ test("ALEPH 12 : fiche publique atteignable depuis l’accueil et l’agenda, sa
     if(method==="HEAD"){assert.equal(await response.text(),"");continue;}
     const fiche=new JSDOM(await response.text()).window;
     const document=fiche.document;
-    assert.match(document.querySelector("h1").textContent,/ALEPH 12 : La Présence de Dieu/);
+    assert.match(document.querySelector("h1").textContent,/ALPHA 12\s*:\s*La Présence de Dieu/);
     assert.deepEqual([...document.querySelectorAll("main time")].map(el=>el.dateTime),["2027-01-04","2027-01-15"]);
-    assert.doesNotMatch(document.querySelector("main").textContent,/\d{1,2}\s*[h:]\s*\d{2}|meet\.google\.com/i);
+    assert.match(document.querySelector("main").textContent,/04 h 30.*05 h 30/s);
+    assert.match(document.querySelector("main").textContent,/20 h 00.*21 h 30/s);
+    assert.doesNotMatch(document.querySelector("main").innerHTML,/meet\.google\.com/i);
     const contact=document.querySelector('main a[href^="/contact"]');
-    assert.equal(new URL(contact.href,"https://mouvement-sde.org").searchParams.get("objet"),"ALEPH 12");
+    assert.equal(new URL(contact.href,"https://mouvement-sde.org").searchParams.get("objet"),"Alpha 12");
     fiche.close();
   }
   accueil.close();agenda.close();

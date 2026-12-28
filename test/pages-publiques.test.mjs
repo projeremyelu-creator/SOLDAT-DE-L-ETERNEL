@@ -106,7 +106,7 @@ test('Contact & adhésion : référence, étapes visibles et suivi sans donnée 
  const h=page('rejoindre'),js=lire('public/vitrine/sde-suivi-demande.js'),b=lire('public/vitrine/braises/braises.js');
  for(const id of ['form-suivi','s-ref','s-contact','suivi-res','suivi','adhesion-confirmation'])assert.ok(h.includes(`id="${id}"`),id);
  assert.ok(h.includes('data-b-conf-ref')&&b.includes('x.d.reference'),'la référence est affichée après envoi');
- assert.equal(new JSDOM(h).window.document.querySelectorAll('#rejoindre .b-verbes li').length,3,'étapes visibles');
+ assert.equal(new JSDOM(h).window.document.querySelectorAll('#rejoindre .b-verbes li').length,5,'étapes visibles');
  assert.ok(js.includes('/api/engager/suivi')&&!js.includes('innerHTML'));
  const {default:app}=await import('../src/worker.js');
  const ligne={cree:1790000000000,objet:'Devenir membre',tel:'+225 07 78 68 45 67',email:'Alice@Exemple.test',traite:0};
@@ -157,7 +157,7 @@ test('Notre Mouvement : film de présentation hébergé, sous la limite des ress
 test('Accueil : deux actions principales, la vision d’abord, et le film reste joignable',()=>{
  const d=documentDe('portail.html');
  const actions=[...d.querySelectorAll('.b-heros .b-actions a')].map(a=>a.getAttribute('href'));
- assert.deepEqual(actions,['#vision','#rassemblements'],'découvrir la vision, puis le prochain rassemblement');
+ assert.deepEqual(actions,['/rejoindre','#rassemblements'],'devenir aspirant, puis le prochain rassemblement');
  assert.ok(d.querySelector('a[href="/mouvement"]'),'la page Mouvement (et son film) est proposée depuis la vision');
  assert.ok(page('mouvement').includes('id="film"'));
 });
@@ -169,7 +169,7 @@ test('Réseaux sociaux : TikTok, Facebook et WhatsApp officiels dans tous les pi
  const hub=readdirSync('public/vitrine').filter(f=>f.endsWith('.html')&&lire('public/vitrine/'+f).includes('class="hub-footer"'));
  for(const f of hub){const h=lire('public/vitrine/'+f),pied=h.slice(h.indexOf('class="hub-footer"'),h.indexOf('</footer>',h.indexOf('class="hub-footer"')));assert.ok(pied.includes(TT)&&pied.includes(FB)&&pied.includes(WA),f+' : réseaux dans le pied de page hub')}
  const braises=readdirSync('public/vitrine').filter(f=>f.endsWith('.html')&&lire('public/vitrine/'+f).includes('class="b-pied"'));
- assert.equal(braises.length,7,'les sept pages refaites ont le nouveau pied de page');
+ assert.equal(braises.length,8,'les huit pages refaites ont le nouveau pied de page');
  for(const f of [...pages,...braises]){
   const h=lire('public/vitrine/'+f),pied=h.slice(h.indexOf('<footer'),h.indexOf('</footer>'));
   for(const [l,nom] of [[TT,'TikTok'],[FB,'Facebook'],[WA,'Chaîne WhatsApp']])assert.ok(pied.includes(lien(l)),f+' : '+nom);
@@ -224,7 +224,7 @@ test('Pages publiques : aucun lien vers l’administration, une seule entrée «
  assert.equal(d.querySelector('.b-entete a[href="/portail"]').textContent.trim(),'Mon espace');
  const js=lire('public/vitrine/portail-unifie.js');
  assert.ok(!js.includes('"/administration"'),'le script public ne pointe plus vers /administration');
- assert.deepEqual([...d.querySelectorAll('.b-barre-bas a')].map(a=>a.textContent.trim()),['Accueil','Agenda','Rejoindre','WhatsApp'],'barre mobile publique : destinations publiques nommées honnêtement');
+ assert.deepEqual([...d.querySelectorAll('.b-barre-bas a')].map(a=>a.textContent.trim()),['Accueil','Agenda','Rejoindre','Soutenir'],'barre mobile publique : destinations publiques nommées honnêtement');
 });
 test('Référencement : titres uniques et désambiguïsés, robots et sitemap cohérents',()=>{
  const titres=new Map();
