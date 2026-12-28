@@ -710,3 +710,12 @@ html.b-mouvement-pause .b-heros .b-h1 em { -webkit-text-fill-color: currentColor
 html.b-mouvement-pause .b-heros-verset { border-left-color: var(--braise); }
 html.b-mouvement-pause .b-heros-verset::before { display: none; }
 @media print { .b-revele, .b-revele * { transform: none !important; clip-path: none !important; } .b-entete::after, .b-heros-fond::after { display: none !important; } }
+
+/* ==========================================================================
+   Mouvement au défilement (GSAP + Lenis, mouvement.js). Sans ce script, rien ne s'applique.
+   ========================================================================== */
+html.lenis { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.b-gsap .b-verbes li { background: linear-gradient(90deg, var(--or), var(--flamme)) 0 100% / calc(var(--b-trait, 0) * 100%) 2px no-repeat; }
+.b-profondeur > figure > img { scale: 1.12; translate: 0 var(--b-prof, 0%); }
+@media print { .b-souffle span { opacity: 1 !important; } }
