@@ -531,6 +531,10 @@ body.b-tiroir-actif { overflow: hidden; }
 .sde-roadmap-milestones article p { color: #e4dbef; font-size: .9375rem; }
 .sde-roadmap-note { margin-top: var(--s4); font-size: .9375rem; color: #d9cfe6; }
 .b-statut { display: inline-block; margin-bottom: var(--s2); padding: 4px 12px; border-radius: 999px; font-size: .8125rem; font-weight: 700; background: rgba(246,241,231,.12); color: var(--cendre); border: 1px solid rgba(246,241,231,.35); }
+.b-a-venir { list-style: none; margin: 0; padding: 0; }
+.b-a-venir .b-statut { align-self: flex-start; margin: 0; background: var(--or); color: #1e1330; border-color: var(--or); }
+.b-a-venir h3 { overflow-wrap: anywhere; }
+@media (min-width: 720px) { .b-a-venir > :first-child { grid-column: span 2; } }
 [data-surface="cendre"] .b-statut { background: rgba(30,19,48,.06); color: var(--nuit); border-color: rgba(30,19,48,.25); }
 #tpa-affiche { display: block; border-radius: var(--r-carte); overflow: hidden; }
 #tpa-affiche img { display: block; width: 100%; height: auto; }
