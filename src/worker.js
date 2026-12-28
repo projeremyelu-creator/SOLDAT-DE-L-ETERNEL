@@ -72,8 +72,11 @@ const deB64url = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, 
 async function idDeEmail(email) { return "u_" + b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(email).toLowerCase()))).slice(0, 22); }
 function jetonAleatoire(n = 32) { const a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a); }
 function cookies(req) { const o = {}; (req.headers.get("cookie") || "").split(/;\s*/).forEach((c) => { const i = c.indexOf("="); if (i > 0) o[c.slice(0, i)] = decodeURIComponent(c.slice(i + 1)); }); return o; }
+// Clés refusées : elles viseraient le prototype partagé par toutes les requêtes du serveur.
+const CLES_INTERDITES = new Set(["__proto__", "constructor", "prototype"]);
 function fusion(a, b) {
   for (const [k, v] of Object.entries(b)) {
+    if (CLES_INTERDITES.has(k)) continue;
     if (v && typeof v === "object" && !Array.isArray(v) && a[k] && typeof a[k] === "object" && !Array.isArray(a[k])) fusion(a[k], v);
     else a[k] = v;
   }
