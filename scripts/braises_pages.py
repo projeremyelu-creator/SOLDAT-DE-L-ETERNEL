@@ -360,7 +360,7 @@ ACCUEIL = {
   <div class="b-entete-section b-revele"><span class="b-surtitre">Les rassemblements</span><h2 class="b-h2" id="titre-rassemblements">Des rendez-vous pour rallumer le feu.</h2><p class="b-chapeau">En ligne ou à Abidjan, chaque rassemblement est ouvert à tous, gratuitement.</p></div>
   <div class="b-grille b-grille--3">
    <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/infire-2026/affiche-officielle.webp" alt="Affiche officielle d'IN FIRE 2026" width="640" height="400" loading="lazy"><div class="b-carte-corps"><p class="b-meta">Conférence internationale · chaque année</p><h3>IN FIRE</h3><p>Le grand rassemblement annuel pour le réveil spirituel des nations. Dernière édition : 31 octobre 2026, Église MADEG, Cocody.</p><a class="b-lien-fleche" href="/album-infire">Revivre IN FIRE</a></div></article>
-   <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/illus/tpa-2026-mobile.webp" srcset="/vitrine/illus/tpa-2026-mobile.webp 480w, /vitrine/illus/tpa-2026.webp 900w" sizes="(max-width: 899px) 92vw, 380px" alt="Affiche de la Traversée Prophétique Annuelle 2026" width="640" height="400" loading="lazy" decoding="async"><div class="b-carte-corps"><p class="b-meta" data-b-prochaine="tpa"><time datetime="2026-12-18T20:00:00+00:00">18 décembre · 20h00 · en ligne</time></p><h3>Traversée Prophétique Annuelle (TPA)</h3><p>Une nuit de prière et de consécration pour passer d'une année à l'autre dans la foi.</p><a class="b-lien-fleche" href="/programmes#tpa-2026">Voir la fiche</a></div></article>
+   <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/illus/tpa-2026-mobile.webp" srcset="/vitrine/illus/tpa-2026-mobile.webp 480w, /vitrine/illus/tpa-2026.webp 900w" sizes="(max-width: 899px) 92vw, 380px" alt="Affiche de la Traversée Prophétique Annuelle 2026" width="640" height="400" loading="lazy" decoding="async"><div class="b-carte-corps"><p class="b-meta" data-b-prochaine="tpa">Dernière édition : <time datetime="2026-12-18T20:00:00+00:00">18 décembre 2026</time> · en ligne</p><h3>Traversée Prophétique Annuelle (TPA)</h3><p>Une nuit de prière et de consécration pour passer d'une année à l'autre dans la foi.</p><a class="b-lien-fleche" href="/programmes#tpa-2026">Voir la fiche</a></div></article>
    <article class="b-carte b-revele"><img class="b-carte-image" src="/vitrine/photos/intercession.jpg" alt="Une femme en prière" width="640" height="400" loading="lazy" style="object-position:50% 25%"><div class="b-carte-corps"><p class="b-meta" data-b-prochaine="alpha-12"><time datetime="2027-01-04">Du 4 au 15 janvier 2027</time></p><h3>Alpha 12 et Oméga 12</h3><p>Douze jours de jeûne et de prière pour ouvrir l'année, et douze pour la fermer.</p><a class="b-lien-fleche" href="/aleph-12">Voir la fiche</a></div></article>
   </div>
   <p style="margin-top:32px"><a class="b-btn b-btn--secondaire" href="/programmes#agenda">Tout l'agenda</a></p>
@@ -476,7 +476,7 @@ MOUVEMENT = {
         <strong id="rm-verbs">Réveiller · Restaurer · Organiser</strong>
       </div>
       <div class="sde-roadmap-milestones" id="rm-milestones">
-        <article><span>Rassemblements</span><h4>IN FIRE &amp; TPA 2026</h4><p>IN FIRE et Traversée Prophétique Annuelle, prévue le 18 décembre 2026.</p></article>
+        <article><span>Rassemblements</span><h4>IN FIRE &amp; TPA 2026</h4><p>IN FIRE, le 31 octobre 2026, et Traversée Prophétique Annuelle, le 18 décembre 2026.</p></article>
         <article><span>Gouvernance</span><h4>Portail &amp; cinq pôles</h4><p>Développer les cartes de membre et la coordination des pôles REV, ISH, LO, CMR et FDE.</p></article>
         <article><span>Réseau</span><h4>Liens entre les nations</h4><p>Renforcer les échanges entre Abidjan et les membres présents dans d’autres pays.</p></article>
       </div>
@@ -593,11 +593,12 @@ PROGRAMMES = {
   <article class="b-fiche" id="tpa-2026" aria-labelledby="titre-tpa">
    <a id="tpa-affiche" href="/vitrine/illus/tpa-2026.webp" aria-label="Ouvrir l'affiche officielle de la TPA 2026 en grand"><img src="/vitrine/illus/tpa-2026-mobile.webp" srcset="/vitrine/illus/tpa-2026-mobile.webp 480w, /vitrine/illus/tpa-2026.webp 900w" sizes="(max-width: 899px) 92vw, 480px" alt="Affiche officielle de la Traversée Prophétique Annuelle 2026" width="640" height="480" loading="lazy" decoding="async"></a>
    <div class="b-texte">
-    <p class="b-meta" data-b-prochaine="tpa"><time datetime="2026-12-18T20:00:00+00:00">Vendredi 18 décembre 2026 · 20h00 (heure d'Abidjan)</time></p>
+    <p class="b-statut">Événement terminé · édition 2026</p>
+    <p class="b-meta" data-b-prochaine="tpa">Dernière édition : <time datetime="2026-12-18T20:00:00+00:00">18 décembre 2026</time></p>
     <h3 class="b-h2" id="titre-tpa">Traversée Prophétique Annuelle (TPA)</h3>
     <p>Une nuit de prière, de consécration et de communion pour terminer l'année dans la foi et entrer dans la suivante avec une parole.</p>
-    <ul class="b-faits"><li><b>Où</b><span>En ligne, sur Google Meet</span></li><li><b>Pour qui</b><span>Ouvert à tous, gratuit</span></li><li><b>Après l'inscription</b><span>Lien de la réunion et rappels sur WhatsApp</span></li></ul>
-    <div class="b-actions"><button class="b-btn b-btn--principal" type="button" data-b-participer="tpa-2026">Je participe</button><a class="b-btn b-btn--secondaire" href="/vitrine/tpa-2026.ics">Ajouter à mon calendrier</a><a class="b-btn b-btn--secondaire" href="{WA_GROUPE}" target="_blank" rel="noopener noreferrer">Groupe WhatsApp</a></div>
+    <ul class="b-faits"><li><b>Où</b><span>En ligne, sur Google Meet</span></li><li><b>Pour qui</b><span>Ouvert à tous, gratuit</span></li><li><b>Prochaine édition</b><span>Date annoncée sur la chaîne WhatsApp</span></li></ul>
+    <div class="b-actions"><a class="b-btn b-btn--secondaire" href="{WA_GROUPE}" target="_blank" rel="noopener noreferrer">Groupe WhatsApp</a></div>
    </div>
   </article>
   <article class="b-fiche b-fiche--inverse" id="infire" aria-labelledby="titre-infire">

@@ -59,7 +59,8 @@ test('Programmes & Agenda : synchronisation publique, calendrier mensuel et fich
  assert.ok(tpa,'la fiche centrale existe dans la source des rassemblements');
  assert.equal(tpa.debut,phare.debut,'même date dans les deux sources');
  assert.ok(h.includes('datetime="'+phare.debut+'"'));
- assert.ok(h.includes(`data-b-participer="${phare.id}"`),'inscription directe depuis la fiche');
+ assert.ok(h.includes('data-b-participer="alpha-12-2027"'),'inscription directe depuis la fiche à venir');
+ assert.ok(!h.includes(`data-b-participer="${phare.id}"`),'plus d’inscription à une édition terminée');
  assert.ok(!lire('public/vitrine/braises/braises.js').includes('innerHTML'));
 });
 test('Soutenir : paiements affichés selon l’état réel du serveur, reçus et transparence, aucun chiffre inventé',()=>{

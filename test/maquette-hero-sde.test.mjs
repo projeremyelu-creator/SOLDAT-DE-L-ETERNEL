@@ -64,7 +64,7 @@ test('Rassemblement : fichier calendrier avec rappels, cohérent avec la fiche c
  try{
   const ics=read('public/vitrine/tpa-2026.ics');
   assert.match(ics,/TRIGGER:-P1D/);assert.match(ics,/TRIGGER:-PT1H/);
-  assert.ok(p.d.querySelector('#tpa-2026 a[href="/vitrine/tpa-2026.ics"]'));
+  assert.ok(p.d.querySelector('a[href="/api/agenda-public.ics"]'),"l'agenda général reste proposé ; la TPA 2026 est terminée");
   assert.match(read('public/vitrine/braises/braises.js'),/TRIGGER:-P1D[\s\S]*TRIGGER:-PT1H/,'le calendrier généré après inscription porte les deux rappels');
   assert.match(p.d.querySelector('[data-b-decompte]').getAttribute('aria-label'),/Commence dans \d+ jours/);
  }finally{p.fermer();}

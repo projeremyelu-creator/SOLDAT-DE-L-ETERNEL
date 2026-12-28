@@ -1,6 +1,6 @@
 /* SDE — « Le champ de braises » : comportements du site public.
    Menu, braises du héros, prochain rassemblement, agenda, formulaires.
-   Aucune dépendance obligatoire : GSAP et Lenis (mouvement.js) viennent après, s'ils sont utiles.
+   Aucune dépendance obligatoire (GSAP et Lenis : mouvement.js).
    Tout reste lisible et utilisable sans JavaScript. */
 (function () {
   "use strict";
@@ -60,7 +60,7 @@
     if (cible === chemin) a.setAttribute("aria-current", "page");
   });
 
-  /* ---------- GSAP et Lenis : chargés après la page, jamais sur une connexion ou un appareil limités ---------- */
+  /* ---------- GSAP et Lenis : après la page, sauf connexion ou appareil limités ---------- */
   var mouvementPrevu = false;
   function prevoirMouvement() {
     if (mouvementPrevu || !BASE || reduit) return;
@@ -73,7 +73,7 @@
       fichiers.forEach(function (f) { var s = el("script", { src: BASE + f }); s.async = false; doc.head.append(s); });
     }
     function pret() {
-      /* Souris : dès que la page est au repos. Tactile : au premier geste, pour ne rien coûter au chargement. */
+      /* Souris : page au repos. Tactile : au premier geste. */
       if (souris) { if (window.requestIdleCallback) requestIdleCallback(charger, { timeout: 2000 }); else setTimeout(charger, 300); return; }
       var gestes = ["scroll", "touchstart"];
       function geste() { gestes.forEach(function (g) { window.removeEventListener(g, geste); }); charger(); }
@@ -258,9 +258,11 @@
       .then(function (d) {
         var maintenant = Date.now();
         d = d && typeof d === "object" ? d : {};
+        d.passes = [];
         d.evenements = (Array.isArray(d.evenements) ? d.evenements : []).filter(function (e) {
           if (!e || typeof e !== "object" || !e.id || !e.titre || isNaN(Date.parse(e.debut))) return false;
           var fin = Date.parse(e.fin || e.debut); if (isNaN(fin)) fin = Date.parse(e.debut);
+          if (fin <= maintenant) d.passes.push(e);
           return fin > maintenant;
         })
           .sort(function (a, b) { return new Date(a.debut) - new Date(b.debut); });
@@ -301,8 +303,10 @@
   (function bandeau() {
     var zone = $("[data-b-bandeau]");
     if (!zone) return;
+    zone.classList.add("b-bandeau--attente"); zone.hidden = false;
     chargerEvenements().then(function (d) {
       var e = d.evenements[0];
+      zone.classList.remove("b-bandeau--attente");
       if (!e) { zone.hidden = true; return; }
       $("[data-b-bandeau-titre]", zone).textContent = e.titre;
       $("[data-b-bandeau-quand]", zone).textContent = quand(e) + " · " + e.lieu;
@@ -316,10 +320,22 @@
   chargerEvenements().then(function (d) {
     $$("[data-b-prochaine]").forEach(function (n) {
       var e = d.evenements.filter(function (x) { return x.id.indexOf(n.getAttribute("data-b-prochaine")) === 0; })[0];
-      if (!e) return;
-      var t = n.querySelector("time");
-      if (t) { t.textContent = quand(e); t.setAttribute("datetime", e.debut); } else n.textContent = quand(e);
+      if (!e) {
+        /* Rien à venir : la date passée est annoncée comme telle. */
+        var p = d.passes.filter(function (x) { return x.id.indexOf(n.getAttribute("data-b-prochaine")) === 0; }).pop();
+        if (!p || /^Dernière édition/.test(n.textContent.trim())) return;
+        var j = quand(p).split(" · ")[0];
+        n.textContent = "Dernière édition : " + j.charAt(0).toLowerCase() + j.slice(1);
+        return;
+      }
+      n.textContent = "";
+      n.append(el("time", { datetime: e.debut }, quand(e)));
     });
+  });
+
+  /* On ne s'inscrit plus à un rassemblement terminé. */
+  chargerEvenements().then(function (d) {
+    (d.passes || []).forEach(function (e) { $$('[data-b-participer="' + e.id + '"]').forEach(function (b) { b.hidden = true; }); });
   });
 
   /* ---------- Agenda (programmes) ---------- */
