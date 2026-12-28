@@ -6,8 +6,8 @@ import {createRequire} from 'node:module';
 const require = createRequire(import.meta.url);
 const jsdom = () => require('jsdom');
 
-export const PAGES_BRAISES = ['portail.html', 'mouvement.html', 'programmes.html', 'rejoindre.html', 'contact.html', 'soutenir.html', 'soldiers-tv.html'];
-export const ROUTES_BRAISES = {'/': 'portail.html', '/mouvement': 'mouvement.html', '/programmes': 'programmes.html', '/rejoindre': 'rejoindre.html', '/contact': 'contact.html', '/soutenir': 'soutenir.html', '/soldiers-tv': 'soldiers-tv.html'};
+export const PAGES_BRAISES = ['portail.html', 'mouvement.html', 'programmes.html', 'rejoindre.html', 'contact.html', 'soutenir.html', 'soldiers-tv.html', 'aleph-12.html'];
+export const ROUTES_BRAISES = {'/': 'portail.html', '/mouvement': 'mouvement.html', '/programmes': 'programmes.html', '/rejoindre': 'rejoindre.html', '/contact': 'contact.html', '/soutenir': 'soutenir.html', '/soldiers-tv': 'soldiers-tv.html', '/aleph-12': 'aleph-12.html'};
 export const estBraises = (nom) => PAGES_BRAISES.includes(String(nom).replace(/^.*\//, '').replace(/(\.html)?$/, '.html'));
 export const lire = (nom) => readFileSync('public/vitrine/' + nom, 'utf8');
 export const documentDe = (nom) => new (jsdom().JSDOM)(lire(nom)).window.document;

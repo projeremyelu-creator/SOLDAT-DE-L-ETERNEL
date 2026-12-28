@@ -1,6 +1,6 @@
 /* Audit des pages publiques refaites (« Le champ de braises », data-sde-braises).
    Appelé par audit-public-mobile.mjs. Lecture seule : aucun formulaire n'est envoyé. */
-export const ROUTES_BRAISES=['/','/mouvement','/programmes','/rejoindre','/contact','/soutenir','/soldiers-tv'];
+export const ROUTES_BRAISES=['/','/mouvement','/programmes','/rejoindre','/contact','/soutenir','/soldiers-tv','/aleph-12'];
 
 /* Exécuté dans le navigateur : autonome, sans dépendance au module. */
 function relever(){
