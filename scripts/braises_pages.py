@@ -589,19 +589,52 @@ PROGRAMMES = {
 </section>
 <section class="b-section" id="a-venir" data-surface="violet" aria-labelledby="titre-a-venir">
  <div class="b-conteneur">
-  <div class="b-entete-section"><h2 class="b-h2" id="titre-a-venir">Les programmes à venir</h2><p class="b-chapeau">Les dates, les lieux et les détails de ces programmes vous seront communiqués très bientôt.</p></div>
+  <div class="b-entete-section"><h2 class="b-h2" id="titre-a-venir">Les programmes à venir</h2><p class="b-chapeau">Les dates, les lieux et les détails de ces programmes vous seront communiqués très bientôt. Touchez un programme pour découvrir comment il se déroule.</p></div>
   <ul class="b-grille b-grille--3 b-a-venir">
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>Actions sociales et humanitaires</h3><p>Soutien aux veuves et aux orphelins.</p></div></li>
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>Séminaires de Connaissances Spirituelles Christocentriques</h3><p>Des enseignements centrés sur Christ pour grandir dans la connaissance de la Parole.</p></div></li>
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>Traversée Prophétique Mensuelle</h3><p>Chaque mois, un temps de prière et de consécration.</p></div></li>
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>Traversée Prophétique Annuelle</h3><p>Passer d'une année à l'autre dans la prière et la foi.</p></div></li>
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>Chambre Haute</h3><p>Persévérer ensemble dans la prière et l'intercession.</p></div></li>
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>Holy Brunch</h3><p>Un moment convivial pour se rencontrer et fortifier les liens.</p></div></li>
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>Holy Talk</h3><p>Des échanges sur la foi et la vie.</p></div></li>
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>Arbre de Noël</h3><p>Un temps de joie et de partage pour les enfants.</p></div></li>
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>Les Awards des Soldats</h3><p>Honorer ceux qui servent et se féliciter les uns les autres.</p></div></li>
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>IN FIRE</h3><p>La conférence internationale annuelle pour le réveil spirituel des nations.</p></div></li>
-   <li class="b-carte"><div class="b-carte-corps"><p class="b-statut">Bientôt</p><h3>Oméga 12</h3><p>Douze jours de jeûne et de prière pour fermer l'année.</p></div></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>Actions sociales et humanitaires</h3><p>Soutien aux veuves et aux orphelins.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>Le mouvement partage l'amour de Dieu par des gestes concrets, au plus près des veuves et des orphelins.</p><h4>Comment ça se passe</h4><ol><li>Nous recueillons des vivres, des produits non alimentaires et des dons en argent.</li><li>Les équipes préparent l'action avec les responsables du mouvement.</li><li>Nous allons à la rencontre des familles pour remettre les dons, écouter et prier.</li></ol><ul class="b-faits"><li><b>Format</b><span>En présentiel</span></li><li><b>Pour qui</b><span>Tous ceux qui veulent donner ou servir</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul><a class="b-lien-fleche" href="/soutenir">Soutenir cette action</a></div>
+   </details></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>Séminaires de Connaissances Spirituelles Christocentriques</h3><p>Des enseignements centrés sur Christ pour grandir dans la connaissance de la Parole.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>Des séminaires pour approfondir les réalités spirituelles à la lumière des Écritures, avec Jésus-Christ au centre.</p><h4>Comment ça se passe</h4><ol><li>Un thème est annoncé pour chaque séminaire.</li><li>L'enseignement s'appuie sur la Parole de Dieu.</li><li>Un temps est prévu pour les questions et la prière.</li></ol><ul class="b-faits"><li><b>Format</b><span>En ligne</span></li><li><b>Pour qui</b><span>Croyants désireux de grandir dans la Parole</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul></div>
+   </details></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>Traversée Prophétique Mensuelle</h3><p>Chaque mois, un temps de prière et de consécration.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>La TPM est le rendez-vous mensuel du mouvement pour entrer dans le mois avec Dieu.</p><h4>Comment ça se passe</h4><ol><li>Nous nous retrouvons en ligne pour prier ensemble.</li><li>La Parole est partagée pour édifier et orienter.</li><li>Nous consacrons à Dieu le mois qui s'ouvre.</li></ol><ul class="b-faits"><li><b>Format</b><span>En ligne, chaque mois</span></li><li><b>Pour qui</b><span>Ouvert à tous</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul></div>
+   </details></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>Traversée Prophétique Annuelle</h3><p>Passer d'une année à l'autre dans la prière et la foi.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>La TPA est une soirée de prière, de consécration et de communion pour terminer l'année dans la foi et entrer dans la suivante avec une parole.</p><h4>Comment ça se passe</h4><ol><li>Nous rendons grâce pour l'année traversée.</li><li>Nous prions et recevons la Parole.</li><li>Nous consacrons à Dieu l'année nouvelle.</li></ol><ul class="b-faits"><li><b>Format</b><span>En ligne, une fois par an</span></li><li><b>Pour qui</b><span>Ouvert à tous</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul><a class="b-lien-fleche" href="#tpa-2026">Revoir l'édition 2026</a></div>
+   </details></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>Chambre Haute</h3><p>Persévérer ensemble dans la prière et l'intercession.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>« Tous, d'un commun accord, persévéraient dans la prière » (Actes 1.14). La Chambre Haute rassemble les Soldats autour de l'intercession.</p><h4>Comment ça se passe</h4><ol><li>Un sujet de prière est proposé.</li><li>Nous prions d'un commun accord.</li><li>Nous portons les requêtes confiées au mouvement.</li></ol><ul class="b-faits"><li><b>Format</b><span>Communiqué très bientôt</span></li><li><b>Pour qui</b><span>Ceux qui veulent prier et intercéder</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul></div>
+   </details></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>Holy Brunch</h3><p>Une sortie détente entre nous pour échanger et débattre.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>Le Holy Brunch est une sortie détente entre nous, pour fortifier les liens et débattre de sujets et de thèmes d'actualité.</p><h4>Comment ça se passe</h4><ol><li>Nous nous retrouvons dans un cadre convivial.</li><li>Un sujet ou un thème d'actualité est lancé.</li><li>Chacun prend la parole et le débat s'ouvre, dans le respect et la bonne humeur.</li></ol><ul class="b-faits"><li><b>Format</b><span>En présentiel, en sortie</span></li><li><b>Pour qui</b><span>Les Soldats et leurs invités</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul></div>
+   </details></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>Holy Talk</h3><p>Une causerie-débat christocentrique en ligne.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>Le Holy Talk est une causerie-débat christocentrique en ligne, sur des thèmes chrétiens et des faits de société.</p><h4>Comment ça se passe</h4><ol><li>Un thème chrétien ou un fait de société est présenté.</li><li>Les participants échangent et débattent.</li><li>La discussion est éclairée par la Parole, avec Christ au centre.</li></ol><ul class="b-faits"><li><b>Format</b><span>En ligne</span></li><li><b>Pour qui</b><span>Ouvert à tous</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul></div>
+   </details></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>Arbre de Noël</h3><p>Un temps de joie et de partage pour les enfants.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>L'Arbre de Noël réunit les enfants pour célébrer la naissance de Jésus-Christ dans la joie.</p><h4>Comment ça se passe</h4><ol><li>Nous accueillons les enfants dans une ambiance de fête.</li><li>Nous leur racontons la naissance du Sauveur.</li><li>Nous partageons un moment de joie avec eux.</li></ol><ul class="b-faits"><li><b>Format</b><span>En présentiel, à la période de Noël</span></li><li><b>Pour qui</b><span>Les enfants</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul></div>
+   </details></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>Les Awards des Soldats</h3><p>Honorer ceux qui servent et se féliciter les uns les autres.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>Les Awards des Soldats récompensent ceux qui travaillent dans le mouvement et nous donnent l'occasion de nous féliciter les uns les autres.</p><h4>Comment ça se passe</h4><ol><li>Les Soldats distingués sont présentés.</li><li>Les récompenses sont remises.</li><li>Nous célébrons ensemble le service rendu à Dieu.</li></ol><ul class="b-faits"><li><b>Format</b><span>Communiqué très bientôt</span></li><li><b>Pour qui</b><span>Tous les Soldats de l'Éternel</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul><a class="b-lien-fleche" href="/soldiers-award">Découvrir le Soldier's Award</a></div>
+   </details></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>IN FIRE</h3><p>Un programme de prière et de réveil pour les nations.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>IN FIRE est la conférence internationale annuelle du mouvement : un programme de prière et de réveil pour les nations.</p><h4>Comment ça se passe</h4><ol><li>Nous nous rassemblons pour la louange et la prière.</li><li>Des orateurs apportent la Parole.</li><li>Nous intercédons pour le réveil spirituel des nations.</li></ol><ul class="b-faits"><li><b>Format</b><span>En présentiel, une fois par an</span></li><li><b>Pour qui</b><span>Ouvert à tous</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul><a class="b-lien-fleche" href="/album-infire">Revivre IN FIRE en images</a></div>
+   </details></li>
+   <li class="b-carte"><details>
+    <summary><span class="b-statut">Bientôt</span><h3>Oméga 12</h3><p>Douze jours de jeûne et de prière pour fermer l'année.</p><span class="b-a-venir-plus" aria-hidden="true"></span></summary>
+    <div class="b-a-venir-fiche"><p>Alpha 12 ouvre l'année, Oméga 12 la ferme : douze jours pour remercier Dieu de l'année traversée et se préparer à celle qui vient.</p><h4>Comment ça se passe</h4><ol><li>Nous jeûnons et prions pendant douze jours.</li><li>Nous rendons grâce pour l'année écoulée.</li><li>Nous confions à Dieu l'année à venir.</li></ol><ul class="b-faits"><li><b>Format</b><span>Douze jours, en fin d'année</span></li><li><b>Pour qui</b><span>Ouvert à tous</span></li><li><b>Date</b><span>Communiquée très bientôt</span></li></ul><a class="b-lien-fleche" href="#alpha-12">Voir Alpha 12</a></div>
+   </details></li>
   </ul>
   <div class="b-actions" style="margin-top:32px"><a class="b-btn b-btn--principal" href="https://whatsapp.com/channel/0029Vb7BYdL3WHTVwJ0bwC0G" target="_blank" rel="noopener noreferrer">Être informé sur la chaîne WhatsApp</a></div>
  </div>

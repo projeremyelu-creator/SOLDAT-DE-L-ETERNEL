@@ -307,7 +307,7 @@
     chargerEvenements().then(function (d) {
       var e = d.evenements[0];
       zone.classList.remove("b-bandeau--attente");
-      if (!e) { zone.hidden = true; return; }
+      if (!e) { zone.setAttribute("data-b-vide", ""); zone.hidden = true; return; }
       $("[data-b-bandeau-titre]", zone).textContent = e.titre;
       $("[data-b-bandeau-quand]", zone).textContent = quand(e) + " · " + e.lieu;
       var c = $("[data-b-decompte]", zone); if (c) { c.textContent = ""; decompte(c, e); }
