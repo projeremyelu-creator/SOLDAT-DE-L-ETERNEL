@@ -505,3 +505,5 @@ html[data-sde-citadel-integral] body.sde-direct #main .sde-ref-cards>*:nth-child
     background-size:cover,cover!important;
   }
 }
+
+html[data-sde-citadel-integral] .sde-ref-program-icon .sde-alpha-agenda-logo{display:block;width:56px;height:56px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;margin:0}

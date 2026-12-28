@@ -170,7 +170,10 @@ test("MPA: les sections éditoriales existantes sont reprises sans altérer leur
         assert.equal(a.querySelectorAll('ol > li').length,5,"ancienne version source");
       }else if(name==="projets"){assert.equal(normalize(b.textContent),normalize(a.textContent).replace("ALEPH 12","ALPHA 12"),name+"/"+id);}
       else assert.equal(normalize(b.textContent),normalize(a.textContent),name+"/"+id);
-      assert.equal(b.querySelectorAll("img").length,a.querySelectorAll("img").length,name+"/"+id+" images");
+      if(name==="projets"&&id==="engagement"){
+        assert.equal(b.querySelectorAll('img[src="/vitrine/photos/alpha-12-logo-2027.webp"]').length,1,"nouveau logo officiel uniquement");
+        assert.equal(b.querySelectorAll('img:not([src="/vitrine/photos/alpha-12-logo-2027.webp"])').length,a.querySelectorAll("img").length,name+"/"+id+" autres images");
+      }else assert.equal(b.querySelectorAll("img").length,a.querySelectorAll("img").length,name+"/"+id+" images");
       if(!(name==="programmes"&&id==="infire"))
         assert.equal(b.querySelectorAll("form").length,a.querySelectorAll("form").length,name+"/"+id+" forms");
     }

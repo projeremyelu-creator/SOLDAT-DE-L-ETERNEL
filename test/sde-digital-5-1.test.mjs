@@ -21,7 +21,7 @@ test('Alpha 12 : programme validé, ancien logo retiré, aucun lien Meet public 
  assert.match(d.querySelector('h1').textContent,/ALPHA 12/);assert.doesNotMatch(t,/ALEPH 12|après validation du programme/i);
  assert.match(t,/Exode 33:14/);assert.match(t,/04 h 30.*05 h 30/s);assert.match(t,/20 h.*21 h 30/s);assert.match(t,/9 et 10 janvier/);
  assert.match(t,/9 matinales/);assert.match(t,/10 soirées/);
- assert.ok(d.querySelector('img[src="/vitrine/photos/alpha-12-logo.webp"]'));assert.ok(existsSync('public/vitrine/photos/alpha-12-logo.webp'));
+ assert.ok(d.querySelector('img[src="/vitrine/photos/alpha-12-logo-2027.webp"]'));assert.ok(existsSync('public/vitrine/photos/alpha-12-logo-2027.webp'));
  assert.ok(d.querySelector('a[href="/contact?objet=Alpha%2012#rejoindre"]'));
  assert.doesNotMatch(d.querySelector('main').innerHTML,/meet\.google\.com/);
 });
@@ -64,4 +64,12 @@ test('Même navigation, polices de titre et texte, appels explicites et mouvemen
  assert.ok(existsSync('public/vitrine/sde-design-5-1.css'));
  const css=raw('public/vitrine/sde-design-5-1.css');assert.match(css,/Cormorant Garamond/);assert.match(css,/Source Sans 3/);assert.match(css,/prefers-reduced-motion/);
  assert.match(raw('scripts/build-experience.mjs'),/sde-design-5-1\.css/);
+});
+
+test('ALPHA 12 : même logo officiel sur accueil, détail, agenda et projets',()=>{
+ const logo='/vitrine/photos/alpha-12-logo-2027.webp';
+ for(const n of ['portail','programmes','aleph-12','calendrier','projets']) assert.ok(doc(n).querySelector('img[src="'+logo+'"]'),n);
+ const event=JSON.parse(raw('public/vitrine/braises/evenements.json')).evenements.find(e=>e.id==='alpha-12-2027');assert.equal(event.image,logo);
+ assert.match(raw('frontend/operations.jsx'),/Alpha12Logo title=\{e.titre\}/);
+ assert.match(raw('public/vitrine/illus/prog-aleph12.svg'),/data:image\/webp;base64,/);
 });

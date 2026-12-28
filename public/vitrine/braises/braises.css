@@ -810,3 +810,7 @@ html.lenis.lenis-smooth { scroll-behavior: auto !important; }
  .b-pied .b-newsletter-ligne input{flex:1 1 140px;max-width:100%}
  .b-pied .b-newsletter-ligne button{max-width:100%}
 }
+
+/* Official red/black logo must keep its proportions and a light surface. */
+.b-alpha-logo { width:min(240px,100%); aspect-ratio:1; object-fit:contain; background:#fff; }
+.b-carte-image.b-alpha-card-logo, .b-fiche img.b-alpha-card-logo { object-fit:contain; padding:12px; background:#fff; object-position:center; }
