@@ -109,7 +109,9 @@ test('/api/impact : totaux calculés sur de vraies fiches, doublons de pays fusi
 });
 test('Stabilité du titre avant chargement de la police : police de secours proche et hauteur du héros réservée',()=>{
  const css=CSS_BRAISES();
- assert.match(css,/--f-titre: "Cormorant Garamond", Georgia/);
+ assert.match(css,/--f-titre: "Cormorant Garamond", "SDE Titre Repli", Georgia/);
+ assert.match(css,/font-family: "SDE Titre Repli";[^}]*size-adjust: 91\.7%/,'police d’attente ajustée à la largeur de la vraie');
+ assert.match(css,/\.b-bandeau\[hidden\]:not\(\[data-b-vide\]\) \{ display: block !important; \}/,'place du bandeau réservée avant le script');
  assert.match(css,/\.b-heros \{[^}]*min-height: calc\(100svh - var\(--entete\) - var\(--barre-bas\)\)/);
  assert.match(html,/family=Cormorant\+Garamond[^"]*display=swap/);
  assert.ok(html.includes('id="titre-accueil"'));
@@ -128,4 +130,11 @@ test('Compte à rebours : cases de largeur fixe et chiffres tabulaires, sans sau
  assert.match(css,/\.b-decompte \{[^}]*font-variant-numeric: tabular-nums/);
  assert.match(css,/\.b-decompte div \{[^}]*min-width: 52px/);
  assert.match(html,/data-b-decompte role="timer"/);
+});
+test('Programmes à venir : onze fiches « Bientôt » dépliables avec leur déroulement',()=>{
+ const p=lire('public/vitrine/programmes.html');
+ const zone=p.slice(p.indexOf('id="a-venir"'),p.indexOf('id="titre-fiches"'));
+ assert.equal((zone.match(/<details>/g)||[]).length,11);
+ assert.equal((zone.match(/>Bientôt</g)||[]).length,11);
+ assert.equal((zone.match(/Comment ça se passe/g)||[]).length,11);
 });

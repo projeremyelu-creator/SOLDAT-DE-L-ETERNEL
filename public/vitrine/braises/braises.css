@@ -5,6 +5,10 @@
    jamais du composant. Aucun texte or sur fond cendre.
    ========================================================================== */
 
+/* Polices d'attente à la largeur des vraies : la page ne bouge plus à leur arrivée. */
+@font-face { font-family: "SDE Titre Repli"; src: local("Times New Roman"), local("Liberation Serif"), local("Tinos"); size-adjust: 91.7%; }
+@font-face { font-family: "SDE Texte Repli"; src: local("Arial"), local("Liberation Sans"), local("Roboto"); font-weight: 400; size-adjust: 92.9%; }
+@font-face { font-family: "SDE Texte Repli"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"); font-weight: 700; size-adjust: 91.1%; }
 :root {
   --nuit: #1e1330;
   --nuit-2: #2a1b42;
@@ -18,8 +22,8 @@
   --cendre-2: #ece4d3;
   --gris-cendre: #5b5068;
 
-  --f-titre: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --f-texte: "Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --f-titre: "Cormorant Garamond", "SDE Titre Repli", Georgia, "Times New Roman", serif;
+  --f-texte: "Source Sans 3", "SDE Texte Repli", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
 
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
   --r-ctrl: 6px; --r-carte: 12px;
@@ -220,11 +224,14 @@ body.b-tiroir-actif { overflow: hidden; }
 .b-bandeau-etiquette { display: inline-flex; align-items: center; gap: 8px; font: 700 .8125rem/1 var(--f-texte); letter-spacing: .08em; text-transform: uppercase; color: #ffe6a6; }
 .b-bandeau-etiquette::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 3px rgba(212,175,55,.25); }
 /* Place réservée pendant la lecture de l'agenda : la page ne saute pas quand le bandeau arrive. */
-.b-bandeau--attente { visibility: hidden; min-height: 299px; }
-@media (min-width: 480px) { .b-bandeau--attente { min-height: 272px; } }
-@media (min-width: 900px) { .b-bandeau--attente { min-height: 161px; } }
-@media (min-width: 1024px) { .b-bandeau--attente { min-height: 138px; } }
-@media (min-width: 1200px) { .b-bandeau--attente { min-height: 116px; } }
+/* Place réservée dès le premier affichage, avant même la réponse de l'agenda. */
+.b-bandeau[hidden]:not([data-b-vide]) { display: block !important; }
+@media (scripting: none) { .b-bandeau[hidden]:not([data-b-vide]) { display: none !important; } }
+.b-bandeau--attente, .b-bandeau[hidden]:not([data-b-vide]) { visibility: hidden; min-height: 299px; }
+@media (min-width: 480px) { .b-bandeau--attente, .b-bandeau[hidden]:not([data-b-vide]) { min-height: 272px; } }
+@media (min-width: 900px) { .b-bandeau--attente, .b-bandeau[hidden]:not([data-b-vide]) { min-height: 161px; } }
+@media (min-width: 1024px) { .b-bandeau--attente, .b-bandeau[hidden]:not([data-b-vide]) { min-height: 138px; } }
+@media (min-width: 1200px) { .b-bandeau--attente, .b-bandeau[hidden]:not([data-b-vide]) { min-height: 116px; } }
 .b-bandeau h2 { font: 600 clamp(1.5rem, 2.6vw, 2rem)/1.1 var(--f-titre); color: #fff; }
 .b-bandeau p { color: #fbe9dd; margin-top: 4px; }
 .b-decompte { display: flex; gap: var(--s3); font-variant-numeric: tabular-nums; }
@@ -531,9 +538,22 @@ body.b-tiroir-actif { overflow: hidden; }
 .sde-roadmap-milestones article p { color: #e4dbef; font-size: .9375rem; }
 .sde-roadmap-note { margin-top: var(--s4); font-size: .9375rem; color: #d9cfe6; }
 .b-statut { display: inline-block; margin-bottom: var(--s2); padding: 4px 12px; border-radius: 999px; font-size: .8125rem; font-weight: 700; background: rgba(246,241,231,.12); color: var(--cendre); border: 1px solid rgba(246,241,231,.35); }
-.b-a-venir { list-style: none; margin: 0; padding: 0; }
-.b-a-venir .b-statut { align-self: flex-start; margin: 0; background: var(--or); color: #1e1330; border-color: var(--or); }
+.b-a-venir { list-style: none; margin: 0; padding: 0; align-items: start; }
+.b-a-venir summary { list-style: none; cursor: pointer; display: grid; gap: var(--s3); justify-items: start; padding: var(--s5); }
+.b-a-venir summary::-webkit-details-marker { display: none; }
+.b-a-venir summary:focus-visible { outline: 3px solid var(--or); outline-offset: -5px; border-radius: var(--r-carte); }
+.b-a-venir .b-statut { margin: 0; background: var(--or); color: #1e1330; border-color: var(--or); }
 .b-a-venir h3 { overflow-wrap: anywhere; }
+.b-a-venir-plus { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; font-weight: 700; color: #ffe6a6; }
+.b-a-venir-plus::before { content: "+"; font-size: 1.375rem; line-height: 1; }
+.b-a-venir-plus::after { content: "En savoir plus"; }
+.b-a-venir details[open] .b-a-venir-plus::before { content: "–"; }
+.b-a-venir details[open] .b-a-venir-plus::after { content: "Fermer"; }
+.b-a-venir-fiche { margin-inline: var(--s5); padding-block: var(--s4) var(--s5); border-top: 1px solid var(--trait); }
+.b-a-venir-fiche h4 { margin: var(--s4) 0 var(--s2); font: 700 1rem/1.3 var(--f-texte); color: #ffe6a6; }
+.b-a-venir-fiche ol { margin: 0; padding-left: 1.25em; display: grid; gap: 6px; color: var(--texte-doux); }
+.b-a-venir-fiche .b-faits li { grid-template-columns: 76px 1fr; }
+.b-a-venir-fiche .b-lien-fleche { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--s3); }
 @media (min-width: 720px) { .b-a-venir > :first-child { grid-column: span 2; } }
 [data-surface="cendre"] .b-statut { background: rgba(30,19,48,.06); color: var(--nuit); border-color: rgba(30,19,48,.25); }
 #tpa-affiche { display: block; border-radius: var(--r-carte); overflow: hidden; }
