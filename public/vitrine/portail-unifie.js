@@ -121,7 +121,7 @@
     // Compatibilité des liens d'une section de l'ancien accueil vers sa vraie page.
     const anchors={
       mouvement:"/mouvement#mouvement",histoire:"/mouvement#histoire",poles:"/mouvement#poles",
-      responsables:"/mouvement#responsables",programmes:"/programmes#programmes",
+      responsables:"/mouvement#leaders",programmes:"/programmes#a-venir",
       agenda:"/programmes#agenda",infire:"/programmes#infire",
       ressources:"/enseignements#ressources",galerie:"/enseignements#galerie",
       rejoindre:"/contact#rejoindre",membres:"/portail",

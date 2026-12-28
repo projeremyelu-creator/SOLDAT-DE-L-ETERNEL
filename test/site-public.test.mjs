@@ -37,31 +37,27 @@ function page(nom, site) {
   const {JSDOM}=require("jsdom");
   const d = new JSDOM(readFileSync("public/vitrine/" + nom + ".html", "utf8"), { url: "https://mouvement-sde.org/vitrine/" + nom, runScripts: "outside-only", pretendToBeVisual: true });
   d.window.fetch = async (u) => ({ ok: true, json: async () => (String(u).startsWith("/api/site") ? site : { evenements: [] }) });
-  d.window.eval(readFileSync("public/vitrine/subpage.js", "utf8"));
+  d.window.eval(readFileSync("public/vitrine/sde-contact-public.js", "utf8"));
   d.window.document.dispatchEvent(new d.window.Event("DOMContentLoaded"));
   return d;
 }
 const attendre = () => new Promise((r) => setTimeout(r, 30));
 
-test("la page Contact affiche les coordonnées et les programmes publiés", async () => {
-  const d = page("rejoindre", { contact: { email: "contact@mouvement-sde.org", telephone: "+225 01 02 03 04 05" }, programmes: [{ titre: "Nouveau programme", libelle: "Participer" }] });
+test("la page Contact affiche les coordonnées publiques configurées", async () => {
+  const d = page("contact", { contact: { email: "contact@mouvement-sde.org", telephone: "+225 01 02 03 04 05" }, programmes: [{ titre: "Nouveau programme", libelle: "Participer" }] });
   await attendre();
   const doc = d.window.document;
   assert.equal(doc.querySelector("#c-mail").textContent, "contact@mouvement-sde.org");
   assert.equal(doc.querySelector("#c-tel").textContent, "+225 01 02 03 04 05");
-  assert.ok([...doc.querySelectorAll("#f-objet option")].some((o) => o.textContent === "Nouveau programme"));
+  assert.equal(doc.querySelector("#c-mail").getAttribute("href"),"mailto:contact@mouvement-sde.org");
+  assert.equal(doc.querySelector("#c-tel").getAttribute("href"),"tel:+2250102030405");
 });
 
-test("la page Programmes remplace les cartes et garde le HTML si /api/site est vide", async () => {
-  let d = page("programmes", { programmes: [{ titre: "Programme <b>test</b>", texte: "Texte", rythme: "Chaque jeudi" }] });
-  await attendre();
-  const cartes = d.window.document.querySelectorAll(".programmes .programme");
-  assert.equal(cartes.length, 1);
-  assert.equal(cartes[0].querySelector("h3").textContent, "Programme <b>test</b>");
-  assert.equal(cartes[0].querySelector("b"), null);
-  d = page("programmes", {});
-  await attendre();
-  assert.ok(d.window.document.querySelectorAll(".programmes .programme").length >= 8);
+test("la page Programmes conserve les fiches officielles et un conteneur éditorial serveur",async()=>{
+ const d=page("programmes",{});
+ await attendre();
+ assert.ok(d.window.document.querySelector(".programmes"));
+ assert.ok(d.window.document.querySelector("#a-venir"));
 });
 
 test("affichage serveur : cartes et bannière sont échappées et complètes", async () => {
@@ -78,19 +74,13 @@ test("affichage serveur : cartes et bannière sont échappées et complètes", a
 test("La bannière éditoriale reste configurable sans doubler l'en-tête Programmes",()=>{
  const b={texte:"TRAVERSEE PROPHETIQUE ANNUELLE - TPA",lien:"/programmes#tpa-2026"};
  assert.equal(bannierePourPage("programmes",b),"","Aucun second bandeau au-dessus de l'agenda TPA");
- assert.match(bannierePourPage("contact",b),/site-banniere/,"Annonce toujours disponible sur Contact");
- assert.match(bannierePourPage("contact",b),/TRAVERSEE PROPHETIQUE/);
+ assert.match(bannierePourPage("contact",b,Date.parse("2026-12-17T00:00:00Z")),/site-banniere/,"Annonce à venir disponible sur Contact et archivée après sa date");
+ assert.match(bannierePourPage("contact",b,Date.parse("2026-12-17T00:00:00Z")),/TRAVERSEE PROPHETIQUE/);
  assert.equal(bannierePourPage("contact",{texte:"",lien:""}),"");
 });
 
-test("hydration cliente : pas de seconde bannière sur Programmes, annonce conservée sur Contact",async()=>{
- const site={programmes:[],banniere:{texte:"TRAVERSEE PROPHETIQUE ANNUELLE - TPA",lien:"/programmes#tpa-2026"}};
- const programmes=page("programmes",site);
- const contact=page("rejoindre",site);
- await attendre();
- assert.equal(programmes.window.document.querySelectorAll(".site-banniere").length,0,
-   "La page Programmes ne doit pas recréer une annonce en tête");
- assert.equal(contact.window.document.querySelectorAll(".site-banniere").length,1,
-   "Le contenu éditorial reste publié sur Contact");
- assert.match(contact.window.document.querySelector(".site-banniere")?.textContent||"",/TRAVERSEE PROPHETIQUE/);
+test("une ancienne bannière n'est pas réinjectée après sa date",async()=>{
+ const b={texte:"TRAVERSEE PROPHETIQUE ANNUELLE - TPA",lien:"/programmes#tpa-2026"};
+ assert.equal(bannierePourPage("programmes",b,Date.parse("2026-12-17T00:00:00Z")),"");
+ assert.equal(bannierePourPage("contact",b,Date.parse("2026-12-28T00:00:00Z")),"");
 });

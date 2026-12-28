@@ -1,0 +1,88 @@
+/* SDE DIGITAL 5.1 · unified public reading and navigation.
+ * Scoped to public shell & anonymous sign-in; no authority/data changes. */
+html body.sde-shell-mounted, html body.sde-reference-login {
+ --sde51-title:"Cormorant Garamond",Georgia,serif;
+ --sde51-text:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+ --sde51-nuit:#1e1330;--sde51-ivoire:#f6f1e7;--sde51-or:#d4af37;--sde51-lien:#4e3878;
+ font-family:var(--sde51-text)!important;
+}
+html body.sde-shell-mounted :is(main h1,main h2,main h3) {font-family:var(--sde51-title)!important;letter-spacing:-.005em!important;text-transform:none!important}
+html body.sde-shell-mounted :is(main p,main li,main label,main input,main textarea,main select,main button,main a) {font-family:var(--sde51-text)!important}
+html body.sde-shell-mounted :is(main p,main li,main label) {line-height:1.55}
+html body.sde-shell-mounted :is(main input,main textarea,main select) {font-size:max(16px,1rem)!important}
+html body.sde-shell-mounted :is(main a.bouton,main a.pg-btn,main a.sde-2027-button,main button.bouton-envoyer) {min-height:44px;font-size:1rem!important}
+html body.sde-shell-mounted .sde-shell-header {background:rgba(30,19,48,.97)!important;color:var(--sde51-ivoire)!important;box-shadow:none!important;border-bottom:1px solid rgba(212,175,55,.18)!important;}
+html body.sde-shell-mounted .sde-shell-head-inner {max-width:1200px!important;width:calc(100% - 40px)!important;min-height:64px!important;gap:12px!important}
+html body.sde-shell-mounted .sde-shell-brand {gap:10px!important;color:var(--sde51-ivoire)!important;text-decoration:none!important}
+html body.sde-shell-mounted .sde-shell-brand img {width:40px!important;height:40px!important}
+html body.sde-shell-mounted .sde-shell-brand-title b {font:600 1.2rem/1.05 var(--sde51-title)!important;letter-spacing:.01em!important;color:var(--sde51-ivoire)!important}
+html body.sde-shell-mounted .sde-shell-brand-title small {display:block!important;font:600 .68rem/1.2 var(--sde51-text)!important;text-transform:uppercase!important;color:#cbbfdc!important;letter-spacing:.04em!important}
+html body.sde-shell-mounted .sde-shell-mega {gap:2px!important}
+html body.sde-shell-mounted .sde-shell-mega a {font:600 .95rem/1.2 var(--sde51-text)!important;color:var(--sde51-ivoire)!important;padding:10px 8px!important;text-decoration:none!important;white-space:nowrap!important;min-height:44px!important}
+html body.sde-shell-mounted .sde-shell-head-actions {gap:4px!important}
+html body.sde-shell-mounted .sde-shell-head-actions .sde-shell-context-cta {display:none!important;}
+html body.sde-shell-mounted .sde-shell-head-actions .sde-shell-search {display:none!important;}
+html body.sde-shell-mounted .sde-shell-head-actions .sde-shell-portal {display:inline-flex!important;background:transparent!important;color:var(--sde51-ivoire)!important;border:0!important;padding:10px!important;min-height:44px!important;font:600 1rem/1.2 var(--sde51-text)!important;text-decoration:none!important}
+html body.sde-shell-mounted .sde-shell-portal svg {display:none!important}
+html body.sde-shell-mounted .sde-shell-portal-label {display:inline!important}
+html body.sde-shell-mounted .sde-shell-head-actions .sde-shell-donate {display:inline-flex!important;align-items:center!important;justify-content:center!important;background:var(--sde51-or)!important;color:var(--sde51-nuit)!important;border:0!important;border-radius:6px!important;padding:8px 14px!important;font:700 .95rem/1.2 var(--sde51-text)!important;min-height:40px!important}
+html body.sde-shell-mounted .sde-shell-head-actions .sde-shell-rubriques {display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;border:1px solid rgba(246,241,231,.4)!important;border-radius:6px!important;min-height:44px!important;padding:8px!important;font:700 .95rem/1.2 var(--sde51-text)!important;color:var(--sde51-ivoire)!important;background:transparent!important}
+html body.sde-shell-mounted .sde-shell-rubriques svg {flex:none;width:20px!important;height:20px!important}
+html body.sde-shell-mounted .sde-shell-footer {background:#140c20!important;color:#d9cfe6!important;border-top:1px solid rgba(212,175,55,.18)!important}
+html body.sde-shell-mounted .sde-shell-footer :is(a,p,h2,small,span,input,button,label,strong) {font-family:var(--sde51-text)!important}
+html body.sde-shell-mounted .sde-shell-footer-grid :is(a,p) {font-size:1rem!important}
+html body.sde-shell-mounted .sde-shell-footer h2 {font-size:.85rem!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#e8cc6a!important}
+html body.sde-shell-mounted .sde-shell-footer-grid a {color:var(--sde51-ivoire)!important}
+html body.sde-shell-mounted .sde-shell-drawer {background:var(--sde51-nuit)!important}
+html body.sde-shell-mounted .sde-shell-drawer :is(a,button,summary,input) {font-family:var(--sde51-text)!important;font-size:1rem!important}
+html body.sde-shell-mounted .sde-shell-drawer-head h2 {font-family:var(--sde51-title)!important;font-size:1.8rem!important}
+html body.sde-shell-mounted .sde-shell-bottom {background:var(--sde51-nuit)!important;border-top:1px solid rgba(212,175,55,.25)!important}
+html body.sde-shell-mounted .sde-shell-bottom-item {font:700 .75rem/1.1 var(--sde51-text)!important;gap:3px!important}
+html body.sde-shell-mounted .sde-shell-bottom-item[aria-current=page] {color:var(--sde51-or)!important}
+html body.sde-shell-mounted .sde51-cta-academy {display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-align:center;padding:10px 18px;border-radius:8px;background:#d4af37!important;color:#1e1330!important;font-weight:700;text-decoration:none!important;font-size:1rem!important;}
+html body.sde-shell-mounted .sde-page-actions a {font-size:1rem!important;letter-spacing:0!important;text-transform:none!important}
+html body.sde-shell-mounted .sde-page-actions a.b-or {color:#1e1330!important;background:#d4af37!important}
+@media(max-width:1199px){html body.sde-shell-mounted .sde-shell-mega{display:none!important}html body.sde-shell-mounted .sde-shell-head-actions{margin-left:auto!important}}
+@media(max-width:899px){
+ html body.sde-shell-mounted .sde-shell-head-inner {width:calc(100% - 32px)!important;min-height:64px!important;}
+ html body.sde-shell-mounted .sde-shell-head-actions :is(.sde-shell-donate,.sde-shell-portal){display:none!important}
+ html body.sde-shell-mounted .sde-shell-bottom {display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;min-height:64px!important}
+ /* WhatsApp remains in menu and contact: don't overlay content or navigation. */
+ html body.sde-shell-mounted :is([data-sde-whatsapp],.sde-whatsapp-widget,.sde-wa-widget,.sde-whatsapp-fab) {display:none!important}
+ html body.sde-shell-mounted {padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:900px){html body.sde-shell-mounted .sde-shell-bottom {display:none!important}}
+@media(max-width:360px){html body.sde-shell-mounted .sde-shell-head-inner {width:calc(100% - 24px)!important;gap:5px!important}html body.sde-shell-mounted .sde-shell-brand-title b{font-size:1.1rem!important}html body.sde-shell-mounted .sde-shell-brand img{width:34px!important;height:34px!important}html body.sde-shell-mounted .sde-shell-rubriques{padding:6px!important}html body.sde-shell-mounted .sde-shell-bottom-item{font-size:.7rem!important}}
+/* The anonymous portal has a different job: retain both role buttons and all form panels,
+   while matching the typography and making the sign-in form easier to reach. */
+html body.sde-reference-login :is(h1,h2) {font-family:var(--sde51-title)!important;text-transform:none!important;letter-spacing:0!important}
+html body.sde-reference-login :is(p,label,input,button,a,.sde-citadelle-login-badge) {font-family:var(--sde51-text)!important}
+html body.sde-reference-login .sde-citadelle-login-badge {display:flex!important;gap:6px 12px!important;flex-wrap:wrap!important;align-items:baseline!important;margin:10px 0 16px!important;letter-spacing:0!important;font-size:.92rem!important}
+html body.sde-reference-login .sde-citadelle-login-badge span {font-family:var(--sde51-text)!important;font-size:.9rem!important;letter-spacing:0!important}
+html body.sde-reference-login .access-panel a {color:#f3d387!important}
+@media(max-width:899px){
+ html body.sde-reference-login .sde-auth-benefits {display:none!important}
+ html body.sde-reference-login .sde-citadelle-login-badge {margin:4px 0 10px!important}
+ html body.sde-reference-login .access-panel {padding-top:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body.sde-shell-mounted *,html body.sde-reference-login * {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+html[data-sde-citadel-integral] body.sde-shell-mounted.sde-unifie main#contenu :is(h1,h2,h3),
+html[data-sde-citadel-integral] body.sde-shell-mounted main :is(h1,h2,h3),
+html[data-sde-citadel-integral] body.sde-reference-login main#connexion-principale :is(h1,h2) {
+ font-family:var(--sde51-title)!important;letter-spacing:0!important;text-transform:none!important
+}
+@media(max-width:899px){
+ html body.sde-reference-login main#connexion-principale .access-identity{padding:14px 16px!important;min-height:0!important}
+ html body.sde-reference-login main#connexion-principale .sde-auth-member-preview{display:none!important}
+}
+
+@media(max-width:360px){
+ html body.sde-shell-mounted .sde-shell-head-actions{gap:4px!important;min-width:0!important}
+ html body.sde-shell-mounted .sde-shell-search{display:none!important}
+ html body.sde-shell-mounted .sde-shell-brand{min-width:0!important;gap:6px!important}
+ html body.sde-shell-mounted .sde-shell-brand-title b{font-size:1rem!important}
+ html body.sde-shell-mounted main#contenu :is(.sde-page-actions,.sde-action-card,.sde-mission-card,.ticket){max-width:100%;min-width:0;overflow-wrap:anywhere}
+}

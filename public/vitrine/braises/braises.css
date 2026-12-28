@@ -751,3 +751,62 @@ html.lenis.lenis-smooth { scroll-behavior: auto !important; }
 .b-profondeur > figure > img { scale: 1.12; translate: 0 var(--b-prof, 0%); }
 @media print { .b-souffle span { opacity: 1 !important; } }
 [data-surface] .sde-roadmap-note { color: #e4dbef; }
+
+/* SDE DIGITAL 5.1 : le parcours et les composants d’orientation communs. */
+[data-b-heros-accueil] .b-conteneur { display:grid; align-items:center; gap:32px; }
+.b-photo-accueil {display:none;margin:0;position:relative;border:1px solid rgba(212,175,55,.38);border-radius:20px;overflow:hidden;background:var(--nuit-2);}
+.b-photo-accueil img {width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;}
+.b-photo-accueil figcaption {padding:18px 20px;color:var(--cendre);font:600 1.5rem/1.1 var(--f-titre)}
+.b-photo-accueil figcaption small {display:block;margin-top:6px;font:600 1rem/1.35 var(--f-texte);color:var(--or-clair)}
+@media(min-width:1200px){
+ [data-b-heros-accueil] .b-conteneur {grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+ [data-b-heros-accueil] .b-h1 {font-size:clamp(3.8rem,5.6vw,5rem)}
+ .b-photo-accueil {display:block}
+}
+.b-adhesion-regles {margin-top:24px;padding:18px;border:1px solid #b8a57d;border-radius:12px;background:#fffdf7;}
+.b-adhesion-regles strong {color:var(--nuit)}
+.b-adhesion-regles p {margin-top:6px}
+.b-form-adhesion {background:#fffdf8;border:1px solid #d6cbbb;border-radius:16px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 28px rgba(30,19,48,.07)}
+#formulaire-adhesion,#parcours-aspirant,#horaires {scroll-margin-top:24px}
+.b-alpha-logo {width:min(330px,100%);background:var(--cendre);border-radius:10px;padding:12px;height:auto}
+.b-alpha-horaires {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:24px 0}
+.b-alpha-horaires article {background:white;border:1px solid #d3c9b5;border-radius:12px;padding:22px}
+.b-alpha-horaires article b {font-size:.9rem;color:var(--violet-fonce);letter-spacing:.04em;text-transform:uppercase}
+.b-alpha-horaires article h3 {font-size:1.65rem;color:var(--nuit);margin:8px 0}
+.b-alpha-horaires article p {color:#4a3f58}
+.b-alpha-table {margin:20px 0 28px;border:1px solid #d3c9b5;border-radius:12px;overflow:hidden}
+.b-alpha-table table {width:100%;table-layout:fixed;border-collapse:collapse;font-size:clamp(.9rem,2.8vw,1.06rem);line-height:1.4}
+.b-alpha-table th,.b-alpha-table td {padding:12px 10px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.b-alpha-table thead {background:var(--nuit);color:var(--cendre)}
+.b-alpha-table tbody tr:nth-child(odd){background:#fffdf8}
+.b-alpha-table tbody tr+tr{border-top:1px solid #d3c9b5}
+.b-barre-bas {grid-template-columns:repeat(5,minmax(0,1fr))}
+.b-barre-bas .b-barre-plus {background:transparent;border:0;font:700 .75rem/1.1 var(--f-texte);color:#d9cfe6;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.b-barre-plus svg {width:22px;height:22px}
+.b-entete .b-menu-bouton {display:inline-flex}
+@media (min-width:900px) and (max-width:1199px) {
+ .b-nav{display:none}.b-entete-actions{margin-left:auto}.b-lien-espace{display:inline-flex}
+}
+@media(min-width:1200px){.b-entete .b-conteneur{gap:12px}.b-nav a{padding-inline:8px;font-size:.95rem}.b-menu-bouton{padding:8px}.b-entete-actions{gap:4px}.b-logo span{font-size:1.2rem}}
+@media(max-width:360px){.b-entete .b-conteneur{gap:5px;padding-inline:12px}.b-logo span{font-size:1.12rem}.b-logo img{width:34px;height:34px}.b-logo{gap:6px}.b-menu-bouton{padding:6px 8px}.b-barre-bas a,.b-barre-plus{font-size:.7rem}}
+/* Text and primary interactions are immediately visible, while decorative braises can still animate. */
+@media(prefers-reduced-motion:no-preference){
+ .b-heros-contenu > :is(h1,p,.b-actions,.b-surtitre),.b-heros-contenu {animation:none!important;opacity:1!important;transform:none!important}
+}
+@media(prefers-reduced-motion:reduce){.b-photo-accueil,.b-alpha-logo{animation:none!important;transform:none!important}}
+
+/* Keep footer and newsletter within narrow phone widths. */
+@media(max-width:899px){
+ .b-pied-grille{grid-template-columns:minmax(0,1fr)}
+ .b-pied-grille>*{min-width:0}
+ .b-newsletter-ligne input{min-width:0;flex:1 1 0}
+ .b-newsletter-ligne button{flex:0 0 auto}
+}
+
+@media(max-width:899px){
+ .b-pied .b-newsletter{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+ .b-pied .b-newsletter :is(h2,label,p){overflow-wrap:anywhere;min-width:0;max-width:100%}
+ .b-pied .b-newsletter-ligne{flex-wrap:wrap;min-width:0;max-width:100%}
+ .b-pied .b-newsletter-ligne input{flex:1 1 140px;max-width:100%}
+ .b-pied .b-newsletter-ligne button{max-width:100%}
+}

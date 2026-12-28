@@ -30,13 +30,13 @@
     const inner=document.createElement('div');
     inner.className='event-bar-inner upcoming';
     const main=document.createElement('a');
-    main.href='/programmes#tpa-2026';
+    main.href='/programmes#agenda';
     const dot=document.createElement('span');dot.className='event-live-dot';dot.setAttribute('aria-hidden','true');
-    const strong=document.createElement('strong');strong.append('TPA ');const year=document.createElement('span');year.textContent='2026';strong.append(year);
-    const date=document.createElement('span');date.className='event-bar-date';date.textContent='Traversée Prophétique Annuelle · Vendredi 18 décembre · 20h00 · Google Meet';
+    const strong=document.createElement('strong');strong.textContent='Programmes SDE';
+    const date=document.createElement('span');date.className='event-bar-date';date.textContent='Découvrez les prochains rendez-vous';
     main.append(dot,strong,date);
-    const action=document.createElement('a');action.className='event-bar-action';action.href='/programmes#tpa-2026';action.textContent='Découvrir la TPA ↗';
-    inner.append(main,action);host.replaceChildren(inner);
+    const action=document.createElement('a');action.className='event-bar-action';action.href='/programmes#agenda';action.textContent='Consulter l’agenda ↗';
+    inner.append(main,action);host.replaceChildren(inner);host.setAttribute('aria-label','Programmes du mouvement SDE');
   }
 
   function start(){motion();eventBanner()}

@@ -14,7 +14,7 @@ test("Public 01 · Accueil : Ézéchiel 37, deux accès réels et le prochain ra
  assert.match(hero.querySelector("h1").textContent,/Un réveil se lève/);
  assert.match(hero.querySelector(".b-surtitre").textContent,/Mouvement SDE · Ézéchiel 37/);
  assert.match(hero.querySelector(".b-heros-verset").textContent,/Ézéchiel 37:9/);
- assert.deepEqual([...hero.querySelectorAll(".b-actions a")].map(a=>a.getAttribute("href")),["#vision","#rassemblements"]);
+ assert.deepEqual([...hero.querySelectorAll(".b-actions a")].map(a=>a.getAttribute("href")),["/rejoindre","#rassemblements"]);
  assert.ok(doc.querySelector("[data-b-bandeau] [data-b-participer]"),"le prochain rassemblement n'est pas supprimé");
  assert.match(CSS_BRAISES(),/prefers-reduced-motion/);
 });

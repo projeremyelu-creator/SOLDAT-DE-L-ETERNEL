@@ -7,10 +7,11 @@
   if(document.getElementById(id))return;
   const link=document.createElement("link");
   link.id=id;link.rel="stylesheet";
-  link.href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
+  link.href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600;700&display=swap";
   document.head.append(link);
  };
  loadRefonteFonts();
+ const versionScript=new URL(document.currentScript?.src || location.href).search;
  const groups=[
   {title:"Le Mouvement",links:[
    ["/mouvement","Notre histoire & vision"],["/gouvernance","Gouvernance & leadership"],
@@ -18,7 +19,7 @@
    ["/transparence","Transparence & engagements"]]},
   {title:"Programmes & Agenda",links:[
    ["/programmes#agenda","Calendrier général"],["/programmes#tpa-2026","Traversée Prophétique annuelle"],
-   ["/album-infire","IN FIRE — Conférence et albums"],["/aleph-12","ALEPH 12 · Jeûne et prière"],
+   ["/album-infire","IN FIRE — Conférence et albums"],["/aleph-12","ALPHA 12 · Jeûne et prière"],
    ["/academy","Soldiers Academy"]]},
   {title:"Missions & Impact",links:[
    ["/missions-humanitaires","Actions humanitaires"],["/pole-reveil","REV — Réveil et Évangélisation"],
@@ -31,9 +32,9 @@
    ["/mediatheque","Médiathèque · Toutes les publications"],
    ["/enseignements","Enseignements & messages"],["/soldiers-voice","Soldiers Voice"],
    ["/album-infire","Galerie & médias"],["/newsletter","Newsletter"],
-   ["/communaute","Communauté"]]},
+   ["/communaute","Communauté"],["/rechercher","Rechercher sur le site"]]},
   {title:"S’engager",links:[
-   ["/contact#rejoindre","Rejoindre le mouvement"],["/soutenir","Soutenir SDE"],
+   ["/rejoindre","Rejoindre le mouvement"],["/soutenir","Soutenir SDE"],
    ["/priere","Confier une prière"],["/temoignages","Témoignages"]]}
  ];
  const make=(tag,cls,txt)=>{
@@ -62,10 +63,10 @@
   const row=make("div","sde-shell-head-inner");
   const brand=link("/","","sde-shell-brand");brand.setAttribute("aria-label","SDE — Retour à l’accueil");
   const img=document.createElement("img");img.src="/vitrine/logo-sde.webp";img.alt="";img.width=42;img.height=42;
-  const title=make("span","sde-shell-brand-title");title.append(make("b","", "S.D.E"),make("small","","Discipline · Unité · Impact"));brand.append(img,title);
+  const title=make("span","sde-shell-brand-title");title.append(make("b","", "Mouvement SDE"),make("small","","Soldats de l’Éternel"));brand.append(img,title);
   const nav=make("nav","sde-shell-mega");nav.setAttribute("aria-label","Navigation principale");
   // Une navigation fidèle à la maquette. Les détails restent accessibles dans le tiroir Plus.
-  for(const [href,label] of [["/","Accueil"],["/mouvement","Le Mouvement"],["/programmes","Programmes"],["/#poles-accueil","Nos 5 Pôles"],["/missions-humanitaires","Missions"],["/soutenir","Soutenir"]]){
+  for(const [href,label] of [["/mouvement","Le mouvement"],["/programmes","Programmes"],["/academy","Formation"],["/missions","Missions"],["/rejoindre","Rejoindre"],["/contact","Contact"]]){
     nav.append(link(href,label,"sde-citadel-top-link"));
   }
   const actions=make("div","sde-shell-head-actions");
@@ -82,11 +83,11 @@
   const pageAction=pageActions[location.pathname];
   const contextCTA=pageAction?link(pageAction[1],pageAction[0],"sde-shell-context-cta"):null;
   const search=link("/rechercher","","sde-shell-search");search.setAttribute("aria-label","Rechercher");search.append(icon("recherche"));
-  const portal=link("/portail","","sde-shell-portal");portal.setAttribute("aria-label","Ouvrir mon Portail S.D.E");portal.append(icon("portail"),make("span","sde-shell-portal-label","Portail"));
+  const portal=link("/portail","","sde-shell-portal");portal.setAttribute("aria-label","Ouvrir mon Portail S.D.E");portal.append(icon("portail"),make("span","sde-shell-portal-label","Mon espace"));
   const rubriques=make("button","sde-shell-rubriques","Rubriques");
   rubriques.type="button";rubriques.setAttribute("aria-controls","sde-shell-overlay");
   rubriques.setAttribute("aria-expanded","false");rubriques.setAttribute("aria-label","Ouvrir le menu SDE");rubriques.prepend(icon("hamburger"));
-  actions.append(search);if(contextCTA)actions.append(contextCTA);actions.append(portal,rubriques);row.append(brand,nav,actions);h.append(row);
+  actions.append(search);if(contextCTA)actions.append(contextCTA);actions.append(portal,link("/soutenir","Soutenir","sde-shell-donate"),rubriques);row.append(brand,nav,actions);h.append(row);
   // Repère visuel et accessible de la rubrique active, sans modifier les URL.
   const here=location.pathname.replace(/\/$/,"")||"/";
   for(const group of nav.querySelectorAll("details")){
@@ -104,7 +105,7 @@
  }
  function footer(){
   const f=make("footer","site-footer sde-shell-footer");
-  f.innerHTML='<div class="sde-shell-footer-grid"><div><a class="sde-shell-footer-brand" href="/"><img src="/vitrine/logo-sde.webp" alt="" width="44" height="44"><strong>S.D.E · Le Réveil Spirituel des Nations</strong></a><p>Discipline · Unité · Impact</p><p>Cocody Deux-Plateaux, Abidjan, Côte d’Ivoire</p><p><a href="mailto:infosoldat@gmail.com">infosoldat@gmail.com</a></p><p class="sde-shell-social"><a href="https://www.tiktok.com/@mouvement.sde" target="_blank" rel="noopener noreferrer">TikTok</a><a href="https://www.facebook.com/share/1GkJmWSyqj/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://whatsapp.com/channel/0029Vb7BYdL3WHTVwJ0bwC0G" target="_blank" rel="noopener noreferrer">WhatsApp</a></p></div><nav aria-label="Le Mouvement"><h2>Le Mouvement</h2><a href="/mouvement">Notre histoire & vision</a><a href="/mouvement#poles">Les 5 pôles</a><a href="/gouvernance">Gouvernance & leadership</a><a href="/reseau">Réseau international</a><a href="/transparence">Transparence</a></nav><nav aria-label="Vie et programmes"><h2>Vie & programmes</h2><a href="/programmes#agenda">Calendrier général</a><a href="/programmes#tpa-2026">TPA 2026</a><a href="/album-infire">IN FIRE</a><a href="/academy">Soldiers Campus · Academy</a><a href="/soldier-quest">Soldier Quest</a><a href="/soldiers-tv">Soldiers TV</a><a href="/soldiers-voice">Soldiers Voice</a></nav><nav aria-label="Agir et espace membre"><h2>Agir & espace membre</h2><a href="/contact#rejoindre">Nous rejoindre</a><a href="/soutenir">Soutenir la mission</a><a href="/priere">Confier une prière</a><a href="/portail">Mon Portail S.D.E</a><form method="post" class="sde-shell-newsletter"><label for="sde-shell-news-email">Newsletter SDE</label><input id="sde-shell-news-email" name="email" type="email" maxlength="180" autocomplete="email" placeholder="Votre adresse e-mail" required><label class="sde-shell-consent"><input type="checkbox" name="consentement" required><span>Je consens à recevoir les nouvelles SDE.</span></label><p class="sde-privacy-note">Informations utilisées pour cette inscription. <a href="/confidentialite">Confidentialité</a>.</p><button type="submit">Recevoir les nouvelles</button><p class="sde-shell-newsletter-state" role="status" aria-live="polite"></p></form><a href="/newsletter">Gérer mes abonnements</a></nav></div><div class="sde-shell-subfooter"><span>© 2026–2027 Mouvement Prophético-Apostolique Soldats de l’Éternel</span><nav aria-label="Informations légales"><a href="/confidentialite">Confidentialité</a><a href="/gouvernance">Gouvernance</a><a href="/contact">Contact</a></nav></div>';
+  f.innerHTML='<div class="sde-shell-footer-grid"><div><a class="sde-shell-footer-brand" href="/"><img src="/vitrine/logo-sde.webp" alt="" width="44" height="44"><strong>S.D.E · Le Réveil Spirituel des Nations</strong></a><p>Discipline · Unité · Impact</p><p>Cocody Deux-Plateaux, Abidjan, Côte d’Ivoire</p><p><a href="mailto:infosoldat@gmail.com">infosoldat@gmail.com</a></p><p class="sde-shell-social"><a href="https://www.tiktok.com/@mouvement.sde" target="_blank" rel="noopener noreferrer">TikTok</a><a href="https://www.facebook.com/share/1GkJmWSyqj/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://whatsapp.com/channel/0029Vb7BYdL3WHTVwJ0bwC0G" target="_blank" rel="noopener noreferrer">WhatsApp</a></p></div><nav aria-label="Le Mouvement"><h2>Le Mouvement</h2><a href="/mouvement">Notre histoire & vision</a><a href="/mouvement#poles">Les 5 pôles</a><a href="/gouvernance">Gouvernance & leadership</a><a href="/reseau">Réseau international</a><a href="/transparence">Transparence</a></nav><nav aria-label="Vie et programmes"><h2>Vie & programmes</h2><a href="/programmes#agenda">Calendrier général</a><a href="/programmes#tpa-2026">TPA 2026</a><a href="/album-infire">IN FIRE</a><a href="/academy">Soldiers Campus · Academy</a><a href="/soldier-quest">Soldier Quest</a><a href="/soldiers-tv">Soldiers TV</a><a href="/soldiers-voice">Soldiers Voice</a></nav><nav aria-label="Agir et espace membre"><h2>Agir & espace membre</h2><a href="/rejoindre">Nous rejoindre</a><a href="/soutenir">Soutenir la mission</a><a href="/priere">Confier une prière</a><a href="/portail">Mon Portail S.D.E</a><form method="post" class="sde-shell-newsletter"><label for="sde-shell-news-email">Newsletter SDE</label><input id="sde-shell-news-email" name="email" type="email" maxlength="180" autocomplete="email" placeholder="Votre adresse e-mail" required><label class="sde-shell-consent"><input type="checkbox" name="consentement" required><span>Je consens à recevoir les nouvelles SDE.</span></label><p class="sde-privacy-note">Informations utilisées pour cette inscription. <a href="/confidentialite">Confidentialité</a>.</p><button type="submit">Recevoir les nouvelles</button><p class="sde-shell-newsletter-state" role="status" aria-live="polite"></p></form><a href="/newsletter">Gérer mes abonnements</a></nav></div><div class="sde-shell-subfooter"><span>© 2026–2027 Mouvement Prophético-Apostolique Soldats de l’Éternel</span><nav aria-label="Informations légales"><a href="/confidentialite">Confidentialité</a><a href="/gouvernance">Gouvernance</a><a href="/contact">Contact</a></nav></div>';
   const form=f.querySelector(".sde-shell-newsletter");
   form?.addEventListener("submit",async event=>{
    event.preventDefault();
@@ -138,13 +139,13 @@
   heading.append(h,close);
   const search=make("input","sde-shell-filter");search.type="search";search.placeholder="Chercher une rubrique…";search.setAttribute("aria-label","Chercher une rubrique");
   const quick=make("div","sde-shell-quick");
-  quick.append(link("/portail","Connexion — Mon Portail S.D.E","sde-shell-quick-portal"),link("/priere","Confier un sujet de prière","sde-shell-quick-prayer"));
+  quick.append(link("/portail","Connexion — Mon espace SDE","sde-shell-quick-portal"),link("/priere","Confier un sujet de prière","sde-shell-quick-prayer"),link("https://wa.me/2250778689573","WhatsApp du secrétariat","sde-shell-quick-prayer"));
   const content=make("div","sde-shell-drawer-groups");
   for(const group of groups)content.append(menuGroup(group,"sde-shell-drawer-group"));
   const noResult=make("p","sde-shell-no-results","Aucune rubrique trouvée.");noResult.hidden=true;
   aside.append(heading,search,quick,content,noResult);overlay.append(bg,aside);
   const tab=make("nav","sde-public-bottom-nav sde-shell-bottom");tab.setAttribute("aria-label","Navigation mobile SDE");
-  const entries=[["accueil","Accueil","/"],["agenda","Agenda","/programmes#agenda"],["rejoindre","Rejoindre","/contact#rejoindre"],["soutenir","Soutenir","/soutenir"]];
+  const entries=[["accueil","Accueil","/"],["agenda","Agenda","/programmes"],["rejoindre","Rejoindre","/rejoindre"],["soutenir","Soutenir","/soutenir"]];
   for(const [key,label,href] of entries){
    const a=link(href,"","sde-shell-bottom-item");a.append(icon(key),make("span","",label));tab.append(a);
   }
@@ -239,6 +240,7 @@
    document.body.dataset.sdePage=slug;
   }
   document.body.classList.add("sde-shell-mounted");
+  const coord=make("script");coord.src="/vitrine/sde-contact-public.js"+versionScript;document.head.append(coord);
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();

@@ -23,7 +23,7 @@ test('Braises : les sept pages portent le système autonome et aucune couche his
 });
 
 test('Braises : une seule navigation rendue côté serveur, identique partout', () => {
-  const attendu = ['/mouvement', '/programmes', '/rejoindre', '/soldiers-tv', '/contact'];
+  const attendu = ['/mouvement', '/programmes', '/academy', '/missions', '/rejoindre', '/contact'];
   for (const name of PAGES_BRAISES) {
     const d = doc(name);
     const liens = [...d.querySelectorAll('.b-nav a')].map((a) => a.getAttribute('href'));
@@ -32,7 +32,7 @@ test('Braises : une seule navigation rendue côté serveur, identique partout', 
     assert.ok(d.getElementById('contenu'), name + ' cible #contenu');
     assert.equal(d.querySelectorAll('h1').length, 1, name + ' une seule h1');
     const barre = [...d.querySelectorAll('.b-barre-bas a')].map((a) => a.textContent.trim());
-    assert.deepEqual(barre, ['Accueil', 'Agenda', 'Rejoindre', 'WhatsApp'], name + ' barre mobile');
+    assert.deepEqual(barre, ['Accueil', 'Agenda', 'Rejoindre', 'Soutenir'], name + ' barre mobile');
     assert.ok(d.querySelector('#site-banniere-slot'), name + ' emplacement de bannière');
     assert.ok(d.querySelector('[data-b-pause]'), name + ' bouton de pause des animations');
   }

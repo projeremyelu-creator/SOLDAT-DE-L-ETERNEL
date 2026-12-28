@@ -88,7 +88,7 @@ const declinationMarker='/* SDE-DECLINAISONS-COMPILEES-2027 */';
 const integralCSSOriginal=readFileSync(integralCSSFile,'utf8');
 const integralCSSBase=integralCSSOriginal.split(declinationMarker)[0].trimEnd();
 const integralCSSCompiled=integralCSSBase+'\n\n'+declinationMarker+'\n'+readFileSync(declinationCSSFile,'utf8').trimEnd()+'\n\n'+
- '/* SDE DIGITAL 5.0 · Premium Experience */\n'+readFileSync('public/vitrine/sde-digital-5.css','utf8');
+ '/* SDE DIGITAL 5.0 · Premium Experience */\n'+readFileSync('public/vitrine/sde-digital-5.css','utf8')+'\n\n'+readFileSync('public/vitrine/sde-design-5-1.css','utf8');
 if(integralCSSCompiled!==integralCSSOriginal)writeFileSync(integralCSSFile,integralCSSCompiled);
 versionnerHtml('public');
 // Les pages publiques et privées sont publiées depuis le même répertoire Cloudflare.

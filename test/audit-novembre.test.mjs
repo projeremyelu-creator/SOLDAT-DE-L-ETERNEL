@@ -136,10 +136,10 @@ test("Navigation publique SDE : même en-tête, pied de page et menu sur l'accue
   assert.ok(header,"en-tête unique");
   assert.equal(d.querySelectorAll("header.b-entete").length,1);
   assert.equal(d.querySelectorAll("footer.b-pied").length,1);
-  assert.deepEqual([...header.querySelectorAll(".b-nav > a")].map(x=>x.textContent),["Le mouvement","Programmes","Rejoindre","Soldiers TV","Contact"]);
+  assert.deepEqual([...header.querySelectorAll(".b-nav > a")].map(x=>x.textContent),["Le mouvement","Programmes","Formation","Missions","Rejoindre","Contact"]);
   assert.ok(header.querySelector('a[href="/soutenir"]')&&header.querySelector('a[href="/portail"]'));
   const nav=d.querySelector(".b-barre-bas");
-  assert.deepEqual([...nav.querySelectorAll("a")].map(a=>a.getAttribute("href")),["/","/programmes","/rejoindre","https://wa.me/2250778689573"]);
+  assert.deepEqual([...nav.querySelectorAll("a")].map(a=>a.getAttribute("href")),["/","/programmes","/rejoindre","/soutenir"]);
   const bouton=d.getElementById("b-menu-bouton"),tiroir=d.getElementById("b-tiroir");
   bouton.click();
   assert.equal(tiroir.hidden,false);assert.equal(bouton.getAttribute("aria-expanded"),"true");

@@ -151,7 +151,7 @@ test("MPA: les sections éditoriales existantes sont reprises sans altérer leur
         const links=[...editable.querySelectorAll(".sde-projet-cta")];
         assert.equal(links.length,2,"Deux liens directs attendus sur les projets");
         for(const link of links)link.remove();
-        assert.equal(normalize(editable.textContent),normalize(a.textContent),name+"/"+id);
+        assert.equal(normalize(editable.textContent),normalize(a.textContent).replace("En cours IN FIRE 2026 Organiser la conférence internationale du 31 octobre 2026 à Abidjan : lieu, orateurs, logistique, communication et accueil.","Réalisé IN FIRE 2026 Conférence internationale tenue le 31 octobre 2026 à Abidjan. Retrouvez le programme et les archives de cette édition."),name+"/"+id);
       }else if(name==="mouvement"&&id==="mouvement"){
         // Seule la formulation doctrinale des six axes change sur la page publique.
         const ancienne=normalize(a.textContent);
@@ -168,7 +168,8 @@ test("MPA: les sections éditoriales existantes sont reprises sans altérer leur
         assert.deepEqual(titres,["Rassembler et Unir","Former","Réveiller","Restaurer","Équiper","Envoyer"]);
         assert.match(b.textContent,/Six axes pour former un soldat/);
         assert.equal(a.querySelectorAll('ol > li').length,5,"ancienne version source");
-      }else assert.equal(normalize(b.textContent),normalize(a.textContent),name+"/"+id);
+      }else if(name==="projets"){assert.equal(normalize(b.textContent),normalize(a.textContent).replace("ALEPH 12","ALPHA 12"),name+"/"+id);}
+      else assert.equal(normalize(b.textContent),normalize(a.textContent),name+"/"+id);
       assert.equal(b.querySelectorAll("img").length,a.querySelectorAll("img").length,name+"/"+id+" images");
       if(!(name==="programmes"&&id==="infire"))
         assert.equal(b.querySelectorAll("form").length,a.querySelectorAll("form").length,name+"/"+id+" forms");
