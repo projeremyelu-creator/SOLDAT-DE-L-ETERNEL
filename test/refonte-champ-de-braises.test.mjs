@@ -184,3 +184,35 @@ test('Braises : motion design sobre, coupé par la pause et par « réduire les 
   assert.equal(w.document.querySelector('.b-mosaique > figure:nth-child(3)').style.getPropertyValue('--b-i'), '2');
   dom.window.close();
 });
+
+test('Braises : GSAP et Lenis sont hébergés sur le site, à la version installée', () => {
+  const sansCarte = (s) => s.replace(/\n?\/\/# sourceMappingURL=.*\n?/g, '').trim();
+  for (const [copie, source] of [['gsap.min.js', 'gsap/dist/gsap.min.js'], ['ScrollTrigger.min.js', 'gsap/dist/ScrollTrigger.min.js'], ['lenis.min.js', 'lenis/dist/lenis.min.js']])
+    assert.equal(sansCarte(read('public/vitrine/braises/lib/' + copie)), sansCarte(read('node_modules/' + source)), copie);
+  for (const name of PAGES_BRAISES) assert.doesNotMatch(read('public/vitrine/' + name), /gsap|lenis/i, name + ' : aucun poids ajouté au chargement');
+});
+
+test('Braises : GSAP et Lenis respectent la pause, le mouvement réduit et les connexions limitées', async () => {
+  const charge = async ({reduit = false, pause = false, conn = {}, souris = true} = {}) => {
+    const dom = new JSDOM(read('public/vitrine/portail.html'), {url: 'https://mouvement-sde.org/', runScripts: 'outside-only', pretendToBeVisual: true});
+    const w = dom.window;
+    w.fetch = async () => ({ok: true, json: async () => ({evenements: []})});
+    w.matchMedia = (q) => ({matches: /reduce/.test(q) ? reduit : souris, addEventListener() {}});
+    Object.defineProperty(w.navigator, 'connection', {value: conn});
+    Object.defineProperty(w.document, 'currentScript', {value: {src: 'https://mouvement-sde.org/_v/abc/vitrine/braises/braises.js'}});
+    if (pause) w.localStorage.setItem('sde-animations-pause', '1');
+    w.requestIdleCallback = (f) => f();
+    w.eval(read('public/vitrine/braises/braises.js'));
+    await new Promise((r) => setTimeout(r, 60));
+    const liste = () => [...w.document.querySelectorAll('head script[src*="/_v/abc/"]')].map((s) => s.src.split('/braises/')[1]);
+    const avant = liste(); w.dispatchEvent(new w.Event('scroll')); const apres = liste();
+    dom.window.close(); return {avant, apres};
+  };
+  const socle = ['lib/gsap.min.js', 'lib/ScrollTrigger.min.js'];
+  assert.deepEqual((await charge()).avant, [...socle, 'lib/lenis.min.js', 'mouvement.js'], 'souris : tout, page au repos');
+  const tactile = await charge({souris: false});
+  assert.deepEqual(tactile.avant, [], 'tactile : rien au chargement');
+  assert.deepEqual(tactile.apres, [...socle, 'mouvement.js'], 'tactile : au premier geste, sans Lenis');
+  for (const cas of [{reduit: true}, {pause: true}, {conn: {saveData: true}}, {conn: {effectiveType: '3g'}}])
+    assert.deepEqual((await charge(cas)).apres, [], JSON.stringify(cas));
+});

@@ -1,9 +1,11 @@
 /* SDE — « Le champ de braises » : comportements du site public.
    Menu, braises du héros, prochain rassemblement, agenda, formulaires.
-   Aucune dépendance. Tout reste lisible et utilisable sans JavaScript. */
+   Aucune dépendance obligatoire : GSAP et Lenis (mouvement.js) viennent après, s'ils sont utiles.
+   Tout reste lisible et utilisable sans JavaScript. */
 (function () {
   "use strict";
   var doc = document, root = doc.documentElement;
+  var BASE = doc.currentScript && doc.currentScript.src ? doc.currentScript.src.replace(/[^\/]*$/, "") : "";
   root.classList.add("b-js");
 
   var WHATSAPP = "2250778689573";
@@ -58,6 +60,28 @@
     if (cible === chemin) a.setAttribute("aria-current", "page");
   });
 
+  /* ---------- GSAP et Lenis : chargés après la page, jamais sur une connexion ou un appareil limités ---------- */
+  var mouvementPrevu = false;
+  function prevoirMouvement() {
+    if (mouvementPrevu || !BASE || reduit) return;
+    var conn = navigator.connection || {};
+    if (conn.saveData || /(^|-)[23]g$/.test(conn.effectiveType || "") || (navigator.deviceMemory && navigator.deviceMemory < 4)) return;
+    mouvementPrevu = true;
+    var souris = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var fichiers = ["lib/gsap.min.js", "lib/ScrollTrigger.min.js"].concat(souris ? ["lib/lenis.min.js"] : [], "mouvement.js");
+    function charger() {
+      fichiers.forEach(function (f) { var s = el("script", { src: BASE + f }); s.async = false; doc.head.append(s); });
+    }
+    function pret() {
+      /* Souris : dès que la page est au repos. Tactile : au premier geste, pour ne rien coûter au chargement. */
+      if (souris) { if (window.requestIdleCallback) requestIdleCallback(charger, { timeout: 2000 }); else setTimeout(charger, 300); return; }
+      var gestes = ["scroll", "touchstart"];
+      function geste() { gestes.forEach(function (g) { window.removeEventListener(g, geste); }); charger(); }
+      gestes.forEach(function (g) { window.addEventListener(g, geste, { passive: true }); });
+    }
+    if (doc.readyState === "complete") pret(); else window.addEventListener("load", pret, { once: true });
+  }
+
   /* ---------- Pause des animations ---------- */
   function majPause() {
     var p = pauseActive();
@@ -67,6 +91,7 @@
       b.textContent = p ? "Relancer les animations" : "Mettre les animations en pause";
     });
     if (window.SDEBraises) window.SDEBraises.etat(p);
+    if (window.SDEMouvement) window.SDEMouvement.etat(p); else if (!p) prevoirMouvement();
   }
   $$("[data-b-pause]").forEach(function (b) {
     b.addEventListener("click", function () {
