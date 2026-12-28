@@ -337,3 +337,220 @@ html body.sde-ivoire[data-sde-page="programmes"] #agenda .agenda-filtres button.
  color:#132139!important;-webkit-text-fill-color:currentColor!important;
  background:#c9a24a!important;border-color:#936a22!important;
 }
+
+/* ── SDE DIGITAL · Missions et projets / Chambre Haute, 28-12-2026 ──
+   Scoped to these two native views. Explicit foreground/background pairs
+   avoid inheriting incompatible legacy ivory/dark palette rules. */
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] #contenu {
+  --missions-ink:#172a27; --missions-muted:#465a51; --missions-forest:#153f35;
+  --missions-paper:#fffaf1; --missions-gold:#edc976; --missions-line:#d8d0bc;
+  background:#f5f0e4!important;color:var(--missions-ink)!important;
+}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] #contenu .missions-hero {
+  display:grid!important;grid-template-columns:minmax(0,1.32fr) minmax(0,.68fr);
+  align-items:center;gap:clamp(24px,5vw,68px);
+  padding:clamp(26px,6vw,76px)!important;
+  margin:0!important;max-width:none!important;text-align:left!important;
+  background:radial-gradient(ellipse at 90% 0%,#275a46 0%,transparent 65%),linear-gradient(115deg,#0c1c2b,#153f35)!important;
+  color:#fff8e8!important;border:0!important;border-radius:0 0 28px 28px!important;
+  isolation:isolate;
+}
+html body[data-sde-page="projets"] #contenu .missions-hero-copy{min-width:0;max-width:680px}
+html body[data-sde-page="projets"] #contenu .missions-hero .sde-crumbs{padding:0!important;margin:0 0 18px!important;justify-content:flex-start!important;text-align:left!important;color:#e3e8df!important}
+html body[data-sde-page="projets"] #contenu .missions-hero .sde-crumbs a{color:#edc976!important}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] #contenu .missions-hero .sde-kicker {
+  display:block;width:fit-content;max-width:100%;margin:0 0 15px!important;padding:0!important;
+  background:none!important;border:0!important;color:#edc976!important;-webkit-text-fill-color:#edc976!important;
+  font:700 .76rem/1.5 system-ui,sans-serif!important;letter-spacing:.14em;text-transform:uppercase;white-space:normal!important;
+}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] #contenu .missions-hero h1{
+  margin:0!important;color:#fff8e8!important;-webkit-text-fill-color:#fff8e8!important;
+  font:600 clamp(2.2rem,5vw,4.3rem)/1.1 Cinzel,Georgia,serif!important;text-align:left!important;overflow-wrap:normal;
+}
+html body.sde-unifie[data-sde-page="projets"] #contenu .missions-hero .missions-lead{
+  margin:16px 0 0!important;color:#e1e9df!important;-webkit-text-fill-color:#e1e9df!important;
+  text-align:left!important;font:400 clamp(1rem,1.5vw,1.25rem)/1.65 system-ui,sans-serif!important;
+}
+html body[data-sde-page="projets"] #contenu .missions-signature {display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+html body[data-sde-page="projets"] #contenu .missions-signature span{
+  border:1px solid #728778;border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:650;color:#fff8e8!important;
+}
+html body[data-sde-page="projets"] #contenu .missions-hero .sde-page-actions{justify-content:flex-start!important;margin:0!important;gap:10px}
+html body[data-sde-page="projets"] #contenu .missions-hero .sde-page-actions a{min-height:46px;white-space:normal!important;line-height:1.35!important;text-align:center}
+html body[data-sde-page="projets"] #contenu .missions-hero-photo{
+  position:relative;min-width:0;margin:0;border:1px solid #bda66b;
+  border-radius:20px;overflow:hidden;aspect-ratio:5/3;background:#102f29;box-shadow:0 18px 40px #081c2560;
+}
+html body[data-sde-page="projets"] #contenu .missions-hero-photo img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center 50%;
+}
+html body[data-sde-page="projets"] #contenu .missions-hero-photo figcaption{
+  position:absolute;inset:auto 0 0;padding:28px 18px 18px;background:linear-gradient(transparent,#071e1cef);
+  color:#fff9e9!important;font:bold clamp(1.05rem,2.2vw,1.45rem)/1.25 Georgia,serif;text-shadow:0 1px 4px #000;
+}
+html body[data-sde-page="projets"] #contenu .missions-hero-photo figcaption span{display:block;font:500 .8rem/1.4 system-ui,sans-serif;margin-top:4px;color:#fff9e9}
+html body[data-sde-page="projets"] #contenu .missions-jumps{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  width:min(100% - 32px,1140px);margin:22px auto 4px;
+}
+html body[data-sde-page="projets"] #contenu .missions-jumps a{
+  display:flex;align-items:center;gap:10px;min-height:52px;padding:12px;border-radius:12px;
+  background:#fffaf1;color:#153f35!important;border:1px solid #d8d0bc;font-weight:700;text-decoration:none;
+}
+html body[data-sde-page="projets"] #contenu .missions-jumps a span{color:#72531a;font:700 .78rem/1 system-ui}
+html body[data-sde-page="projets"] #contenu .missions-jumps a b{margin-left:auto;font-size:1rem}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] main#contenu>section.section{
+  padding:clamp(34px,6vw,72px) 0!important;background:#f5f0e4!important;color:#172a27!important;
+}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] main#contenu>section.section#projets{background:#e8eee7!important}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] main#contenu>section.section .tete-section{
+  width:100%!important;max-width:none!important;margin:0 0 26px!important;padding:0 0 20px!important;
+  display:flex!important;align-items:flex-start!important;text-align:left!important;
+  border:0!important;border-bottom:1px solid #b9c8b9!important;border-radius:0!important;
+  box-shadow:none!important;background:transparent!important;
+}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] main#contenu>section.section .tete-section .surtitre{
+  color:#73551c!important;-webkit-text-fill-color:#73551c!important;letter-spacing:.12em!important;justify-content:flex-start!important;
+  margin:0 0 10px!important;text-shadow:none!important;
+}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] main#contenu>section.section .tete-section .surtitre::before,
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] main#contenu>section.section .tete-section .surtitre::after{display:none!important;content:none!important}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] main#contenu>section.section .tete-section :is(h2,h2 em){
+  color:#153f35!important;-webkit-text-fill-color:#153f35!important;background:none!important;text-shadow:none!important;
+  text-align:left!important;font:600 clamp(1.65rem,3.6vw,2.9rem)/1.15 Cinzel,Georgia,serif!important;
+}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] main#contenu>section.section .tete-section .chapo{
+  color:#465a51!important;-webkit-text-fill-color:#465a51!important;text-align:left!important;font:400 1rem/1.65 system-ui,sans-serif!important;
+}
+html body[data-sde-page="projets"] #contenu :is(.kanban,.soutenir-grille){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+html body[data-sde-page="projets"] #contenu .projets-grille{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] #contenu :is(.colonne,.projet-carte,.soutenir-carte,.cta-band){
+  min-width:0;padding:clamp(16px,2.7vw,25px)!important;border:1px solid #d8d0bc!important;
+  background:#fffaf1!important;color:#172a27!important;-webkit-text-fill-color:#172a27!important;border-radius:18px!important;
+  box-shadow:0 8px 24px #213b2410!important;
+}
+html body[data-sde-page="projets"] #contenu .colonne-tete{border-bottom:1px solid #d8d0bc;padding-bottom:13px;margin-bottom:14px}
+html body[data-sde-page="projets"] #contenu .colonne-nom{color:#153f35!important;-webkit-text-fill-color:#153f35!important;font-size:1rem!important}
+html body[data-sde-page="projets"] #contenu .compteur{color:#153f35!important;background:#e5eee4!important;border-radius:50%;padding:3px 8px}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] #contenu .ticket{
+  display:block!important;min-width:0;padding:16px!important;margin:10px 0 0!important;
+  background:#fffdf8!important;color:#172a27!important;border:1px solid #d8d0bc!important;
+  border-radius:12px!important;box-shadow:none!important;text-decoration:none!important;
+}
+html body[data-sde-page="projets"] #contenu .ticket:hover{border-color:#877040!important;box-shadow:0 4px 12px #213b2416!important}
+html body[data-sde-page="projets"] #contenu :is(.ticket-titre,.projet-carte h3,.soutenir-carte h3,.cta-band h3){
+  font:700 1.1rem/1.35 system-ui,sans-serif!important;color:#172a27!important;-webkit-text-fill-color:#172a27!important;text-shadow:none!important;
+}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] #contenu :is(.ticket-sous,.projet-carte p,.soutenir-carte p,.cta-band p){
+  font:400 .95rem/1.6 system-ui,sans-serif!important;color:#465a51!important;-webkit-text-fill-color:#465a51!important;opacity:1!important;overflow-wrap:anywhere;
+}
+html body[data-sde-page="projets"] #contenu .ticket-sous{margin-bottom:0}
+html body[data-sde-page="projets"] #contenu :is(.ticket-date,.urgent-flag){color:#72531a!important;-webkit-text-fill-color:#72531a!important}
+html body[data-sde-page="projets"] #contenu :is(.etiquette,.pj-statut){color:#4d3919!important;-webkit-text-fill-color:#4d3919!important;background:#f2e5c9!important;font-weight:700}
+html body[data-sde-page="projets"] #contenu .pj-realise{background:#dceadf!important;color:#234b35!important;-webkit-text-fill-color:#234b35!important}
+html body[data-sde-page="projets"] #contenu .projet-carte .sde-projet-lien{color:#153f35!important;-webkit-text-fill-color:#153f35!important}
+html body[data-sde-page="projets"] #contenu .projet-carte .sde-projet-cta{min-height:44px;display:inline-flex!important;align-items:center;line-height:1.4;white-space:normal}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] #contenu #soutenir .tete-section ul.montants{justify-content:flex-start!important}
+html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] #contenu #soutenir .enveloppe>div[style*="text-align:center"]>p{color:#465a51!important;-webkit-text-fill-color:#465a51!important}
+html body[data-sde-page="projets"] #contenu :is(a,button):focus-visible{outline:3px solid #99702b!important;outline-offset:3px!important}
+html body[data-sde-page="projets"] #contenu .sde-further{background:#153f35!important;color:#fff8e8!important;padding:28px 16px!important}
+html body[data-sde-page="projets"] #contenu .sde-further h2{color:#fff8e8!important;-webkit-text-fill-color:#fff8e8!important}
+/* The WhatsApp widget must not occupy the fifth navigation tab on phones. */
+@media(max-width:760px){
+  html body[data-sde-page="projets"] [data-sde-whatsapp]{bottom:calc(82px + env(safe-area-inset-bottom))!important}
+  html body.sde-unifie.sde-subpage.sde-ivoire[data-sde-page="projets"] #contenu .missions-hero{grid-template-columns:minmax(0,1fr);gap:20px;padding:28px 20px!important}
+  html body[data-sde-page="projets"] #contenu .missions-hero-photo{aspect-ratio:5/3;max-height:270px}
+  html body[data-sde-page="projets"] #contenu .missions-hero-photo img{object-position:center 48%}
+  html body[data-sde-page="projets"] #contenu :is(.kanban,.soutenir-grille,.projets-grille){grid-template-columns:minmax(0,1fr)}
+  html body[data-sde-page="projets"] #contenu .missions-jumps{gap:6px}
+  html body[data-sde-page="projets"] #contenu .missions-jumps a{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;font-size:.83rem;padding:9px;min-height:70px}
+  html body[data-sde-page="projets"] #contenu .missions-jumps a b{display:none}
+}
+@media(min-width:761px) and (max-width:1000px){
+  html body[data-sde-page="projets"] #contenu :is(.kanban,.soutenir-grille){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Private native view: stable, usable chart in every palette and theme. */
+html body #main .view[data-sde-view="chambre"]{
+  --ch-ink:#f8f1e4;--ch-muted:#c4d1dd;--ch-surface:#14263b;--ch-raise:#1b3048;
+  --ch-line:#40556b;--ch-gold:#f1cf83;--ch-track:#44596d;--ch-accent:#e4bf66;
+  color:var(--ch-ink);min-width:0;display:grid;gap:16px;
+}
+html[data-theme="light"] body #main .view[data-sde-view="chambre"]{
+  --ch-ink:#192b3b;--ch-muted:#455b6d;--ch-surface:#fffdf7;--ch-raise:#edf1f2;
+  --ch-line:#aebdc5;--ch-gold:#775014;--ch-track:#d4dfe4;--ch-accent:#87621d;
+}
+html body #main .view[data-sde-view="chambre"] .sec-head{
+  padding:clamp(20px,3.2vw,34px)!important;gap:16px;align-items:center;min-width:0;
+  background:linear-gradient(128deg,#101e34,#243957)!important;border:1px solid #536278!important;
+  border-radius:20px!important;margin:0!important;
+}
+html body #main .view[data-sde-view="chambre"] .sec-head .sec-titles{min-width:0;flex:1}
+html body #main .view[data-sde-view="chambre"] .sec-head .sec-title{color:#fff4dc!important;-webkit-text-fill-color:#fff4dc!important;font-size:clamp(1.75rem,4vw,2.7rem)!important;line-height:1.14!important;text-shadow:none!important;overflow-wrap:normal}
+html body #main .view[data-sde-view="chambre"] .sec-head :is(.verse,.verse cite,.eyebrow){color:#f6dfae!important;-webkit-text-fill-color:#f6dfae!important}
+html body #main .view[data-sde-view="chambre"] .sec-head .btn-primary{min-height:46px}
+html body #main .view[data-sde-view="chambre"] :is(.card,.stat,.empty.box,.list,.subtabs){
+  background:var(--ch-surface)!important;color:var(--ch-ink)!important;border:1px solid var(--ch-line)!important;border-radius:16px!important;min-width:0;box-shadow:none!important;
+}
+html body #main .view[data-sde-view="chambre"] .card{padding:clamp(16px,2.5vw,24px)!important;margin:0!important}
+html body #main .view[data-sde-view="chambre"] :is(.card-t,.sujet-t,.stat-l,.stat-v,.row-t,.cr-n){color:var(--ch-ink)!important;-webkit-text-fill-color:var(--ch-ink)!important;overflow-wrap:anywhere}
+html body #main .view[data-sde-view="chambre"] :is(.hint,.stat-m,.empty p,.row-m,.row-q){color:var(--ch-muted)!important;-webkit-text-fill-color:var(--ch-muted)!important;line-height:1.55}
+html body #main .view[data-sde-view="chambre"] .rd-eyebrow{
+  margin:0 0 6px;color:var(--ch-gold)!important;-webkit-text-fill-color:var(--ch-gold)!important;
+  font:700 .73rem/1.4 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;
+}
+html body #main .view[data-sde-view="chambre"] .pv-stats{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0!important;
+}
+html body #main .view[data-sde-view="chambre"] .stat{padding:16px!important;display:grid;gap:8px;align-content:start}
+html body #main .view[data-sde-view="chambre"] .stat-l{font-size:.84rem!important;line-height:1.35!important;display:flex;gap:6px;align-items:center}
+html body #main .view[data-sde-view="chambre"] .stat-v{font:750 clamp(1.8rem,3vw,2.6rem)/1 system-ui,sans-serif!important}
+html body #main .view[data-sde-view="chambre"] .stat-m{font-size:.82rem!important}
+html body #main .view[data-sde-view="chambre"] .stat.out{border-top:3px solid #c87676!important}
+html body #main .view[data-sde-view="chambre"] .stat.in{border-top:3px solid #81b89a!important}
+html body #main .view[data-sde-view="chambre"] .rd-card .card-h{align-items:flex-start;flex-wrap:wrap;gap:12px}
+html body #main .view[data-sde-view="chambre"] .rd-total{
+  display:inline-flex;align-items:center;background:var(--ch-raise);color:var(--ch-ink);border:1px solid var(--ch-line);
+  border-radius:999px;padding:6px 12px;font-weight:650;font-size:.8rem;white-space:normal;
+}
+html body #main .view[data-sde-view="chambre"] .rd-wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(16px,3vw,32px)}
+html body #main .view[data-sde-view="chambre"] .rd-visual{min-width:0;display:grid;place-items:center;padding:18px;background:var(--ch-raise);border:1px solid var(--ch-line);border-radius:14px}
+html body #main .view[data-sde-view="chambre"] .rd-svg{width:min(100%,280px);height:auto;display:block;color:var(--ch-line);overflow:visible}
+html body #main .view[data-sde-view="chambre"] .rd-ring{fill:none!important;stroke:var(--ch-line)!important;stroke-width:1;vector-effect:non-scaling-stroke}
+html body #main .view[data-sde-view="chambre"] .rd-axe{stroke:var(--ch-line)!important;stroke-width:1;vector-effect:non-scaling-stroke}
+html body #main .view[data-sde-view="chambre"] .rd-zone{fill:var(--ch-accent)!important;fill-opacity:.25;stroke:var(--ch-accent)!important;stroke-width:2.4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+html body #main .view[data-sde-view="chambre"] :is(.rd-point,.rd-zero){fill:var(--ch-accent)!important;stroke:var(--ch-surface)!important;stroke-width:1.5}
+html body #main .view[data-sde-view="chambre"] .rd-list{display:grid;gap:10px;margin:0!important;padding:0!important;list-style:none!important;min-width:0}
+html body #main .view[data-sde-view="chambre"] .rd-list li{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;list-style:none!important;
+  color:var(--ch-ink)!important;font-size:.9rem;line-height:1.4;min-width:0;
+}
+html body #main .view[data-sde-view="chambre"] .rd-list li::marker{content:""}
+html body #main .view[data-sde-view="chambre"] .rd-list strong{color:var(--ch-gold)!important;-webkit-text-fill-color:var(--ch-gold)!important;font-variant-numeric:tabular-nums}
+html body #main .view[data-sde-view="chambre"] .rd-meter{grid-column:1/-1;display:block;height:5px;border-radius:99px;background:var(--ch-track);overflow:hidden}
+html body #main .view[data-sde-view="chambre"] .rd-meter i{display:block;height:100%;background:var(--ch-accent);border-radius:99px}
+html body #main .view[data-sde-view="chambre"] .rd-card>.hint{margin:16px 0 0}
+html body #main .view[data-sde-view="chambre"] .subtabs{display:flex!important;flex-wrap:wrap;gap:8px;padding:10px;margin:0!important}
+html body #main .view[data-sde-view="chambre"] .subtab{min-height:44px;min-width:0;display:inline-flex;align-items:center;gap:6px;color:var(--ch-ink)!important;white-space:normal;border-color:var(--ch-line)!important;background:var(--ch-raise)!important}
+html body #main .view[data-sde-view="chambre"] .subtab.on{background:#efcf84!important;color:#132238!important;-webkit-text-fill-color:#132238!important;border-color:#efcf84!important}
+html body #main .view[data-sde-view="chambre"] .subtab.on .count{color:#132238!important;-webkit-text-fill-color:#132238!important}
+html body #main .view[data-sde-view="chambre"] .subtab .count{font-size:.75rem}
+html body #main .view[data-sde-view="chambre"] :is(button,a):focus-visible{outline:3px solid var(--ch-accent)!important;outline-offset:3px!important}
+html body #main .view[data-sde-view="chambre"] .empty.box{padding:28px 18px!important}
+html body #main .view[data-sde-view="chambre"] .pr-row{min-width:0;border-color:var(--ch-line)}
+@media(max-width:760px){
+  html body #main .view[data-sde-view="chambre"]{gap:12px;padding-bottom:calc(44px + env(safe-area-inset-bottom))}
+  html body #main .view[data-sde-view="chambre"] .sec-head{align-items:stretch;flex-direction:column}
+  html body #main .view[data-sde-view="chambre"] .sec-head .btn-row{width:100%;justify-content:flex-start}
+  html body #main .view[data-sde-view="chambre"] .pv-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html body #main .view[data-sde-view="chambre"] .stat{padding:12px!important}
+  html body #main .view[data-sde-view="chambre"] .rd-wrap{grid-template-columns:minmax(0,1fr)}
+  html body #main .view[data-sde-view="chambre"] .rd-visual{padding:12px;min-height:0}
+  html body #main .view[data-sde-view="chambre"] .rd-svg{width:min(100%,216px)}
+  html body #main .view[data-sde-view="chambre"] .subtabs{gap:6px}
+  html body #main .view[data-sde-view="chambre"] .subtab{font-size:.83rem;padding:7px 10px}
+}
+
+html body[data-sde-page="projets"] #contenu section[id]{scroll-margin-top:110px}
+html body #main .view[data-sde-view="chambre"] .rd-index{fill:var(--ch-muted)!important;font:700 10px system-ui,sans-serif}
+html body #main .view[data-sde-view="chambre"] .rd-key{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:50%;background:var(--ch-raise);color:var(--ch-gold);font-size:.72rem;font-weight:700;margin-right:3px}
