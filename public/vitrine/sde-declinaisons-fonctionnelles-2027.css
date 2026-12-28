@@ -554,3 +554,35 @@ html body #main .view[data-sde-view="chambre"] .pr-row{min-width:0;border-color:
 html body[data-sde-page="projets"] #contenu section[id]{scroll-margin-top:110px}
 html body #main .view[data-sde-view="chambre"] .rd-index{fill:var(--ch-muted)!important;font:700 10px system-ui,sans-serif}
 html body #main .view[data-sde-view="chambre"] .rd-key{display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:50%;background:var(--ch-raise);color:var(--ch-gold);font-size:.72rem;font-weight:700;margin-right:3px}
+
+/* Correctif lisibilité des pages publiques restantes — 28 décembre 2026.
+   Texte et fond venaient de deux couches différentes : un couple explicite par surface. */
+html:root body.sde-unifie.sde-shell-mounted.sde-subpage main#contenu>section.section.sde-shell-directory>.enveloppe.enveloppe>:is(h2,p){
+  color:#142138!important;-webkit-text-fill-color:#142138!important;text-shadow:none!important;
+}
+html:root body.sde-unifie.sde-shell-mounted.sde-subpage main#contenu>section.section.sde-shell-directory .sde-shell-directory-group :is(h3,a){
+  color:#fff2d8!important;-webkit-text-fill-color:#fff2d8!important;
+}
+html:root body.sde-unifie.sde-shell-mounted.sde-subpage main#contenu>section.section.sde-shell-directory .sde-shell-directory-group h3{
+  color:#f1cd80!important;-webkit-text-fill-color:#f1cd80!important;
+}
+html:root body.sde-unifie.sde-shell-mounted.sde-subpage:is(.sde-pole,.sde-award) main#contenu>section.sde-initiative-section .sde-initiative-split>div>:is(ul,ol)>li,
+html:root body.sde-unifie.sde-shell-mounted.sde-subpage:is(.sde-pole,.sde-award) main#contenu>section.sde-initiative-section .sde-initiative-split>div>:is(ul,ol)>li :is(strong,em),
+html:root body.sde-unifie.sde-shell-mounted.sde-subpage:is(.sde-pole,.sde-award) main#contenu>section.sde-initiative-section blockquote:is(.sde-pole-verset,.sde-award-verset) p{
+  color:#f3ead6!important;-webkit-text-fill-color:#f3ead6!important;
+}
+html:root body.sde-shell-mounted.sde-campus-public main details>ul>li{
+  color:#e2e9f5!important;-webkit-text-fill-color:#e2e9f5!important;
+}
+
+html:root body.sde23-native.sde-shell-mounted main.hub-main>section>h2{
+  color:#142138!important;-webkit-text-fill-color:#142138!important;text-shadow:none!important;
+}
+html:root body.sde23-native.sde-shell-mounted main.hub-main .hub-card.hub-card>p{
+  color:#465368!important;-webkit-text-fill-color:#465368!important;
+}
+html:root body.sde23-native.sde-shell-mounted main.hub-main :is(.hub-card,.hub-section,label.check)>a:not([class*="btn"]):not([class*="button"]),
+html:root body.sde23-native.sde-shell-mounted main.hub-main>a:not([class]){
+  color:#74500f!important;-webkit-text-fill-color:#74500f!important;
+}
+html:root body.sde-shell-mounted main.hub-main figure.hub-map svg text{fill:#fff2d8!important;-webkit-text-fill-color:#fff2d8!important}
