@@ -12,16 +12,17 @@ test("Premier affichage : la date TPA est présente avant JavaScript sur Program
   const fiche=programmes.getElementById("tpa-2026");
   assert.ok(fiche.querySelector('time[datetime="2026-12-18T20:00:00+00:00"]'),"date statique avant JS");
   assert.doesNotMatch(fiche.querySelector("time").textContent,/--/);
-  assert.ok(fiche.querySelector('[data-b-participer="tpa-2026"]'));
+  assert.match(fiche.textContent,/Événement terminé · édition 2026/);
+  assert.ok(programmes.querySelector('#alpha-12 [data-b-participer="alpha-12-2027"]'));
   const accueil=documentDe("portail.html");
   assert.ok(accueil.querySelector("#rassemblements time[datetime='2026-12-18T20:00:00+00:00']"),"accueil : date TPA statique avant JavaScript");
   assert.ok(accueil.querySelector('#rassemblements a[href="/programmes#tpa-2026"]'));
   assert.ok(accueil.querySelector("[data-b-bandeau]").hidden,"aucun bandeau provisoire avant confirmation");
 });
-test("La TPA présente une inscription directe, confirmée immédiatement, sans fausse promesse",async()=>{
-  const p=await pageBraises("programmes.html",{evenements:[rassemblement({id:"tpa-2026",titre:"Traversée Prophétique Annuelle 2099",lienEnLigne:""})]});
+test("Un rassemblement à venir présente une inscription directe, confirmée immédiatement, sans fausse promesse",async()=>{
+  const p=await pageBraises("programmes.html",{evenements:[rassemblement({id:"alpha-12-2027",titre:"Traversée Prophétique Annuelle 2099",lienEnLigne:""})]});
   try{
-    p.d.querySelector('#tpa-2026 [data-b-participer="tpa-2026"]').click();
+    p.d.querySelector('#alpha-12 [data-b-participer="alpha-12-2027"]').click();
     await new Promise(r=>setTimeout(r,20));
     const dlg=p.d.getElementById("b-dialogue-participer");
     assert.ok(dlg.hasAttribute("open"));

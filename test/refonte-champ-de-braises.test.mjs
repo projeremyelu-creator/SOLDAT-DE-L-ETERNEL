@@ -216,3 +216,34 @@ test('Braises : GSAP et Lenis respectent la pause, le mouvement réduit et les c
   for (const cas of [{reduit: true}, {pause: true}, {conn: {saveData: true}}, {conn: {effectiveType: '3g'}}])
     assert.deepEqual((await charge(cas)).apres, [], JSON.stringify(cas));
 });
+
+test('Braises : une date passée est toujours présentée comme « Dernière édition »', async () => {
+  for (const name of ['portail.html', 'programmes.html'])
+    assert.match(doc(name).querySelector('[data-b-prochaine="tpa"]').textContent, /^Dernière édition : 18 décembre 2026/, name);
+  assert.ok(!doc('programmes.html').querySelector('[data-b-participer="tpa-2026"]'), 'plus d\'inscription à une édition terminée');
+  const rendre = async (evenements) => {
+    const dom = new JSDOM(read('public/vitrine/programmes.html'), {url: 'https://mouvement-sde.org/programmes', runScripts: 'outside-only', pretendToBeVisual: true});
+    const w = dom.window;
+    w.fetch = async (u) => ({ok: true, json: async () => ({evenements: String(u).includes('evenements.json') ? evenements : []})});
+    w.matchMedia = () => ({matches: true});
+    w.eval(read('public/vitrine/braises/braises.js'));
+    await new Promise((r) => setTimeout(r, 50));
+    const d = w.document, texte = (id) => d.querySelector('[data-b-prochaine="' + id + '"]').textContent;
+    const vu = {tpa: texte('tpa'), alpha: texte('alpha-12'), bouton: d.querySelector('[data-b-participer="alpha-12-2027"]').hidden, bandeau: d.querySelector('[data-b-bandeau]').hidden};
+    dom.window.close(); return vu;
+  };
+  const alpha = {id: 'alpha-12-2027', titre: 'Alpha 12', lieu: 'En ligne', plusieursJours: true};
+  const passe = await rendre([{...alpha, debut: '2020-01-04T00:00:00+00:00', fin: '2020-01-15T23:59:00+00:00'}]);
+  assert.equal(passe.alpha, 'Dernière édition : du 4 au 15 janvier 2020');
+  assert.equal(passe.bouton, true); assert.equal(passe.bandeau, true);
+  const futur = await rendre([{id: 'tpa-2099', titre: 'TPA', lieu: 'En ligne', debut: '2099-12-18T20:00:00+00:00', fin: '2099-12-18T23:59:00+00:00'}]);
+  assert.match(futur.tpa, /^Vendredi 18 décembre 2099 · 20h00/, 'la prochaine date remplace la mention');
+});
+
+test('Braises : l\'audit mobile contrôle les sept pages refaites avec leurs propres critères', async () => {
+  const {ROUTES_BRAISES} = await import('../scripts/audit-braises.mjs');
+  assert.equal(ROUTES_BRAISES.length, PAGES_BRAISES.length);
+  const audit = read('scripts/audit-public-mobile.mjs');
+  assert.match(audit, /ROUTES_BRAISES\.includes\(c\.path\)/);
+  assert.match(audit, /page publique refaite remplacée par une ancienne version/);
+});

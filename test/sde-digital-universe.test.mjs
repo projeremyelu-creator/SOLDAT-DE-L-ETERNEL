@@ -160,7 +160,7 @@ test("TPA 2026 : fichier calendrier dédié et rappels 24 h et 1 h avant",()=>{
  assert.match(calendar,/TRIGGER:-P1D/);
  assert.match(calendar,/TRIGGER:-PT1H/);
  assert.match(calendar,/END:VCALENDAR/);
- assert.ok(source.includes('href="/vitrine/tpa-2026.ics"'));
+ assert.ok(!source.includes('href="/vitrine/tpa-2026.ics"'),'édition terminée : plus d’ajout au calendrier');
  assert.ok(source.includes('href="/api/agenda-public.ics"'),"agenda public global conservé");
 });
 test("Quest desktop : texte et bouton du bandeau ne doivent jamais permuter",()=>{

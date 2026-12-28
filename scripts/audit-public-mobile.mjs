@@ -4,6 +4,7 @@
 import {chromium} from 'playwright';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {ROUTES_BRAISES,auditerBraises} from './audit-braises.mjs';
 
 const domain='https://mouvement-sde.org';
 const mobileViewports=[360,390];
@@ -122,6 +123,18 @@ try{
   try{
    const response=await page.goto(domain+c.path,{waitUntil:'domcontentloaded',timeout:60000});
    await page.waitForTimeout(1700);
+   // Pages refaites en décembre 2026 : contrôles propres au nouveau système.
+   // Les contrôles historiques ci-dessous ne concernent plus que les autres pages.
+   if(ROUTES_BRAISES.includes(c.path)){
+    if(!await page.evaluate(()=>document.documentElement.dataset.sdeBraises==='1')){
+     issue(c.name,'page publique refaite remplacée par une ancienne version',true);
+    }else{
+     const releve=await auditerBraises({page,c,statut:response?.status()||0,issue,capture:join(out,c.name+'.png')});
+     report.checks.push({...c,systeme:'braises',status:response?.status()||0,url:page.url(),...releve,pageErrors});
+     if(pageErrors.length)issue(c.name,pageErrors.slice(0,3).join(' | '),true);
+     continue;
+    }
+   }
    // Vérification matérielle de la refonte : présence du nouveau DOM ET de la
    // feuille CSS réellement chargée sur le domaine (pas seulement dans GitHub).
    if(['/', '/academy', '/connexion'].includes(c.path)){

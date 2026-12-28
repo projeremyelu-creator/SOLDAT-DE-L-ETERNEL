@@ -207,7 +207,7 @@ test("Le bandeau du prochain rassemblement du Mouvement : contenu présent avant
  const doc=documentDe("programmes.html");
  const fiche=doc.getElementById("tpa-2026");
  assert.ok(fiche.querySelector('time[datetime="2026-12-18T20:00:00+00:00"]'),"date lisible sans JavaScript");
- assert.ok(fiche.querySelector('[data-b-participer="tpa-2026"]'));
+ assert.ok(doc.querySelector('[data-b-participer="alpha-12-2027"]'));
  const bandeau=doc.querySelector("[data-b-bandeau]");
  assert.ok(bandeau.hidden,"le bandeau n'apparaît qu'une fois la date confirmée, sans contenu provisoire");
  assert.match(read("public/vitrine/braises/braises.css"),/\.b-bandeau \.b-conteneur \{ display: grid;/);
