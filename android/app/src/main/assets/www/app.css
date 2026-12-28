@@ -83,6 +83,7 @@ cite{display:block;margin-top:8px;font-style:normal;font-variant:small-caps;lett
 
 .program{text-align:center}
 .prog-logo{width:110px;background:var(--ivoire);border-radius:50%;padding:8px}
+.prog-logo.large{width:220px;max-width:100%;border-radius:14px;padding:10px 14px}
 .program.fire{background:linear-gradient(135deg,rgba(139,58,58,.45),rgba(20,17,43,.6))}
 
 .contact{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}

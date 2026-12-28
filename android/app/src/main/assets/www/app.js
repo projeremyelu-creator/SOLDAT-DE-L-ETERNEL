@@ -45,11 +45,11 @@
       when: "Vendredi 18 décembre 2026 · 20h00 (heure d'Abidjan)",
       text: "Passer ensemble d'une année à l'autre dans la présence de Dieu. Inscription gratuite.",
       cta: "S'inscrire", link: "/programmes", fire: false },
-    { id: "aleph", tag: "Jeûne & prière · 12 jours", title: "ALEPH 12 — La Présence de Dieu",
+    { id: "aleph", tag: "Jeûne & prière · 12 jours", title: "ALPHA 12 — La Présence de Dieu",
       start: "2027-01-04T00:00:00Z", end: "2027-01-15T23:59:00Z",
       when: "Du 4 au 15 janvier 2027",
       text: "Douze jours pour ouvrir l'année 2027 sous le signe d'Exode 33.14.",
-      cta: "Rejoindre ALEPH 12", link: "/aleph-12", fire: true }
+      cta: "Rejoindre ALPHA 12", link: "/aleph-12", fire: true }
   ];
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function card(ev, withCount) {

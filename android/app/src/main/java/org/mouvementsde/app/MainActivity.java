@@ -150,7 +150,7 @@ public class MainActivity extends Activity {
 
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
-        cm.setAcceptThirdPartyCookies(web, true);
+        cm.setAcceptThirdPartyCookies(web, false);
 
         web.addJavascriptInterface(new Bridge(), "SDEApp");
 
@@ -229,6 +229,11 @@ public class MainActivity extends Activity {
         if (scheme.equals("intent")) {
             try {
                 Intent i = Intent.parseUri(uri.toString(), Intent.URI_INTENT_SCHEME);
+                // Une page web ne doit jamais viser un composant précis de l'appareil
+                i.addCategory(Intent.CATEGORY_BROWSABLE);
+                i.setComponent(null);
+                i.setSelector(null);
+                i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(i);
             } catch (Exception e) {
                 String fb = uri.toString().replaceAll(".*S\\.browser_fallback_url=([^;]+);.*", "$1");
@@ -245,7 +250,15 @@ public class MainActivity extends Activity {
         return h != null && (h.equals(SITE_HOST) || h.endsWith("." + SITE_HOST));
     }
 
+    /** Seuls les liens ordinaires sortent de l'application. */
+    private boolean schemeAutorise(Uri uri) {
+        String s = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+        return s.equals("https") || s.equals("http") || s.equals("mailto") || s.equals("tel")
+            || s.equals("sms") || s.equals("whatsapp") || s.equals("geo") || s.equals("market");
+    }
+
     private void openExternal(Uri uri) {
+        if (!schemeAutorise(uri)) return;
         try {
             Intent i = new Intent(Intent.ACTION_VIEW, uri);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -370,6 +383,8 @@ public class MainActivity extends Activity {
             final Uri u = Uri.parse(url);
             runOnUiThread(new Runnable() {
                 public void run() {
+                    // Le pont est visible des pages web : aucun fichier local ne passe par ici
+                    if (!schemeAutorise(u)) return;
                     if (!route(u)) web.loadUrl(u.toString());
                 }
             });
@@ -390,7 +405,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            return "1.1.0";
+            return "1.1.1";
         }
     }
 }
