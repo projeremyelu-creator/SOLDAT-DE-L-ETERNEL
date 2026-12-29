@@ -22,7 +22,14 @@ test('Alpha 12 : programme validé, ancien logo retiré, aucun lien Meet public 
  assert.match(t,/Exode 33:14/);assert.match(t,/04 h 30.*05 h 30/s);assert.match(t,/20 h.*21 h 30/s);assert.match(t,/9 et 10 janvier/);
  assert.match(t,/9 matinales/);assert.match(t,/10 soirées/);
  assert.ok(d.querySelector('img[src="/vitrine/photos/alpha-12-logo-2027.webp"]'));assert.ok(existsSync('public/vitrine/photos/alpha-12-logo-2027.webp'));
- assert.ok(d.querySelector('a[href="/contact?objet=Alpha%2012#rejoindre"]'));
+ const liens=[...d.querySelectorAll('main a[href^="/contact?objet=Alpha%2012"]')];
+ assert.equal(liens.length,2);
+ for(const a of liens) assert.equal(a.getAttribute('href'),'/contact?objet=Alpha%2012#contact');
+ assert.match(t,/recevoir le livret.*formulaire du secrétariat/i);
+ assert.ok(doc('contact').querySelector('form#contact[data-b-engager]'));
+ const fiche=doc('programmes').querySelector('#alpha-12');
+ assert.match(fiche.querySelector('a[href="/aleph-12"]').textContent,/horaires et demande de livret/i);
+ assert.ok(fiche.querySelector('button[data-b-participer="alpha-12-2027"]'));
  assert.doesNotMatch(d.querySelector('main').innerHTML,/meet\.google\.com/);
 });
 test('L’ancienne annonce TPA disparaît après la date, les nouvelles publications restent disponibles',()=>{
