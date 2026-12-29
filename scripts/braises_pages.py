@@ -673,7 +673,7 @@ PROGRAMMES = {
     <p class="b-meta" data-b-prochaine="alpha-12"><time datetime="2027-01-04">Du 4 au 15 janvier 2027</time></p>
     <h3 class="b-h2" id="titre-alpha">Alpha 12 et Oméga 12</h3>
     <p>Douze jours de jeûne et de prière pour ouvrir l'année (Alpha 12) et douze pour la fermer (Oméga 12). Thème 2027 : « La Présence de Dieu ».</p>
-    <div class="b-actions"><button class="b-btn b-btn--principal" type="button" data-b-participer="alpha-12-2027">Je participe</button><a class="b-btn b-btn--secondaire" href="/aleph-12">Livret et programme</a></div>
+    <div class="b-actions"><button class="b-btn b-btn--principal" type="button" data-b-participer="alpha-12-2027">Je participe</button><a class="b-btn b-btn--secondaire" href="/aleph-12">Horaires et demande de livret</a></div>
    </div>
   </article>
   <article class="b-fiche b-fiche--inverse" id="rencontres" aria-labelledby="titre-rencontres">
