@@ -16,7 +16,7 @@ test('SDE 5.1 : adhésion = demande, aspirant quatre mois, comité puis recrue, 
  assert.equal(doc('portail').querySelector('.b-heros .b-actions a').getAttribute('href'),'/rejoindre');
  assert.match(doc('connexion-unifiee').getElementById('panel-inscription').textContent,/ne vaut pas.*adhésion|ne confère pas.*statut/i);
 });
-test('Alpha 12 : programme validé, ancien logo retiré, aucun lien Meet public et formulaire préservé',()=>{
+test('Alpha 12 : programme et livret original avec accès Meet dans le PDF et formulaire préservé',()=>{
  const d=doc('aleph-12'),t=d.querySelector('main').textContent;
  assert.match(d.querySelector('h1').textContent,/ALPHA 12/);assert.doesNotMatch(t,/ALEPH 12|après validation du programme/i);
  assert.match(t,/Exode 33:14/);assert.match(t,/04 h 30.*05 h 30/s);assert.match(t,/20 h.*21 h 30/s);assert.match(t,/9 et 10 janvier/);
@@ -35,7 +35,8 @@ test('Alpha 12 : programme validé, ancien logo retiré, aucun lien Meet public 
  const fichier=readFileSync('public'+pdf);
  assert.equal(fichier.toString('ascii',0,5),'%PDF-');
  assert.ok(fichier.includes('/AcroForm'));
- assert.ok(!fichier.includes('meet.google.com'));
+ assert.ok(fichier.includes('meet.google.com/'), 'Le PDF original contient les liens des rencontres');
+ assert.equal(d.querySelector('#horaires a[type="application/pdf"]').getAttribute('href'),pdf+'#page=2');
  const couverture=d.querySelector('#livret img.b-alpha-couverture');
  assert.ok(existsSync('public'+couverture.getAttribute('src')));
  assert.match(doc('portail').querySelector('main a[href="/aleph-12"]').textContent,/livret/i);
