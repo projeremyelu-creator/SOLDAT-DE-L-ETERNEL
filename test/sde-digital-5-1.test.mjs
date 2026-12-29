@@ -96,3 +96,26 @@ test('ALPHA 12 : même logo officiel sur accueil, détail, agenda et projets',()
  assert.match(raw('public/index.html'),/\$\{logoAlpha12\(e\)\}/);
  assert.match(raw('public/vitrine/illus/prog-aleph12.svg'),/data:image\/webp;base64,/);
 });
+
+test('ALPHA 12 : affiche, intervenants et renvois vers les douze méditations du livret',()=>{
+ const d=doc('aleph-12');
+ assert.ok(d.querySelector('#livret a[href="#programme"]'));
+ const zone=d.getElementById('programme');
+ const image=zone.querySelector('figure img');
+ const src=image.getAttribute('src');
+ assert.ok(existsSync('public'+src));
+ assert.equal(image.closest('a').getAttribute('href'),src);
+ assert.equal(zone.querySelector('a[download]').getAttribute('href'),src);
+ const jours=[...zone.querySelectorAll('.b-alpha-jours tbody tr')];
+ const pages=[13,17,21,26,30,34,39,43,47,52,56,60];
+ assert.equal(jours.length,pages.length);
+ jours.forEach((jour,i)=>{
+  assert.ok(jour.cells[0].textContent.includes(' '+(i+4)+' janvier'));
+  assert.equal(jour.querySelector('a').getAttribute('href'),'/vitrine/documents/alpha-12-2027.pdf#page='+pages[i]);
+  assert.equal(jour.cells.length,[5,6].includes(i)?2:3);
+ });
+ assert.match(jours[0].textContent,/Pas de matinale.*Jérémy G.*Ouverture/);
+ assert.match(jours[4].textContent,/Victoire G.*Prophète Ra’a Elidad/);
+ assert.match(jours[11].textContent,/Victoire G.*Jérémy G.*Clôture/);
+ assert.match(zone.querySelector('.b-alpha-villes').textContent,/Washington, Trois-Rivières.*23 h 30 la veille/);
+});

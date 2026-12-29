@@ -836,3 +836,54 @@ html.lenis.lenis-smooth { scroll-behavior: auto !important; }
   .b-alpha-date .b-alpha-logo { width:80px; }
 }
 .b-carte-image.b-alpha-card-logo, .b-fiche img.b-alpha-card-logo { object-fit:contain; padding:12px; background:#fff; object-position:center; }
+
+/* Programme ALPHA 12. Les intervenants restent lisibles sans ouvrir l’affiche. */
+.b-alpha-intro { margin-bottom:var(--s5); }
+.b-alpha-intro p { margin-top:var(--s3); }
+.b-alpha-programme {
+  display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"affiche" "jours" "villes"; align-items:start;
+  gap:var(--s5) var(--s7); margin-bottom:var(--s6);
+}
+.b-alpha-affiche { grid-area:affiche; margin:0; }
+.b-alpha-affiche > a { display:block; cursor:zoom-in; }
+.b-alpha-affiche img { width:100%; border-radius:var(--r-ctrl); box-shadow:0 5px 18px #1e13301a; }
+.b-alpha-affiche figcaption { display:flex; flex-wrap:wrap; gap:var(--s3); margin-top:var(--s4); }
+.b-alpha-affiche .b-btn { flex:1 1 auto; padding-inline:var(--s3); text-align:center; }
+.b-alpha-villes { grid-area:villes; }
+.b-alpha-jours { grid-area:jours; }
+.b-alpha-heures { display:grid; grid-template-columns:1fr 1fr; gap:var(--s3); margin-bottom:var(--s3); }
+.b-alpha-heures p { padding:var(--s3) var(--s2); border:1px solid #d3c9b5; border-radius:var(--r-ctrl); background:#fff; text-align:center; }
+.b-alpha-heures p + p { background:var(--violet-fonce); color:#fff; border-color:transparent; }
+.b-alpha-heures strong { display:block; font-size:clamp(.925rem,2.75vw,1.25rem); }
+.b-alpha-programme .b-alpha-table { margin:var(--s4) 0 0; }
+.b-alpha-programme thead th:first-child { width:42%; }
+.b-alpha-jours tbody th, .b-alpha-jours tbody td { vertical-align:middle; }
+.b-alpha-jours tbody a { display:block; font-weight:400; padding:5px 0; margin-bottom:-5px; }
+.b-alpha-jours td > span { display:none; }
+.b-alpha-jours tbody tr:first-child, .b-alpha-jours tbody tr:last-child { background:#f5e7bc; }
+.b-alpha-jours tr:has(td[colspan]) { background:#eee7f8; }
+.b-alpha-jours td em { display:block; color:var(--braise); }
+.b-alpha-villes p { color:var(--texte-doux); margin-top:var(--s4); }
+@media (min-width:980px) {
+  .b-alpha-programme {
+    grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+    grid-template-areas:"affiche jours" "villes jours"; grid-template-rows:auto 1fr;
+  }
+}
+@media (max-width:979px) {
+  .b-alpha-affiche { display:grid; grid-template-columns:min(35%,156px) minmax(0,1fr); gap:var(--s4); align-items:center; }
+  .b-alpha-affiche figcaption { margin:0; max-width:350px; }
+}
+@media (max-width:599px) {
+  .b-alpha-jours table, .b-alpha-jours tbody { display:block; }
+  .b-alpha-jours thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  .b-alpha-jours tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:var(--s4); gap:var(--s3); font-size:1rem; }
+  .b-alpha-jours tbody :is(th,td) { padding:0; }
+  .b-alpha-jours tbody :is(th,td[colspan]) { grid-column:1 / -1; }
+  .b-alpha-jours td > span { display:block; color:var(--texte-doux); font-weight:700; font-size:.875rem; }
+  .b-alpha-jours tbody a { min-height:44px; padding-block:10px; margin-bottom:-10px; }
+  .b-alpha-villes :is(th,td) { padding:10px 6px; }
+  .b-alpha-heures { gap:var(--s2); }
+  .b-alpha-heures p { padding-inline:3px; }
+}
